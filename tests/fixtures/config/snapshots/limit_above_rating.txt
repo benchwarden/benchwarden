@@ -1,0 +1,1 @@
+policy.yaml:59:34: devices.psu1.psu.set.limits.voltage.max: psu1 voltage max 34.0 V is above the sim_psu_30v5a rating of 30.0 V. Hint: Lower the limit to at most 30.0 V, or use a profile for a larger instrument.

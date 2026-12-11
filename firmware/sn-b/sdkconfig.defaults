@@ -1,0 +1,14 @@
+# SN-B firmware: a small, quiet ESP32 build that runs on a devkit and in the emulator.
+CONFIG_IDF_TARGET="esp32"
+CONFIG_ESPTOOLPY_FLASHSIZE_2MB=y
+CONFIG_PARTITION_TABLE_SINGLE_APP=y
+# The debug UART carries the SN-B protocol only: no bootloader or application log lines.
+CONFIG_BOOTLOADER_LOG_LEVEL_NONE=y
+CONFIG_LOG_DEFAULT_LEVEL_NONE=y
+CONFIG_ESP_CONSOLE_UART_DEFAULT=y
+CONFIG_ESP_CONSOLE_UART_BAUDRATE=115200
+# One core is enough and boots faster, on silicon and under emulation.
+CONFIG_FREERTOS_UNICORE=y
+# No task or interrupt watchdog: the only task blocks on the UART.
+CONFIG_ESP_TASK_WDT_EN=n
+CONFIG_ESP_INT_WDT=n

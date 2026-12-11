@@ -1,0 +1,36 @@
+/* Validation report: additions to BenchWarden's report layout (assets/report-base.css, synced from
+ * the benchwarden repo). Inlined after tokens.css, components.css and report-base.css.
+ * Only what the validation report adds or changes lives here. Tokens only: no hex values. */
+
+body { color: var(--bw-text-1); font: var(--bw-text-body); margin: 0; }
+.report h1 { font: var(--bw-text-h1); margin: 0; overflow-wrap: anywhere; }
+.report h2, .report h3, .report p { margin: 0; }
+.report code, .mono { font: var(--bw-text-mono); font-variant-numeric: tabular-nums slashed-zero; overflow-wrap: anywhere; }
+.meta { color: var(--bw-text-3); font: var(--bw-text-body-sm); }
+
+.tile--unknown { border-style: dashed; border-color: var(--bw-unknown); }
+.notice { display: flex; flex-wrap: wrap; align-items: center; gap: var(--bw-space-3); padding: var(--bw-space-4); border: var(--bw-border-width) solid var(--bw-warn); background: var(--bw-warn-tint); border-radius: var(--bw-radius-3); }
+
+.bw-table td.mono, .bw-table td .mono { font: var(--bw-text-mono-sm); }
+.bw-table td.nowrap { white-space: nowrap; }
+.bw-table td.fail-value { color: var(--bw-deny); font-weight: 600; }
+.bw-table.trace tbody tr:nth-child(even) td { background: transparent; }
+.bw-table.trace tr.req-start td { border-top: var(--bw-border-width) solid var(--bw-border-strong); }
+.bw-table .sub td { font: var(--bw-text-body-sm); color: var(--bw-text-2); }
+.crit { display: block; font: var(--bw-text-body-sm); color: var(--bw-text-2); }
+
+.finding { display: flex; flex-direction: column; gap: var(--bw-space-3); }
+.finding__head { display: flex; flex-wrap: wrap; align-items: center; gap: var(--bw-space-3); }
+.ai { border: var(--bw-border-width) dashed var(--bw-border-strong); border-radius: var(--bw-radius-2); padding: var(--bw-space-3) var(--bw-space-4); background: var(--bw-surface-2); display: flex; flex-direction: column; gap: var(--bw-space-2); }
+.ai__label { font: var(--bw-text-label); letter-spacing: var(--bw-tracking-label); text-transform: uppercase; color: var(--bw-text-3); }
+.quote { border-left: 2px solid var(--bw-border); padding-left: var(--bw-space-3); color: var(--bw-text-2); }
+.checklist { margin: 0; padding-left: var(--bw-space-5); display: flex; flex-direction: column; gap: var(--bw-space-2); }
+.checklist li { overflow-wrap: anywhere; }
+.checklist li > .bw-badge { vertical-align: middle; }
+.ticket { white-space: pre-wrap; font: var(--bw-text-mono-sm); background: var(--bw-surface-2); border: var(--bw-border-width) solid var(--bw-border-subtle); border-radius: var(--bw-radius-2); padding: var(--bw-space-3); margin: 0; }
+details summary { cursor: pointer; font-weight: 500; }
+details pre { font: var(--bw-text-mono-sm); background: var(--bw-surface-2); border: var(--bw-border-width) solid var(--bw-border-subtle); border-radius: var(--bw-radius-2); padding: var(--bw-space-3); overflow-x: auto; }
+
+@media print {
+  .finding { break-inside: avoid; }
+}

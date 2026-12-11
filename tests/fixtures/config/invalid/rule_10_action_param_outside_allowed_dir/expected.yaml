@@ -1,0 +1,6 @@
+description: An action file param outside the declared allowed_dirs.
+rule: crossval.10
+file: plan.yaml
+path: setup[1].action.run.params.image
+message: not inside an allowed directory
+severity: error

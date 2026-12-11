@@ -1,0 +1,97 @@
+# TEMPLATE: starts in OBSERVE mode: agents can read (measure, CAN, serial) but cannot change anything.
+# Recommended path: observe (1-2 weeks) -> assisted (approvals for every plan) -> autonomous (nights/weekends).
+# Mode changes at runtime:  benchwarden mode set assisted   (admin only, audited; edit this file to persist)
+kind: Policy
+version: 1
+name: ecu-bench-01-policy
+mode: observe
+
+principals:
+  claude-agent: {kind: agent, role: operator}      # create a token: benchwarden token create --principal claude-agent
+  lab-lead:     {kind: human, role: admin}         # CHANGE: approvals, latch reset, mode changes
+
+session:
+  lease_ttl: 10m                                   # interactive engineering sessions think slowly; tighten later
+  latch_on: [lease_expired_energized, run_deadline, manual_agent]
+
+approvals:
+  command_ttl: 15m
+  plan_ttl: 60m
+
+time_windows:
+  timezone: Europe/Berlin                          # CHANGE
+  windows:
+    nights_and_weekends:
+      - {days: [mon, tue, wed, thu, fri], from: "18:00", to: "07:00"}
+      - {days: [sat, sun], from: "00:00", to: "24:00"}
+
+runs:
+  allow: true
+  max_duration: 13h
+  unattended: allow
+  approval: always                                 # every plan needs a human approval until you trust the setup
+  windows: [nights_and_weekends]
+  cap_deadline_to_window_end: true                 # the bench is free again at 07:00
+  on_infrastructure_error: abort
+
+monitor:
+  enabled: true
+  interval: 1s
+  voltage_tolerance: 0.3
+
+limits:
+  max_tool_output_bytes: 32768
+  max_plan_steps: 20000
+  max_cases: 2000
+  max_read_duration: 10s
+
+devices:
+  psu1:
+    psu.measure: {allow: true}
+    psu.set:
+      allow: true
+      limits:
+        voltage: {min: 0.0, max: 16.0}             # CHANGE to your DUT's safe range
+        current_limit: {min: 0.05, max: 2.0}       # CHANGE
+      max_step: {voltage: 4.0}
+      rate_limit: {max: 60, per: 60s}
+    psu.output:
+      allow: true
+      rate_limit: {max: 60, per: 60s}
+
+  relays:
+    relay.set:
+      allow: true
+      relays:
+        K1: {allow: true}
+        K2: {allow: true}
+
+  can0:
+    can.read: {allow: true}
+    can.send:
+      allow: true
+      ids: [{from: 0x7E0, to: 0x7E7}]              # CHANGE: start with diagnostics only
+      extended: false
+      fd: false
+      max_dlc: 8
+      rate_limit: {max: 20, per: 1s}
+      payload_rules:
+        - {id: 0x7E0, data_prefix: "02 10 02", allow: false, note: "No programming session from agents"}
+        - {id: 0x7E0, data_prefix: "02 11", approval: always, note: "ECU reset needs a human"}
+    can.periodic_stop: {allow: true}
+
+  dut_console:
+    serial.read: {allow: true}
+
+  actions:
+    action.run:
+      allow: true
+      actions:
+        flash_ecu: {allow: true, approval: always}
+
+interlocks:
+  - id: ignition-needs-battery
+    description: KL15 (K2) may only be closed while KL30 (K1) is closed
+    require:
+      when: [{state: relays.K2, eq: closed}]
+      then: [{state: relays.K1, eq: closed}]

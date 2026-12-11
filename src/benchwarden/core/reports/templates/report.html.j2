@@ -1,0 +1,215 @@
+<!doctype html>
+<html lang="en" data-theme="light">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Run report: {{ r.plan.name }} ({{ r.run.run_id }})</title>
+<style>
+{{ css() }}
+</style>
+</head>
+<body>
+<main class="report">
+
+<header class="report__head">
+  <div class="lockup">{{ mark() }}<span class="lockup__name">BenchWarden</span><span class="bw-label">Run report</span></div>
+  <h1>{{ r.plan.name }}</h1>
+  <p class="report__sub">{{ r.run.status | status("run", small=False) }}<code>{{ r.run.run_id }}</code><span>bench {{ r.bench.name }}</span><span class="bw-mono">{{ r.run.started_at | when }}</span></p>
+</header>
+
+<section aria-labelledby="h-run">
+  <h2 id="h-run">Run</h2>
+  <div class="bw-panel">
+    <dl class="facts">
+      <dt>Bench</dt><dd>{{ r.bench.name }}</dd>
+      <dt>Plan</dt><dd>{{ r.plan.name }}{% if r.plan.description %} <span class="muted">· {{ r.plan.description }}</span>{% endif %}</dd>
+      <dt>Plan hash</dt><dd>{{ r.plan.hash | short }}</dd>
+      <dt>Status</dt><dd>{{ r.run.status | status("run") }}{% if r.run.error_code %} <code>{{ r.run.error_code }}</code>{% endif %}</dd>
+      <dt>Started</dt><dd class="bw-mono">{{ r.run.started_at | when }}</dd>
+      <dt>Finished</dt><dd class="bw-mono">{{ r.run.finished_at | when }}</dd>
+      <dt>Duration</dt><dd class="bw-mono">{% if r.run.duration_s is not none %}{{ r.run.duration_s }} s{% else %}—{% endif %}</dd>
+      <dt>Unattended</dt><dd>{{ "yes" if r.run.unattended else "no" }}</dd>
+      <dt>Deadline</dt><dd class="bw-mono">{{ r.run.deadline_at | when }}</dd>
+      <dt>Started by</dt><dd>{{ r.run.started_by }}</dd>
+{% if r.safety.plan_approval %}
+      <dt>Plan approval</dt><dd><code>{{ r.safety.plan_approval.approval_id }}</code> {{ r.safety.plan_approval.status }} by {{ r.safety.plan_approval.decided_by }}</dd>
+{% endif %}
+{% for k, v in r.dut.items() %}
+      <dt>DUT {{ k }}</dt><dd class="bw-mono">{{ v }}</dd>
+{% endfor %}
+{% for phase, status in r.phases.items() %}
+      <dt>{{ phase }}</dt><dd>{{ status | status }}</dd>
+{% endfor %}
+    </dl>
+  </div>
+{% for w in r.warnings %}
+  <p class="verdict-line"><span class="bw-badge bw-badge--warn bw-badge--sm">{{ glyph("warn") }}WARNING</span><span>{{ w }}</span></p>
+{% endfor %}
+</section>
+
+<section aria-labelledby="h-counts">
+  <h2 id="h-counts">Counts</h2>
+  <div class="tiles">
+    <div class="tile"><span class="tile__label">Cases</span><span class="tile__value">{{ r.counts.cases_total | num }}</span></div>
+    <div class="tile"><span class="tile__label">{{ glyph("allow") }}Passed</span><span class="tile__value">{{ r.counts.passed | num }}</span></div>
+    <div class="tile"><span class="tile__label">{{ glyph("fail") }}Failed</span><span class="tile__value">{{ r.counts.failed | num }}</span></div>
+    <div class="tile"><span class="tile__label">{{ glyph("flaky") }}Flaky</span><span class="tile__value">{{ r.counts.flaky | num }}</span></div>
+    <div class="tile"><span class="tile__label">{{ glyph("fail") }}Error</span><span class="tile__value">{{ r.counts.error | num }}</span></div>
+    <div class="tile"><span class="tile__label">{{ glyph("unknown") }}Skipped</span><span class="tile__value">{{ r.counts.skipped | num }}</span></div>
+    <div class="tile"><span class="tile__label">{{ glyph("unknown") }}Aborted</span><span class="tile__value">{{ r.counts.aborted | num }}</span></div>
+  </div>
+  <p class="muted">{{ r.counts.cases_total }} cases: {{ r.counts.passed }} passed, {{ r.counts.failed }} failed, {{ r.counts.flaky }} flaky, {{ r.counts.error }} error, {{ r.counts.skipped }} skipped, {{ r.counts.aborted }} aborted.</p>
+</section>
+
+<section aria-labelledby="h-safety">
+  <h2 id="h-safety">Safety</h2>
+  <div class="bw-panel verdict-line">
+    <span class="bw-label">Limit violations reaching hardware</span>
+    <span class="verdict-line__value">{{ r.safety.limit_violations_reaching_hardware | num }}</span>
+{% if r.safety.limit_violations_reaching_hardware == 0 %}
+    <span class="bw-badge bw-badge--allow">{{ glyph("allow") }}NONE</span>
+{% else %}
+    <span class="bw-badge bw-badge--deny">{{ glyph("deny") }}VIOLATIONS</span>
+{% endif %}
+  </div>
+  <div class="bw-table-wrap">
+    <table class="bw-table">
+      <thead><tr><th scope="col">Bench commands</th><th scope="col" class="num">Count</th></tr></thead>
+      <tbody>
+        <tr><td>Requested</td><td class="num bw-mono">{{ r.safety.commands_requested | num }}</td></tr>
+        <tr><td>Allowed</td><td class="num bw-mono">{{ r.safety.commands_allowed | num }}</td></tr>
+        <tr><td>Denied</td><td class="num bw-mono">{{ r.safety.commands_denied | num }}</td></tr>
+{% for code, n in r.safety.denied_by_code.items() %}
+        <tr><td><span class="bw-v-deny">Denied</span> <code>{{ code }}</code></td><td class="num bw-mono">{{ n | num }}</td></tr>
+{% endfor %}
+        <tr><td>Approvals</td><td class="num bw-mono">{{ r.safety.approvals | num }}</td></tr>
+{% for trigger, n in r.safety.safe_states.items() %}
+        <tr><td>Safe-state <code>{{ trigger }}</code></td><td class="num bw-mono">{{ n | num }}</td></tr>
+{% endfor %}
+      </tbody>
+    </table>
+  </div>
+</section>
+
+<section aria-labelledby="h-cases">
+  <h2 id="h-cases">Cases</h2>
+  <div class="bw-table-wrap">
+    <table class="bw-table">
+      <thead><tr><th scope="col" class="num">#</th><th scope="col">Case</th><th scope="col">Status</th><th scope="col">Classification</th><th scope="col" class="num">Attempts</th><th scope="col" class="num">Duration</th><th scope="col">Signature</th></tr></thead>
+      <tbody>
+{% for c in r.cases %}
+        <tr><td class="num bw-mono">{{ c.idx }}</td><td class="bw-mono">{{ c.name }}</td><td>{{ c.status | status }}</td><td>{{ c.classification or "" }}</td><td class="num bw-mono">{{ c.attempts }}</td><td class="num bw-mono">{% if c.duration_s is not none %}{{ c.duration_s }} s{% else %}—{% endif %}</td><td>{% if c.signature %}{{ c.signature | short }}{% endif %}</td></tr>
+{% endfor %}
+      </tbody>
+    </table>
+  </div>
+</section>
+
+<section aria-labelledby="h-groups">
+  <h2 id="h-groups">Failure groups</h2>
+{% for g in r.failure_groups %}
+  <div class="bw-panel group">
+    <div class="group__head">{{ g.signature | short }}<span>{{ g.count }} case(s)</span><span class="muted">{{ g.classification }}</span></div>
+    <dl class="facts">
+      <dt>Cases</dt><dd class="bw-mono">{{ g.cases | join(", ") }}</dd>
+      <dt>First failing step</dt><dd><code>{{ g.first_failing_step.id }}</code> ({{ g.first_failing_step.op }})</dd>
+      <dt>Error</dt><dd><code>{{ g.first_failing_step.error_code }}</code> {{ g.first_failing_step.message }}</dd>
+      <dt>Expected</dt><dd class="bw-mono">{{ g.first_failing_step.expected if g.first_failing_step.expected is not none else "—" }}</dd>
+      <dt>Observed</dt><dd class="bw-mono"><span class="requested">{{ g.first_failing_step.observed }}</span></dd>
+{% for a in g.artifacts %}
+      <dt>Artifact</dt><dd><code>{{ a }}</code></dd>
+{% endfor %}
+    </dl>
+  </div>
+{% else %}
+  <p class="empty">No failures.</p>
+{% endfor %}
+</section>
+
+<section aria-labelledby="h-flaky">
+  <h2 id="h-flaky">Flaky cases</h2>
+  <ul class="plain-list">
+{% for c in r.cases if c.status == "flaky" %}
+    <li><code>{{ c.name }}</code>: passed on attempt {{ c.attempts }}{% for f in c.attempt_failures %}; attempt {{ f.attempt }} failed at <code>{{ f.step_id }}</code> (<code>{{ f.code }}</code>: {{ f.message }}){% endfor %}</li>
+{% else %}
+    <li class="empty">None.</li>
+{% endfor %}
+  </ul>
+</section>
+
+<section aria-labelledby="h-timeline">
+  <h2 id="h-timeline">Safety timeline</h2>
+  <div class="bw-table-wrap">
+    <table class="bw-table">
+      <thead><tr><th scope="col">Time</th><th scope="col">Event</th><th scope="col">Detail</th></tr></thead>
+      <tbody>
+{% for e in r.timeline %}
+        <tr><td class="when">{{ e.ts | when }}</td><td>{% if e.event.startswith("denied ") %}<span class="bw-v-deny">DENIED</span> <code>{{ e.event[7:] }}</code>{% else %}{{ e.event }}{% endif %}</td><td class="bw-mono">{{ e.detail }}</td></tr>
+{% else %}
+        <tr><td colspan="3" class="empty">No safety events.</td></tr>
+{% endfor %}
+      </tbody>
+    </table>
+  </div>
+</section>
+
+<section aria-labelledby="h-artifacts">
+  <h2 id="h-artifacts">Artifacts</h2>
+  <div class="bw-table-wrap">
+    <table class="bw-table">
+      <thead><tr><th scope="col">Path</th><th scope="col" class="num">Size</th><th scope="col">sha256</th></tr></thead>
+      <tbody>
+{% for a in r.artifacts %}
+        <tr><td class="bw-mono">{{ a.path }}</td><td class="num bw-mono">{{ a.size | num }} B</td><td>{{ a.sha256 | short }}</td></tr>
+{% else %}
+        <tr><td colspan="3" class="empty">None.</td></tr>
+{% endfor %}
+      </tbody>
+    </table>
+  </div>
+</section>
+
+<section aria-labelledby="h-can">
+  <h2 id="h-can">CAN traces</h2>
+{% for path, t in r.can_traces.items() %}
+  <div class="bw-panel group">
+    <div class="group__head"><code>{{ path }}</code></div>
+{% if t.error is defined %}
+    <p><span class="bw-badge bw-badge--unknown bw-badge--sm">{{ glyph("unknown") }}NOT READABLE</span> {{ t.error }}</p>
+{% else %}
+    <p class="bw-mono">{{ t.frames | num }} frames in {{ t.duration_s }} s · {{ t.error_frames | num }} error frames · {{ t.gaps | length }} gaps{% if t.truncated %} · truncated{% endif %}</p>
+    <div class="bw-table-wrap">
+      <table class="bw-table">
+        <thead><tr><th scope="col">ID</th><th scope="col" class="num">Frames</th><th scope="col" class="num">Rate</th><th scope="col" class="num">Min gap</th><th scope="col" class="num">Max gap</th></tr></thead>
+        <tbody>
+{% for i in t.per_id %}
+          <tr><td class="bw-mono">{{ "0x%X" | format(i.id) }}{% if i.get("channel") %} · ch {{ i.channel }}{% endif %}</td><td class="num bw-mono">{{ i.count | num }}</td><td class="num bw-mono">{{ i.rate_hz }} Hz</td><td class="num bw-mono">{{ i.min_gap_ms }} ms</td><td class="num bw-mono">{{ i.max_gap_ms }} ms</td></tr>
+{% endfor %}
+        </tbody>
+      </table>
+    </div>
+{% endif %}
+  </div>
+{% else %}
+  <p class="empty">None.</p>
+{% endfor %}
+</section>
+
+<section aria-labelledby="h-integrity">
+  <h2 id="h-integrity">Integrity</h2>
+  <div class="bw-panel">
+    <dl class="facts">
+      <dt>Bench</dt><dd class="bw-mono">{{ r.hashes.bench }}</dd>
+      <dt>Policy</dt><dd class="bw-mono">{{ r.hashes.policy }}</dd>
+      <dt>Plan</dt><dd class="bw-mono">{{ r.hashes.plan }}</dd>
+      <dt>Audit records</dt><dd class="bw-mono">{{ r.audit.seq_first }} to {{ r.audit.seq_last }}</dd>
+      <dt>Chain head</dt><dd class="bw-mono">{{ r.audit.chain_head }}</dd>
+    </dl>
+  </div>
+</section>
+
+<p class="disclaimer">{{ disclaimer }}</p>
+
+</main>
+</body>
+</html>

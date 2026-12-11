@@ -1,0 +1,1671 @@
+{
+  "action_needs_approval": {
+    "outcome": "approval_required",
+    "reasons": [
+      {
+        "code": "APPROVAL_REQUIRED",
+        "details": {
+          "hint": "A human admin must approve it; then repeat the identical call with the approval_id"
+        },
+        "message": "Action flash_ecu needs a human approval",
+        "rule_id": "devices.actions.action.run.actions.flash_ecu.approval"
+      }
+    ]
+  },
+  "action_param_extension": {
+    "outcome": "deny",
+    "reasons": [
+      {
+        "code": "INVALID_PARAMS",
+        "details": {
+          "param": "image",
+          "requested": "firmware/fw.exe"
+        },
+        "message": "Action flash_ecu param image is invalid: 'firmware/fw.exe' must have one of the extensions .hex, .bin",
+        "rule_id": "bench.actions.flash_ecu.params.image"
+      }
+    ]
+  },
+  "action_param_missing": {
+    "outcome": "deny",
+    "reasons": [
+      {
+        "code": "INVALID_PARAMS",
+        "details": {
+          "param": "image"
+        },
+        "message": "Action flash_ecu needs param image",
+        "rule_id": "bench.actions.flash_ecu.params.image"
+      }
+    ]
+  },
+  "action_param_outside_dirs": {
+    "outcome": "deny",
+    "reasons": [
+      {
+        "code": "INVALID_PARAMS",
+        "details": {
+          "param": "image",
+          "requested": "other/fw.hex"
+        },
+        "message": "Action flash_ecu param image is invalid: 'other/fw.hex' is not inside an allowed directory (firmware)",
+        "rule_id": "bench.actions.flash_ecu.params.image"
+      }
+    ]
+  },
+  "action_param_traversal": {
+    "outcome": "deny",
+    "reasons": [
+      {
+        "code": "INVALID_PARAMS",
+        "details": {
+          "param": "image",
+          "requested": "firmware/../../etc/passwd.hex"
+        },
+        "message": "Action flash_ecu param image is invalid: 'firmware/../../etc/passwd.hex' must be a relative path without '..'",
+        "rule_id": "bench.actions.flash_ecu.params.image"
+      }
+    ]
+  },
+  "action_param_unknown": {
+    "outcome": "deny",
+    "reasons": [
+      {
+        "code": "INVALID_PARAMS",
+        "details": {
+          "param": "speed"
+        },
+        "message": "Action flash_ecu has no param speed",
+        "rule_id": "bench.actions.flash_ecu.params.speed"
+      }
+    ]
+  },
+  "action_without_rule": {
+    "outcome": "deny",
+    "reasons": [
+      {
+        "code": "NOT_ALLOWED",
+        "details": {},
+        "message": "The policy has no rule for action other, so it is denied",
+        "rule_id": "devices.actions.action.run.actions.other"
+      }
+    ]
+  },
+  "admin_actuation": {
+    "outcome": "deny",
+    "reasons": [
+      {
+        "code": "ROLE_FORBIDS",
+        "details": {
+          "op": "relay.set",
+          "principal": "lab-admin",
+          "role": "admin"
+        },
+        "message": "Principal lab-admin has role admin, which acts through the admin API and may not run relay.set",
+        "rule_id": "principals.lab-admin.role"
+      }
+    ]
+  },
+  "admin_read": {
+    "outcome": "allow",
+    "reasons": []
+  },
+  "allow_can_read": {
+    "outcome": "allow",
+    "reasons": []
+  },
+  "allow_k1_close_from_safe": {
+    "outcome": "allow",
+    "reasons": []
+  },
+  "allow_output_on": {
+    "outcome": "allow",
+    "reasons": []
+  },
+  "allow_psu_set_output_off": {
+    "outcome": "allow",
+    "reasons": []
+  },
+  "allow_read": {
+    "outcome": "allow",
+    "reasons": []
+  },
+  "attended_run_relay_ok": {
+    "outcome": "allow",
+    "reasons": []
+  },
+  "booting": {
+    "outcome": "deny",
+    "reasons": [
+      {
+        "code": "SAFING_IN_PROGRESS",
+        "details": {
+          "hint": "bench_status shows when the bench is NORMAL",
+          "safety_state": "BOOTING"
+        },
+        "message": "The bench is still running its safe-on-boot sequence, so actuation is blocked",
+        "rule_id": "runtime.booting"
+      }
+    ]
+  },
+  "can_base_approval_without_match": {
+    "outcome": "approval_required",
+    "reasons": [
+      {
+        "code": "APPROVAL_REQUIRED",
+        "details": {
+          "hint": "A human admin must approve it; then repeat the identical call with the approval_id"
+        },
+        "message": "can.send on can0 needs a human approval",
+        "rule_id": "devices.can0.can.send.approval"
+      }
+    ]
+  },
+  "can_brs_without_fd": {
+    "outcome": "deny",
+    "reasons": [
+      {
+        "code": "INVALID_PARAMS",
+        "details": {},
+        "message": "brs (bit-rate switch) needs fd: true",
+        "rule_id": "catalogue.can.send.brs"
+      }
+    ]
+  },
+  "can_classic_too_long": {
+    "outcome": "deny",
+    "reasons": [
+      {
+        "code": "INVALID_PARAMS",
+        "details": {
+          "length": 9
+        },
+        "message": "A classic CAN frame carries at most 8 data bytes; got 9",
+        "rule_id": "catalogue.can.send.data"
+      }
+    ]
+  },
+  "can_dlc_above_max": {
+    "outcome": "deny",
+    "reasons": [
+      {
+        "code": "LIMIT_EXCEEDED",
+        "details": {
+          "max": 4,
+          "requested": 5
+        },
+        "message": "The can0 frame has 5 data bytes, above the policy maximum of 4",
+        "rule_id": "devices.can0.can.send.max_dlc"
+      }
+    ]
+  },
+  "can_extended_not_allowed": {
+    "outcome": "deny",
+    "reasons": [
+      {
+        "code": "NOT_ALLOWED",
+        "details": {},
+        "message": "The policy does not allow extended CAN ids for can.send on can0",
+        "rule_id": "devices.can0.can.send.extended"
+      }
+    ]
+  },
+  "can_fd_bad_length": {
+    "outcome": "deny",
+    "reasons": [
+      {
+        "code": "INVALID_PARAMS",
+        "details": {
+          "length": 9
+        },
+        "message": "A CAN FD frame carries 0-8, 12, 16, 20, 24, 32, 48 or 64 data bytes; got 9",
+        "rule_id": "catalogue.can.send.data"
+      }
+    ]
+  },
+  "can_fd_not_allowed": {
+    "outcome": "deny",
+    "reasons": [
+      {
+        "code": "NOT_ALLOWED",
+        "details": {},
+        "message": "The policy does not allow CAN FD frames for can.send on can0",
+        "rule_id": "devices.can0.can.send.fd"
+      }
+    ]
+  },
+  "can_id_not_allowed": {
+    "outcome": "deny",
+    "reasons": [
+      {
+        "code": "NOT_ALLOWED",
+        "details": {
+          "id": 291
+        },
+        "message": "CAN id 0x123 is not in the ids the policy allows for can.send on can0",
+        "rule_id": "devices.can0.can.send.ids"
+      }
+    ]
+  },
+  "can_no_ids": {
+    "outcome": "deny",
+    "reasons": [
+      {
+        "code": "NOT_ALLOWED",
+        "details": {},
+        "message": "The policy allows no CAN ids for can.send on can0",
+        "rule_id": "devices.can0.can.send.ids"
+      }
+    ]
+  },
+  "can_payload_denied": {
+    "outcome": "deny",
+    "reasons": [
+      {
+        "code": "NOT_ALLOWED",
+        "details": {
+          "data": "02 10 02",
+          "id": 2016,
+          "note": "No programming session from agents"
+        },
+        "message": "CAN frame 0x7E0 [02 10 02] is forbidden by a payload rule: No programming session from agents",
+        "rule_id": "devices.can0.can.send.payload_rules.0"
+      }
+    ]
+  },
+  "can_payload_needs_approval": {
+    "outcome": "approval_required",
+    "reasons": [
+      {
+        "code": "APPROVAL_REQUIRED",
+        "details": {
+          "hint": "A human admin must approve it; then repeat the identical call with the approval_id"
+        },
+        "message": "CAN frame 0x7E0 [02 11 01] needs a human approval: ECU reset needs a human",
+        "rule_id": "devices.can0.can.send.payload_rules.1.approval"
+      }
+    ]
+  },
+  "can_payload_no_match": {
+    "outcome": "allow",
+    "reasons": []
+  },
+  "can_payload_overrides_base_approval": {
+    "outcome": "allow",
+    "reasons": []
+  },
+  "can_payload_shorter_than_prefix": {
+    "outcome": "allow",
+    "reasons": []
+  },
+  "can_standard_id_too_big": {
+    "outcome": "deny",
+    "reasons": [
+      {
+        "code": "INVALID_PARAMS",
+        "details": {
+          "requested": 2048
+        },
+        "message": "CAN id 0x800 is above 0x7FF and needs extended: true",
+        "rule_id": "catalogue.can.send.id"
+      }
+    ]
+  },
+  "channel_not_allowed": {
+    "outcome": "deny",
+    "reasons": [
+      {
+        "code": "NOT_ALLOWED",
+        "details": {
+          "allowed": [
+            "ch1"
+          ],
+          "channel": "ch2"
+        },
+        "message": "Channel ch2 of psu1 is not in the channels the policy allows for psu.set",
+        "rule_id": "devices.psu1.psu.set.channels"
+      }
+    ]
+  },
+  "de_energizing_exempt_require": {
+    "outcome": "allow",
+    "reasons": []
+  },
+  "de_energizing_exempt_unknown": {
+    "outcome": "allow",
+    "reasons": []
+  },
+  "device_disabled": {
+    "outcome": "deny",
+    "reasons": [
+      {
+        "code": "DEVICE_DISABLED",
+        "details": {
+          "device": "psu1",
+          "hint": "bench_status shows why the device was disabled"
+        },
+        "message": "Device psu1 is disabled, so it cannot be used",
+        "rule_id": "runtime.device_disabled.psu1"
+      }
+    ]
+  },
+  "device_disabled_de_energizing_allowed": {
+    "outcome": "allow",
+    "reasons": []
+  },
+  "device_disabled_energizing": {
+    "outcome": "deny",
+    "reasons": [
+      {
+        "code": "DEVICE_DISABLED",
+        "details": {
+          "device": "psu1",
+          "hint": "bench_status shows why the device was disabled"
+        },
+        "message": "Device psu1 is disabled, so it cannot be used",
+        "rule_id": "runtime.device_disabled.psu1"
+      }
+    ]
+  },
+  "device_disabled_invalid_params": {
+    "outcome": "deny",
+    "reasons": [
+      {
+        "code": "DEVICE_DISABLED",
+        "details": {
+          "device": "psu1",
+          "hint": "bench_status shows why the device was disabled"
+        },
+        "message": "Device psu1 is disabled, so it cannot be used",
+        "rule_id": "runtime.device_disabled.psu1"
+      }
+    ]
+  },
+  "device_disabled_read": {
+    "outcome": "deny",
+    "reasons": [
+      {
+        "code": "DEVICE_DISABLED",
+        "details": {
+          "device": "psu1",
+          "hint": "bench_status shows why the device was disabled"
+        },
+        "message": "Device psu1 is disabled, so it cannot be used",
+        "rule_id": "runtime.device_disabled.psu1"
+      }
+    ]
+  },
+  "device_disabled_read_allowed": {
+    "outcome": "allow",
+    "reasons": []
+  },
+  "device_disabled_unknown_op": {
+    "outcome": "deny",
+    "reasons": [
+      {
+        "code": "DEVICE_DISABLED",
+        "details": {
+          "device": "psu1",
+          "hint": "bench_status shows why the device was disabled"
+        },
+        "message": "Device psu1 is disabled, so it cannot be used",
+        "rule_id": "runtime.device_disabled.psu1"
+      }
+    ]
+  },
+  "device_without_rules": {
+    "outcome": "deny",
+    "reasons": [
+      {
+        "code": "NOT_ALLOWED",
+        "details": {
+          "device": "dut_console",
+          "hint": "bench_describe lists what the policy allows"
+        },
+        "message": "The policy has no rules for dut_console, so nothing is allowed on it",
+        "rule_id": "devices.dut_console"
+      }
+    ]
+  },
+  "inside_window": {
+    "outcome": "allow",
+    "reasons": []
+  },
+  "interlock_before_approval": {
+    "outcome": "deny",
+    "reasons": [
+      {
+        "code": "INTERLOCK",
+        "details": {
+          "conditions": [
+            {
+              "actual": "closed",
+              "holds": true,
+              "op": "eq",
+              "state": "relays.K4",
+              "value": "closed"
+            },
+            {
+              "actual": true,
+              "holds": true,
+              "op": "eq",
+              "state": "psu1.ch1.output",
+              "value": true
+            }
+          ],
+          "interlock": "no-short-while-powered",
+          "kind": "forbid",
+          "unknown_keys": []
+        },
+        "message": "Interlock no-short-while-powered forbids this: The load-short fixture relay K4 must never be closed while the PSU output is on",
+        "rule_id": "interlocks.no-short-while-powered"
+      }
+    ]
+  },
+  "interlock_forbid": {
+    "outcome": "deny",
+    "reasons": [
+      {
+        "code": "INTERLOCK",
+        "details": {
+          "conditions": [
+            {
+              "actual": "closed",
+              "holds": true,
+              "op": "eq",
+              "state": "relays.K4",
+              "value": "closed"
+            },
+            {
+              "actual": true,
+              "holds": true,
+              "op": "eq",
+              "state": "psu1.ch1.output",
+              "value": true
+            }
+          ],
+          "interlock": "no-short-while-powered",
+          "kind": "forbid",
+          "unknown_keys": []
+        },
+        "message": "Interlock no-short-while-powered forbids this: The load-short fixture relay K4 must never be closed while the PSU output is on",
+        "rule_id": "interlocks.no-short-while-powered"
+      }
+    ]
+  },
+  "interlock_neutral_command_checked": {
+    "outcome": "deny",
+    "reasons": [
+      {
+        "code": "UNKNOWN_STATE",
+        "details": {
+          "conditions": [
+            {
+              "actual": null,
+              "holds": null,
+              "op": "eq",
+              "state": "relays.K4",
+              "value": "closed"
+            },
+            {
+              "actual": true,
+              "holds": true,
+              "op": "eq",
+              "state": "psu1.ch1.output",
+              "value": true
+            }
+          ],
+          "interlock": "no-short-while-powered",
+          "kind": "forbid",
+          "unknown_keys": [
+            "relays.K4"
+          ]
+        },
+        "message": "Interlock no-short-while-powered cannot be checked because relays.K4 is unknown",
+        "rule_id": "interlocks.no-short-while-powered"
+      }
+    ]
+  },
+  "interlock_projected_output_on": {
+    "outcome": "deny",
+    "reasons": [
+      {
+        "code": "INTERLOCK",
+        "details": {
+          "conditions": [
+            {
+              "actual": "closed",
+              "holds": true,
+              "op": "eq",
+              "state": "relays.K4",
+              "value": "closed"
+            },
+            {
+              "actual": true,
+              "holds": true,
+              "op": "eq",
+              "state": "psu1.ch1.output",
+              "value": true
+            }
+          ],
+          "interlock": "no-short-while-powered",
+          "kind": "forbid",
+          "unknown_keys": []
+        },
+        "message": "Interlock no-short-while-powered forbids this: The load-short fixture relay K4 must never be closed while the PSU output is on",
+        "rule_id": "interlocks.no-short-while-powered"
+      }
+    ]
+  },
+  "interlock_require": {
+    "outcome": "deny",
+    "reasons": [
+      {
+        "code": "INTERLOCK",
+        "details": {
+          "conditions": [
+            {
+              "actual": "closed",
+              "holds": true,
+              "op": "eq",
+              "state": "relays.K2",
+              "value": "closed"
+            },
+            {
+              "actual": "open",
+              "holds": false,
+              "op": "eq",
+              "state": "relays.K1",
+              "value": "closed"
+            }
+          ],
+          "interlock": "ignition-needs-battery",
+          "kind": "require",
+          "unknown_keys": []
+        },
+        "message": "Interlock ignition-needs-battery forbids this: KL15 (K2) may only be closed while KL30 (K1) is closed",
+        "rule_id": "interlocks.ignition-needs-battery"
+      }
+    ]
+  },
+  "interlock_require_unknown": {
+    "outcome": "deny",
+    "reasons": [
+      {
+        "code": "UNKNOWN_STATE",
+        "details": {
+          "conditions": [
+            {
+              "actual": "closed",
+              "holds": true,
+              "op": "eq",
+              "state": "relays.K2",
+              "value": "closed"
+            },
+            {
+              "actual": null,
+              "holds": null,
+              "op": "eq",
+              "state": "relays.K1",
+              "value": "closed"
+            }
+          ],
+          "interlock": "ignition-needs-battery",
+          "kind": "require",
+          "unknown_keys": [
+            "relays.K1"
+          ]
+        },
+        "message": "Interlock ignition-needs-battery cannot be checked because relays.K1 is unknown",
+        "rule_id": "interlocks.ignition-needs-battery"
+      }
+    ]
+  },
+  "invalid_approval_not_needed": {
+    "outcome": "deny",
+    "reasons": [
+      {
+        "code": "APPROVAL_INVALID",
+        "details": {
+          "approval_id": "apr_1",
+          "hint": "Call again without approval_id to request a new approval",
+          "problem": "it has expired"
+        },
+        "message": "Approval apr_1 cannot be used: it has expired",
+        "rule_id": "runtime.approval"
+      }
+    ]
+  },
+  "latched": {
+    "outcome": "deny",
+    "reasons": [
+      {
+        "code": "LATCHED",
+        "details": {
+          "hint": "Ask an admin to check the bench and run: benchwarden reset",
+          "safety_state": "LATCHED"
+        },
+        "message": "The bench is latched after a safety event, so actuation is blocked until an admin resets it",
+        "rule_id": "runtime.latched"
+      }
+    ]
+  },
+  "latched_beats_limit": {
+    "outcome": "deny",
+    "reasons": [
+      {
+        "code": "LATCHED",
+        "details": {
+          "hint": "Ask an admin to check the bench and run: benchwarden reset",
+          "safety_state": "LATCHED"
+        },
+        "message": "The bench is latched after a safety event, so actuation is blocked until an admin resets it",
+        "rule_id": "runtime.latched"
+      }
+    ]
+  },
+  "latched_read_allowed": {
+    "outcome": "allow",
+    "reasons": []
+  },
+  "limit_above_max": {
+    "outcome": "deny",
+    "reasons": [
+      {
+        "code": "LIMIT_EXCEEDED",
+        "details": {
+          "max": 14.5,
+          "param": "voltage",
+          "requested": 24.0
+        },
+        "message": "psu1.ch1 voltage 24.0 V is above the policy maximum of 14.5 V",
+        "rule_id": "devices.psu1.psu.set.limits.voltage.max"
+      }
+    ]
+  },
+  "limit_and_step_accumulate": {
+    "outcome": "deny",
+    "reasons": [
+      {
+        "code": "LIMIT_EXCEEDED",
+        "details": {
+          "max": 14.5,
+          "param": "voltage",
+          "requested": 24.0
+        },
+        "message": "psu1.ch1 voltage 24.0 V is above the policy maximum of 14.5 V",
+        "rule_id": "devices.psu1.psu.set.limits.voltage.max"
+      },
+      {
+        "code": "STEP_EXCEEDED",
+        "details": {
+          "current": 12.0,
+          "hint": "Change it in smaller steps, or switch the output off first",
+          "max_step": 6.0,
+          "param": "voltage",
+          "requested": 24.0
+        },
+        "message": "psu1.ch1 voltage change from 12.0 V to 24.0 V is larger than the policy max_step of 6.0 V while the output is on",
+        "rule_id": "devices.psu1.psu.set.max_step.voltage"
+      }
+    ]
+  },
+  "limit_below_min": {
+    "outcome": "deny",
+    "reasons": [
+      {
+        "code": "LIMIT_EXCEEDED",
+        "details": {
+          "min": 0.05,
+          "param": "current_limit",
+          "requested": 0.01
+        },
+        "message": "psu1.ch1 current_limit 0.01 A is below the policy minimum of 0.05 A",
+        "rule_id": "devices.psu1.psu.set.limits.current_limit.min"
+      }
+    ]
+  },
+  "limit_inclusive": {
+    "outcome": "allow",
+    "reasons": []
+  },
+  "limits_accumulate": {
+    "outcome": "deny",
+    "reasons": [
+      {
+        "code": "LIMIT_EXCEEDED",
+        "details": {
+          "max": 14.5,
+          "param": "voltage",
+          "requested": 24.0
+        },
+        "message": "psu1.ch1 voltage 24.0 V is above the policy maximum of 14.5 V",
+        "rule_id": "devices.psu1.psu.set.limits.voltage.max"
+      },
+      {
+        "code": "LIMIT_EXCEEDED",
+        "details": {
+          "max": 3.0,
+          "param": "current_limit",
+          "requested": 4.0
+        },
+        "message": "psu1.ch1 current_limit 4.0 A is above the policy maximum of 3.0 A",
+        "rule_id": "devices.psu1.psu.set.limits.current_limit.max"
+      }
+    ]
+  },
+  "lock_held_by_me": {
+    "outcome": "allow",
+    "reasons": []
+  },
+  "lock_read_by_other_ok": {
+    "outcome": "allow",
+    "reasons": []
+  },
+  "locked_by_other": {
+    "outcome": "deny",
+    "reasons": [
+      {
+        "code": "LOCKED_BY_OTHER",
+        "details": {
+          "hint": "Wait until it is released, or ask an admin: benchwarden lock release",
+          "holder": "run:run_9"
+        },
+        "message": "The bench control lock is held by run:run_9, so only that holder may actuate",
+        "rule_id": "runtime.control_lock"
+      }
+    ]
+  },
+  "max_step_exact": {
+    "outcome": "allow",
+    "reasons": []
+  },
+  "max_step_exceeded": {
+    "outcome": "deny",
+    "reasons": [
+      {
+        "code": "STEP_EXCEEDED",
+        "details": {
+          "current": 12.0,
+          "hint": "Change it in smaller steps, or switch the output off first",
+          "max_step": 6.0,
+          "param": "voltage",
+          "requested": 5.0
+        },
+        "message": "psu1.ch1 voltage change from 12.0 V to 5.0 V is larger than the policy max_step of 6.0 V while the output is on",
+        "rule_id": "devices.psu1.psu.set.max_step.voltage"
+      }
+    ]
+  },
+  "max_step_float_edge": {
+    "outcome": "allow",
+    "reasons": []
+  },
+  "max_step_output_off_free": {
+    "outcome": "allow",
+    "reasons": []
+  },
+  "max_step_output_unknown": {
+    "outcome": "deny",
+    "reasons": [
+      {
+        "code": "UNKNOWN_STATE",
+        "details": {
+          "hint": "Switching the output off is always allowed and makes it known again",
+          "state_keys": [
+            "psu1.ch1.output"
+          ]
+        },
+        "message": "The psu1.ch1 output state is unknown, so the voltage max_step of 6.0 V cannot be checked",
+        "rule_id": "devices.psu1.psu.set.max_step.voltage"
+      }
+    ]
+  },
+  "max_step_up_exceeded": {
+    "outcome": "deny",
+    "reasons": [
+      {
+        "code": "STEP_EXCEEDED",
+        "details": {
+          "current": 0.0,
+          "hint": "Change it in smaller steps, or switch the output off first",
+          "max_step": 6.0,
+          "param": "voltage",
+          "requested": 7.0
+        },
+        "message": "psu1.ch1 voltage change from 0.0 V to 7.0 V is larger than the policy max_step of 6.0 V while the output is on",
+        "rule_id": "devices.psu1.psu.set.max_step.voltage"
+      }
+    ]
+  },
+  "max_step_value_unknown": {
+    "outcome": "deny",
+    "reasons": [
+      {
+        "code": "UNKNOWN_STATE",
+        "details": {
+          "hint": "Switch the output off, set the value, then switch it on again",
+          "state_keys": [
+            "psu1.ch1.voltage"
+          ]
+        },
+        "message": "The psu1.ch1 voltage setpoint is unknown, so the max_step of 6.0 V cannot be checked",
+        "rule_id": "devices.psu1.psu.set.max_step.voltage"
+      }
+    ]
+  },
+  "missing_device": {
+    "outcome": "deny",
+    "reasons": [
+      {
+        "code": "UNKNOWN_DEVICE",
+        "details": {
+          "op": "psu.set"
+        },
+        "message": "psu.set needs a device",
+        "rule_id": "bench.devices"
+      }
+    ]
+  },
+  "observe_actuation": {
+    "outcome": "deny",
+    "reasons": [
+      {
+        "code": "MODE_FORBIDS",
+        "details": {
+          "hint": "An admin can change the mode with: benchwarden mode set assisted",
+          "mode": "observe",
+          "op": "psu.output"
+        },
+        "message": "The bench is in observe mode, which allows reads only, not psu.output",
+        "rule_id": "mode"
+      }
+    ]
+  },
+  "observe_read": {
+    "outcome": "allow",
+    "reasons": []
+  },
+  "observe_run_start": {
+    "outcome": "deny",
+    "reasons": [
+      {
+        "code": "MODE_FORBIDS",
+        "details": {
+          "hint": "An admin can change the mode with: benchwarden mode set assisted",
+          "mode": "observe",
+          "op": "run.start"
+        },
+        "message": "The bench is in observe mode, which does not allow starting runs",
+        "rule_id": "mode"
+      }
+    ]
+  },
+  "observer_actuation": {
+    "outcome": "deny",
+    "reasons": [
+      {
+        "code": "ROLE_FORBIDS",
+        "details": {
+          "op": "psu.set",
+          "principal": "viewer",
+          "role": "observer"
+        },
+        "message": "Principal viewer has role observer, which may not run psu.set",
+        "rule_id": "principals.viewer.role"
+      }
+    ]
+  },
+  "observer_read": {
+    "outcome": "allow",
+    "reasons": []
+  },
+  "observer_run_start": {
+    "outcome": "deny",
+    "reasons": [
+      {
+        "code": "ROLE_FORBIDS",
+        "details": {
+          "op": "run.start",
+          "principal": "viewer",
+          "role": "observer"
+        },
+        "message": "Principal viewer has role observer, which may not run run.start",
+        "rule_id": "principals.viewer.role"
+      }
+    ]
+  },
+  "op_device_mismatch": {
+    "outcome": "deny",
+    "reasons": [
+      {
+        "code": "UNKNOWN_OPERATION",
+        "details": {
+          "device": "relays",
+          "device_type": "relay",
+          "op": "psu.set"
+        },
+        "message": "psu.set is not an operation of relays, which is a relay device",
+        "rule_id": "catalogue.psu.set"
+      }
+    ]
+  },
+  "op_without_rule": {
+    "outcome": "deny",
+    "reasons": [
+      {
+        "code": "NOT_ALLOWED",
+        "details": {
+          "device": "psu1",
+          "hint": "bench_describe lists what the policy allows",
+          "op": "psu.measure"
+        },
+        "message": "The policy does not allow psu.measure on psu1",
+        "rule_id": "devices.psu1.psu.measure"
+      }
+    ]
+  },
+  "outside_window": {
+    "outcome": "deny",
+    "reasons": [
+      {
+        "code": "OUTSIDE_TIME_WINDOW",
+        "details": {
+          "at": "2026-10-01T18:00:00.000000Z",
+          "windows": [
+            "lab_hours"
+          ]
+        },
+        "message": "serial.write on dut_console is only allowed inside the time windows lab_hours",
+        "rule_id": "devices.dut_console.serial.write.windows"
+      }
+    ]
+  },
+  "param_errors_accumulate": {
+    "outcome": "deny",
+    "reasons": [
+      {
+        "code": "INVALID_PARAMS",
+        "details": {
+          "error": "float_type",
+          "param": "voltage",
+          "requested": true
+        },
+        "message": "psu.set parameter voltage is invalid: Input should be a valid number",
+        "rule_id": "catalogue.psu.set.voltage"
+      },
+      {
+        "code": "INVALID_PARAMS",
+        "details": {
+          "error": "missing",
+          "param": "current_limit"
+        },
+        "message": "psu.set needs parameter current_limit",
+        "rule_id": "catalogue.psu.set.current_limit"
+      }
+    ]
+  },
+  "param_extra": {
+    "outcome": "deny",
+    "reasons": [
+      {
+        "code": "INVALID_PARAMS",
+        "details": {
+          "error": "extra_forbidden",
+          "param": "force"
+        },
+        "message": "psu.output has no parameter force",
+        "rule_id": "catalogue.psu.output.force"
+      }
+    ]
+  },
+  "param_missing": {
+    "outcome": "deny",
+    "reasons": [
+      {
+        "code": "INVALID_PARAMS",
+        "details": {
+          "error": "missing",
+          "param": "current_limit"
+        },
+        "message": "psu.set needs parameter current_limit",
+        "rule_id": "catalogue.psu.set.current_limit"
+      }
+    ]
+  },
+  "param_wrong_type": {
+    "outcome": "deny",
+    "reasons": [
+      {
+        "code": "INVALID_PARAMS",
+        "details": {
+          "error": "float_type",
+          "param": "voltage",
+          "requested": "12"
+        },
+        "message": "psu.set parameter voltage is invalid: Input should be a valid number",
+        "rule_id": "catalogue.psu.set.voltage"
+      }
+    ]
+  },
+  "periodic_allowed": {
+    "outcome": "allow",
+    "reasons": []
+  },
+  "periodic_id_not_allowed": {
+    "outcome": "deny",
+    "reasons": [
+      {
+        "code": "NOT_ALLOWED",
+        "details": {
+          "id": 2016
+        },
+        "message": "CAN id 0x7E0 is not in the ids the policy allows for can.periodic_start on can0",
+        "rule_id": "devices.can0.can.periodic_start.ids"
+      }
+    ]
+  },
+  "periodic_max_tasks": {
+    "outcome": "deny",
+    "reasons": [
+      {
+        "code": "LIMIT_EXCEEDED",
+        "details": {
+          "max": 4,
+          "running": 4
+        },
+        "message": "can0 already runs 4 periodic tasks, the policy maximum of 4",
+        "rule_id": "devices.can0.can.periodic_start.max_tasks"
+      }
+    ]
+  },
+  "periodic_period_too_short": {
+    "outcome": "deny",
+    "reasons": [
+      {
+        "code": "LIMIT_EXCEEDED",
+        "details": {
+          "min": 10,
+          "requested": 5
+        },
+        "message": "can0 period 5 ms is below the policy minimum of 10 ms",
+        "rule_id": "devices.can0.can.periodic_start.min_period_ms"
+      }
+    ]
+  },
+  "periodic_stop_exempt": {
+    "outcome": "allow",
+    "reasons": []
+  },
+  "periodic_tasks_unknown": {
+    "outcome": "deny",
+    "reasons": [
+      {
+        "code": "UNKNOWN_STATE",
+        "details": {
+          "state_keys": [
+            "can0.periodic_tasks"
+          ]
+        },
+        "message": "The number of periodic CAN tasks on can0 is unknown, so max_tasks cannot be checked",
+        "rule_id": "devices.can0.can.periodic_start.max_tasks"
+      }
+    ]
+  },
+  "plan_approval_covers_step": {
+    "outcome": "allow",
+    "reasons": []
+  },
+  "plan_only_op": {
+    "outcome": "deny",
+    "reasons": [
+      {
+        "code": "NOT_ALLOWED",
+        "details": {
+          "op": "wait"
+        },
+        "message": "wait is only available as a plan step",
+        "rule_id": "catalogue.wait"
+      }
+    ]
+  },
+  "rate_ignored_in_preflight": {
+    "outcome": "allow",
+    "reasons": []
+  },
+  "rate_limited": {
+    "outcome": "deny",
+    "reasons": [
+      {
+        "code": "RATE_LIMITED",
+        "details": {
+          "max": 60,
+          "per": "1m",
+          "retry_after_s": 1.0
+        },
+        "message": "psu.set on psu1 is limited to 60 per 1m; try again in 1.0 s",
+        "rule_id": "devices.psu1.psu.set.rate_limit"
+      }
+    ]
+  },
+  "rate_limited_check_mode": {
+    "outcome": "deny",
+    "reasons": [
+      {
+        "code": "RATE_LIMITED",
+        "details": {
+          "max": 60,
+          "per": "1m",
+          "retry_after_s": 1.0
+        },
+        "message": "psu.set on psu1 is limited to 60 per 1m; try again in 1.0 s",
+        "rule_id": "devices.psu1.psu.set.rate_limit"
+      }
+    ]
+  },
+  "rate_run_has_own_bucket": {
+    "outcome": "allow",
+    "reasons": []
+  },
+  "read_duration_limit": {
+    "outcome": "deny",
+    "reasons": [
+      {
+        "code": "LIMIT_EXCEEDED",
+        "details": {
+          "max_ms": 10000,
+          "param": "duration_ms",
+          "requested": 20000
+        },
+        "message": "can.read duration 20000 ms is above the policy maximum of 10s",
+        "rule_id": "limits.max_read_duration"
+      }
+    ]
+  },
+  "reads_skip_interlocks": {
+    "outcome": "allow",
+    "reasons": []
+  },
+  "relay_allow_false": {
+    "outcome": "deny",
+    "reasons": [
+      {
+        "code": "NOT_ALLOWED",
+        "details": {},
+        "message": "The policy does not allow switching relay K3 of relays",
+        "rule_id": "devices.relays.relay.set.relays.K3.allow"
+      }
+    ]
+  },
+  "relay_needs_approval": {
+    "outcome": "approval_required",
+    "reasons": [
+      {
+        "code": "APPROVAL_REQUIRED",
+        "details": {
+          "hint": "A human admin must approve it; then repeat the identical call with the approval_id"
+        },
+        "message": "Switching relay K4 of relays needs a human approval",
+        "rule_id": "devices.relays.relay.set.relays.K4.approval"
+      }
+    ]
+  },
+  "relay_with_expired_approval": {
+    "outcome": "deny",
+    "reasons": [
+      {
+        "code": "APPROVAL_INVALID",
+        "details": {
+          "approval_id": "apr_1",
+          "hint": "Call again without approval_id to request a new approval",
+          "problem": "it has expired"
+        },
+        "message": "Approval apr_1 cannot be used: it has expired",
+        "rule_id": "runtime.approval"
+      }
+    ]
+  },
+  "relay_with_valid_approval": {
+    "outcome": "allow",
+    "reasons": []
+  },
+  "relay_without_rule": {
+    "outcome": "deny",
+    "reasons": [
+      {
+        "code": "NOT_ALLOWED",
+        "details": {},
+        "message": "The policy has no rule for relay K2 of relays, so it is denied",
+        "rule_id": "devices.relays.relay.set.relays.K2"
+      }
+    ]
+  },
+  "role_before_mode": {
+    "outcome": "deny",
+    "reasons": [
+      {
+        "code": "ROLE_FORBIDS",
+        "details": {
+          "op": "psu.set",
+          "principal": "viewer",
+          "role": "observer"
+        },
+        "message": "Principal viewer has role observer, which may not run psu.set",
+        "rule_id": "principals.viewer.role"
+      }
+    ]
+  },
+  "rule_allow_false": {
+    "outcome": "deny",
+    "reasons": [
+      {
+        "code": "NOT_ALLOWED",
+        "details": {
+          "device": "psu1",
+          "op": "psu.output"
+        },
+        "message": "The policy sets allow: false for psu.output on psu1",
+        "rule_id": "devices.psu1.psu.output.allow"
+      }
+    ]
+  },
+  "rule_needs_approval": {
+    "outcome": "approval_required",
+    "reasons": [
+      {
+        "code": "APPROVAL_REQUIRED",
+        "details": {
+          "hint": "A human admin must approve it; then repeat the identical call with the approval_id"
+        },
+        "message": "psu.output on psu1 needs a human approval",
+        "rule_id": "devices.psu1.psu.output.approval"
+      }
+    ]
+  },
+  "run_start_assisted_approved": {
+    "outcome": "allow",
+    "reasons": []
+  },
+  "run_start_assisted_needs_approval": {
+    "outcome": "approval_required",
+    "reasons": [
+      {
+        "code": "APPROVAL_REQUIRED",
+        "details": {
+          "hint": "A human admin must approve it; then repeat the identical call with the approval_id"
+        },
+        "message": "Starting a run in assisted mode needs a human plan approval",
+        "rule_id": "mode"
+      }
+    ]
+  },
+  "run_start_attended_ignores_runs_window": {
+    "outcome": "allow",
+    "reasons": []
+  },
+  "run_start_autonomous": {
+    "outcome": "allow",
+    "reasons": []
+  },
+  "run_start_autonomous_runs_approval_always": {
+    "outcome": "approval_required",
+    "reasons": [
+      {
+        "code": "APPROVAL_REQUIRED",
+        "details": {
+          "hint": "A human admin must approve it; then repeat the identical call with the approval_id"
+        },
+        "message": "The policy requires a human approval for every run",
+        "rule_id": "runs.approval"
+      }
+    ]
+  },
+  "run_start_autonomous_step_needs_approval": {
+    "outcome": "approval_required",
+    "reasons": [
+      {
+        "code": "APPROVAL_REQUIRED",
+        "details": {
+          "hint": "A human admin must approve it; then repeat the identical call with the approval_id"
+        },
+        "message": "The plan has a step that needs a human approval",
+        "rule_id": "devices.actions.action.run.actions.flash_ecu"
+      }
+    ]
+  },
+  "run_start_bad_hash": {
+    "outcome": "deny",
+    "reasons": [
+      {
+        "code": "INVALID_PARAMS",
+        "details": {
+          "error": "string_pattern_mismatch",
+          "param": "plan_hash",
+          "requested": "nope"
+        },
+        "message": "run.start parameter plan_hash is invalid: String should match pattern '^sha256:[0-9a-f]{64}$'",
+        "rule_id": "catalogue.run.start.plan_hash"
+      }
+    ]
+  },
+  "run_start_deadline_too_long": {
+    "outcome": "deny",
+    "reasons": [
+      {
+        "code": "LIMIT_EXCEEDED",
+        "details": {
+          "max": "14h",
+          "requested": "20h"
+        },
+        "message": "Run deadline 20h is above the policy maximum run duration of 14h",
+        "rule_id": "runs.max_duration"
+      }
+    ]
+  },
+  "run_start_inside_runs_window": {
+    "outcome": "allow",
+    "reasons": []
+  },
+  "run_start_invalid_approval": {
+    "outcome": "deny",
+    "reasons": [
+      {
+        "code": "APPROVAL_INVALID",
+        "details": {
+          "approval_id": "apr_1",
+          "hint": "Call again without approval_id to request a new approval",
+          "problem": "it has expired"
+        },
+        "message": "Approval apr_1 cannot be used: it has expired",
+        "rule_id": "runtime.approval"
+      }
+    ]
+  },
+  "run_start_outside_runs_window": {
+    "outcome": "deny",
+    "reasons": [
+      {
+        "code": "OUTSIDE_TIME_WINDOW",
+        "details": {
+          "at": "2026-10-01T10:00:00.000000Z",
+          "windows": [
+            "nights_and_weekends"
+          ]
+        },
+        "message": "Unattended runs may only start inside the time windows nights_and_weekends",
+        "rule_id": "runs.windows"
+      }
+    ]
+  },
+  "run_start_runs_disabled": {
+    "outcome": "deny",
+    "reasons": [
+      {
+        "code": "NOT_ALLOWED",
+        "details": {},
+        "message": "The policy does not allow runs (runs.allow is false)",
+        "rule_id": "runs.allow"
+      }
+    ]
+  },
+  "run_start_unattended_denied": {
+    "outcome": "deny",
+    "reasons": [
+      {
+        "code": "UNATTENDED_FORBIDDEN",
+        "details": {},
+        "message": "The policy does not allow unattended runs",
+        "rule_id": "runs.unattended"
+      }
+    ]
+  },
+  "run_start_wrong_device": {
+    "outcome": "deny",
+    "reasons": [
+      {
+        "code": "UNKNOWN_OPERATION",
+        "details": {
+          "device": "psu1",
+          "device_type": "psu",
+          "op": "run.start"
+        },
+        "message": "run.start is not an operation of psu1, which is a psu device",
+        "rule_id": "catalogue.run.start"
+      }
+    ]
+  },
+  "runtime_mode_override": {
+    "outcome": "deny",
+    "reasons": [
+      {
+        "code": "MODE_FORBIDS",
+        "details": {
+          "hint": "An admin can change the mode with: benchwarden mode set assisted",
+          "mode": "observe",
+          "op": "psu.set"
+        },
+        "message": "The bench is in observe mode, which allows reads only, not psu.set",
+        "rule_id": "mode"
+      }
+    ]
+  },
+  "safe_state_failed": {
+    "outcome": "deny",
+    "reasons": [
+      {
+        "code": "LATCHED",
+        "details": {
+          "hint": "After a physical check an admin can run: benchwarden reset --force",
+          "safety_state": "SAFE_STATE_FAILED"
+        },
+        "message": "The last safe-state sequence did not complete, so actuation is blocked until an admin checks the bench and resets it",
+        "rule_id": "runtime.safe_state_failed"
+      }
+    ]
+  },
+  "safe_state_only_op": {
+    "outcome": "deny",
+    "reasons": [
+      {
+        "code": "NOT_ALLOWED",
+        "details": {
+          "op": "relay.set_safe"
+        },
+        "message": "relay.set_safe runs only as part of the safe-state sequence; call bench_safe_state to make the bench safe",
+        "rule_id": "catalogue.relay.set_safe"
+      }
+    ]
+  },
+  "safing": {
+    "outcome": "deny",
+    "reasons": [
+      {
+        "code": "SAFING_IN_PROGRESS",
+        "details": {
+          "hint": "bench_status shows when the bench is NORMAL again",
+          "safety_state": "SAFING"
+        },
+        "message": "The bench is going to its safe state, so actuation is blocked until that finishes",
+        "rule_id": "runtime.safing"
+      }
+    ]
+  },
+  "serial_write_too_big": {
+    "outcome": "deny",
+    "reasons": [
+      {
+        "code": "INVALID_PARAMS",
+        "details": {
+          "length": 4200
+        },
+        "message": "serial.write data is at most 4096 bytes; got 4200",
+        "rule_id": "catalogue.serial.write.data"
+      }
+    ]
+  },
+  "unapproved_run_step_needs_approval": {
+    "outcome": "approval_required",
+    "reasons": [
+      {
+        "code": "APPROVAL_REQUIRED",
+        "details": {
+          "hint": "A human admin must approve it; then repeat the identical call with the approval_id"
+        },
+        "message": "Switching relay K4 of relays needs a human approval",
+        "rule_id": "devices.relays.relay.set.relays.K4.approval"
+      }
+    ]
+  },
+  "unattended_op_forbidden": {
+    "outcome": "deny",
+    "reasons": [
+      {
+        "code": "UNATTENDED_FORBIDDEN",
+        "details": {
+          "run_id": "run_1"
+        },
+        "message": "The policy does not allow can.send on can0 inside an unattended run",
+        "rule_id": "devices.can0.can.send.unattended"
+      }
+    ]
+  },
+  "unattended_relay_forbidden": {
+    "outcome": "deny",
+    "reasons": [
+      {
+        "code": "UNATTENDED_FORBIDDEN",
+        "details": {
+          "run_id": "run_1"
+        },
+        "message": "The policy does not allow switching relay K4 of relays inside an unattended run",
+        "rule_id": "devices.relays.relay.set.relays.K4.unattended"
+      }
+    ]
+  },
+  "unknown_action": {
+    "outcome": "deny",
+    "reasons": [
+      {
+        "code": "UNKNOWN_OPERATION",
+        "details": {
+          "action": "nuke"
+        },
+        "message": "Action nuke is not declared on this bench",
+        "rule_id": "bench.actions.nuke"
+      }
+    ]
+  },
+  "unknown_channel": {
+    "outcome": "deny",
+    "reasons": [
+      {
+        "code": "UNKNOWN_DEVICE",
+        "details": {
+          "channel": "ch9",
+          "device": "psu1"
+        },
+        "message": "psu1 has no channel ch9",
+        "rule_id": "bench.devices.psu1.channels.ch9"
+      }
+    ]
+  },
+  "unknown_device": {
+    "outcome": "deny",
+    "reasons": [
+      {
+        "code": "UNKNOWN_DEVICE",
+        "details": {
+          "device": "psu9"
+        },
+        "message": "Device psu9 is not on this bench",
+        "rule_id": "bench.devices.psu9"
+      }
+    ]
+  },
+  "unknown_op_before_params": {
+    "outcome": "deny",
+    "reasons": [
+      {
+        "code": "UNKNOWN_OPERATION",
+        "details": {
+          "op": "psu.frobnicate"
+        },
+        "message": "psu.frobnicate is not a BenchWarden operation",
+        "rule_id": "catalogue.psu.frobnicate"
+      }
+    ]
+  },
+  "unknown_operation": {
+    "outcome": "deny",
+    "reasons": [
+      {
+        "code": "UNKNOWN_OPERATION",
+        "details": {
+          "op": "psu.frobnicate"
+        },
+        "message": "psu.frobnicate is not a BenchWarden operation",
+        "rule_id": "catalogue.psu.frobnicate"
+      }
+    ]
+  },
+  "unknown_principal": {
+    "outcome": "deny",
+    "reasons": [
+      {
+        "code": "ROLE_FORBIDS",
+        "details": {
+          "principal": "ghost"
+        },
+        "message": "Principal ghost is not declared in the policy",
+        "rule_id": "principals.ghost"
+      }
+    ]
+  },
+  "unknown_relay": {
+    "outcome": "deny",
+    "reasons": [
+      {
+        "code": "UNKNOWN_DEVICE",
+        "details": {
+          "device": "relays",
+          "relay": "K9"
+        },
+        "message": "relays has no relay K9",
+        "rule_id": "bench.devices.relays.relays.K9"
+      }
+    ]
+  },
+  "valid_approval_not_needed": {
+    "outcome": "allow",
+    "reasons": []
+  },
+  "window_at_planned_start": {
+    "outcome": "deny",
+    "reasons": [
+      {
+        "code": "OUTSIDE_TIME_WINDOW",
+        "details": {
+          "at": "2026-10-01T18:00:00.000000Z",
+          "windows": [
+            "lab_hours"
+          ]
+        },
+        "message": "serial.write on dut_console is only allowed inside the time windows lab_hours",
+        "rule_id": "devices.dut_console.serial.write.windows"
+      }
+    ]
+  },
+  "world_device": {
+    "outcome": "deny",
+    "reasons": [
+      {
+        "code": "UNKNOWN_DEVICE",
+        "details": {
+          "device": "ecu"
+        },
+        "message": "Device ecu is a simulated world device and has no operations",
+        "rule_id": "bench.devices.ecu"
+      }
+    ]
+  }
+}

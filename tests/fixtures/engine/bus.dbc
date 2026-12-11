@@ -1,0 +1,32 @@
+VERSION "BenchWarden engine test DBC (synthetic, not from any vehicle)"
+
+NS_ :
+
+BS_:
+
+BU_: EngineECU BodyECU Tester
+
+BO_ 256 EngineData: 8 EngineECU
+ SG_ Speed : 0|16@1+ (0.01,0) [0|300] "km/h" Tester
+ SG_ CoolantTemp : 16|8@1+ (1,-40) [-40|150] "degC" Tester
+ SG_ EngineState : 24|4@1+ (1,0) [0|3] "" Tester
+ SG_ AliveCounter : 32|4@1+ (1,0) [0|15] "" Tester
+ SG_ Torque : 47|12@0- (0.5,0) [-500|500] "Nm" Tester
+ SG_ Checksum : 56|8@1+ (1,0) [0|255] "" Tester
+
+BO_ 512 BodyStatus: 2 BodyECU
+ SG_ DoorState : 0|2@1+ (1,0) [0|3] "" Tester
+ SG_ CabinTemp : 8|8@1+ (0.5,-20) [-20|60] "degC" Tester
+
+BO_ 768 FdData: 12 EngineECU
+ SG_ FdCounter : 0|8@1+ (1,0) [0|255] "" Tester
+ SG_ Pressure : 64|16@1+ (0.1,0) [0|2000] "kPa" Tester
+
+BA_DEF_ BO_ "GenMsgCycleTime" INT 0 65535;
+BA_DEF_DEF_ "GenMsgCycleTime" 0;
+BA_ "GenMsgCycleTime" BO_ 256 10;
+BA_ "GenMsgCycleTime" BO_ 512 100;
+BA_ "GenMsgCycleTime" BO_ 768 200;
+
+VAL_ 256 EngineState 0 "Off" 1 "Crank" 2 "Run" 3 "Fault" ;
+VAL_ 512 DoorState 0 "Closed" 1 "Open" 2 "Ajar" 3 "SNA" ;

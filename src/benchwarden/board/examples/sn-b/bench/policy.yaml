@@ -1,0 +1,61 @@
+kind: Policy
+version: 1
+name: sensor-node-policy
+# assisted: actuation within the limits below; every plan needs one human approval
+mode: assisted
+
+principals:
+  stdio-agent:  {kind: agent, role: operator}   # used when the agent spawns the server over stdio
+  claude-agent: {kind: agent, role: operator}   # HTTP token for Claude Code / other MCP clients
+  lab-admin:    {kind: human, role: admin}      # approvals, latch reset, mode changes
+
+session:
+  lease_ttl: 120s
+  latch_on: [lease_expired_energized, run_deadline, manual_agent]
+
+approvals:
+  command_ttl: 15m
+  plan_ttl: 60m
+
+runs:
+  allow: true
+  max_duration: 2h
+  unattended: allow
+  approval: always                # one human approval per plan
+  windows: []
+  cap_deadline_to_window_end: false
+  on_infrastructure_error: abort
+
+monitor:
+  enabled: true
+  interval: 1s
+  voltage_tolerance: 0.3
+
+limits:
+  max_tool_output_bytes: 32768
+  max_plan_steps: 2000
+  max_cases: 200
+  max_read_duration: 10s
+
+devices:
+  psu1:
+    psu.measure: {allow: true}
+    psu.set:
+      allow: true
+      channels: [ch1]
+      limits:
+        voltage: {min: 0.0, max: 16.5}          # 16.0 V test point plus margin; U1 absolute maximum is 20 V
+        current_limit: {min: 0.01, max: 0.25}   # SN-B-REQ: limit the supply current to 250 mA
+      rate_limit: {max: 60, per: 60s}
+    psu.output:
+      allow: true
+      rate_limit: {max: 60, per: 60s}
+
+  dmm1:
+    dmm.measure: {allow: true}                  # every declared test point
+
+  console:
+    serial.read: {allow: true}
+    serial.write:
+      allow: true
+      rate_limit: {max: 20, per: 10s}

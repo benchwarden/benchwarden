@@ -1,0 +1,30 @@
+name: Hardware test report
+description: Report that a device profile worked (or didn't) on a real instrument.
+labels: [hardware-report]
+body:
+  - type: input
+    id: profile
+    attributes:
+      label: Profile id and BenchWarden version
+    validations:
+      required: true
+  - type: input
+    id: instrument
+    attributes:
+      label: Instrument (vendor, model, firmware)
+    validations:
+      required: true
+  - type: textarea
+    id: doctor
+    attributes:
+      label: benchwarden doctor output
+      render: text
+    validations:
+      required: true
+  - type: textarea
+    id: result
+    attributes:
+      label: What you tested and the result
+      description: Identity check, setpoints and read-back, OVP/OCP programming and verification, safe state.
+    validations:
+      required: true

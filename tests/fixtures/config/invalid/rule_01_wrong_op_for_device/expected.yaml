@@ -1,0 +1,6 @@
+description: A CAN op on the relay board.
+rule: crossval.1
+file: policy.yaml
+path: devices.relays.can.read
+message: applies to can devices
+severity: error

@@ -1,0 +1,263 @@
+# CI pipeline (TEST_PLAN §8).
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ci-${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+
+env:
+  PYTHONUTF8: "1"
+  # Property-test size (tests/conftest.py profiles). CI also relaxes the NFR-PERF-1 budget x3.
+  BW_HYPOTHESIS_PROFILE: ci
+
+jobs:
+  lint:
+    name: lint (ruff, mypy, import-linter)
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4.4.0
+      - uses: astral-sh/setup-uv@d0cc045d04ccac9d8b7881df0226f9e82c39688e # v6.8.0
+        with:
+          python-version: "3.12"
+          enable-cache: true
+      - run: uv sync --locked --all-extras
+      - run: uv run ruff check .
+      - run: uv run ruff format --check .
+      - run: uv run mypy --strict src
+      - run: uv run lint-imports
+
+  dco:
+    name: DCO sign-off (CONTRIBUTING.md)
+    if: github.event_name == 'pull_request'
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4.4.0
+        with:
+          fetch-depth: 0
+      - name: Every commit of the pull request is signed off
+        env:
+          BASE: ${{ github.event.pull_request.base.sha }}
+          HEAD: ${{ github.event.pull_request.head.sha }}
+        run: |
+          missing=0
+          for c in $(git rev-list "$BASE..$HEAD"); do
+            if ! git show -s --format=%B "$c" | grep -q '^Signed-off-by: '; then
+              echo "::error::commit $c has no Signed-off-by line (use git commit -s)"
+              missing=1
+            fi
+          done
+          exit "$missing"
+
+  test:
+    name: test (${{ matrix.os }}, py${{ matrix.python }})
+    runs-on: ${{ matrix.os }}
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [ubuntu-latest, windows-latest]
+        python: ["3.11", "3.12", "3.13"]
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4.4.0
+      - uses: astral-sh/setup-uv@d0cc045d04ccac9d8b7881df0226f9e82c39688e # v6.8.0
+        with:
+          python-version: ${{ matrix.python }}
+          enable-cache: true
+      - run: uv sync --locked --all-extras
+      # Default markers exclude hardware and soak (pyproject addopts). Benchmarks run in their
+      # own job without coverage tracing (as in scripts/check.py).
+      - run: >-
+          uv run pytest --cov=benchwarden --cov-branch
+          --cov-report=term --cov-report=json:coverage.json --ignore=tests/perf
+      - name: Upload coverage report
+        if: matrix.os == 'ubuntu-latest' && matrix.python == '3.12'
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4.6.2
+        with:
+          name: coverage-json
+          path: coverage.json
+          if-no-files-found: error
+
+  perf:
+    name: perf (NFR-PERF-1 gated at x3; NFR-PERF-2/4 informational)
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4.4.0
+      - uses: astral-sh/setup-uv@d0cc045d04ccac9d8b7881df0226f9e82c39688e # v6.8.0
+        with:
+          python-version: "3.12"
+          enable-cache: true
+      - run: uv sync --locked --all-extras
+      - run: uv run pytest -p no:cov -p no:cacheprovider tests/perf -s
+
+  coverage-gates:
+    name: coverage gates (NFR-MAINT-2)
+    needs: test
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4.4.0
+      - uses: astral-sh/setup-uv@d0cc045d04ccac9d8b7881df0226f9e82c39688e # v6.8.0
+        with:
+          python-version: "3.12"
+      - uses: actions/download-artifact@d3f86a106a0bac45b974a628896c90dbdf5c8093 # v4.3.0
+        with:
+          name: coverage-json
+      - run: uv run --no-project python scripts/coverage_gate.py coverage.json
+
+  console:
+    name: console (typecheck, vitest)
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4.4.0
+      # The open-source tree has no web console (scripts/export_public.py): the job then passes.
+      - name: Is the web console in this tree?
+        id: tree
+        run: if [ -d console ]; then echo "console=true" >> "$GITHUB_OUTPUT"; else echo "console=false" >> "$GITHUB_OUTPUT"; echo "No console/ in this tree; nothing to check."; fi
+      - if: steps.tree.outputs.console == 'true'
+        uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020 # v4.4.0
+        with:
+          node-version: "22"
+          cache: npm
+          cache-dependency-path: console/package-lock.json
+      - if: steps.tree.outputs.console == 'true'
+        run: npm ci --prefix console
+      - if: steps.tree.outputs.console == 'true'
+        run: npm --prefix console run typecheck
+      - if: steps.tree.outputs.console == 'true'
+        run: npm --prefix console test
+
+  schemas-docs:
+    name: schemas & generated docs
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4.4.0
+      - uses: astral-sh/setup-uv@d0cc045d04ccac9d8b7881df0226f9e82c39688e # v6.8.0
+        with:
+          python-version: "3.12"
+          enable-cache: true
+      - run: uv sync --locked --all-extras
+      - name: JSON Schemas are up to date (CFG-5)
+        run: uv run benchwarden schema export --check
+      - name: Examples validate
+        run: |
+          uv run benchwarden validate --bench examples/sim-bench/bench.yaml --policy examples/sim-bench/policy.yaml --plan examples/sim-bench/plans/startup-regression.yaml --plan examples/sim-bench/plans/quick-smoke.yaml
+          uv run benchwarden validate --bench examples/real-bench-template/bench.yaml --policy examples/real-bench-template/policy.yaml
+      - name: Generated reference docs are up to date (DOC-2)
+        run: uv run python scripts/gen_docs.py --check
+
+  security:
+    name: security (pip-audit, licenses)
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4.4.0
+      - uses: astral-sh/setup-uv@d0cc045d04ccac9d8b7881df0226f9e82c39688e # v6.8.0
+        with:
+          python-version: "3.12"
+          enable-cache: true
+      - run: uv sync --locked --all-extras
+      - name: Export runtime requirements (no dev tools)
+        run: >-
+          uv export --frozen --no-dev --all-extras --no-emit-project
+          --format requirements-txt -o requirements-runtime.txt
+      - name: pip-audit (fail on vulnerabilities with a fix)
+        run: uv run python scripts/audit_deps.py requirements-runtime.txt
+      - name: Runtime-only environment for the license check
+        run: |
+          uv venv .venv-runtime
+          uv pip install --python .venv-runtime/bin/python -r requirements-runtime.txt
+      - name: License check (NFR-COMP-1)
+        run: uv run python scripts/license_check.py .venv-runtime/bin/python
+
+  e2e:
+    name: e2e (benchwarden demo, stdio + HTTP)
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4.4.0
+      - uses: astral-sh/setup-uv@d0cc045d04ccac9d8b7881df0226f9e82c39688e # v6.8.0
+        with:
+          python-version: "3.12"
+          enable-cache: true
+      - run: uv sync --locked --all-extras
+      - name: benchwarden demo (CLI-4, DEMO.md §3; < 90 s)
+        run: uv run benchwarden demo --out "$RUNNER_TEMP/demo"
+      - name: TEST_PLAN §6 over stdio and HTTP, demo + no-network check (SEC-5)
+        run: uv run pytest tests/e2e -p no:cacheprovider
+      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4.6.2
+        if: always()
+        with:
+          name: demo-report
+          path: ${{ runner.temp }}/demo/data/runs/
+          if-no-files-found: ignore
+
+  emulator:
+    name: emulator (real SN-B firmware in Espressif QEMU, ADR-0029)
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    env:
+      QEMU_RELEASE: esp-develop-9.2.2-20261109
+      QEMU_ASSET: qemu-xtensa-softmmu-esp_develop_9.2.2_20261109-x86_64-linux-gnu.tar.xz
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4.4.0
+      - uses: astral-sh/setup-uv@d0cc045d04ccac9d8b7881df0226f9e82c39688e # v6.8.0
+        with:
+          python-version: "3.12"
+          enable-cache: true
+      - run: uv sync --locked --all-extras
+      - name: Install Espressif's QEMU (checked against the release checksum file)
+        run: |
+          sudo apt-get update && sudo apt-get install -y libglib2.0-0 libpixman-1-0 libsdl2-2.0-0 libslirp0 libgcrypt20
+          base="https://github.com/espressif/qemu/releases/download/$QEMU_RELEASE"
+          curl -sSL -o qemu.tar.xz "$base/$QEMU_ASSET"
+          curl -sSL -o checksums.sha256 "$base/qemu-esp_develop_9.2.2_20261109-checksum.sha256"
+          grep "$QEMU_ASSET" checksums.sha256 | sed "s#\*$QEMU_ASSET# qemu.tar.xz#" | sha256sum -c -
+          mkdir -p "$RUNNER_TEMP/qemu" && tar -xJf qemu.tar.xz -C "$RUNNER_TEMP/qemu"
+          echo "$RUNNER_TEMP/qemu/qemu/bin" >> "$GITHUB_PATH"
+      - run: qemu-system-xtensa --version
+      - name: benchwarden doctor on the firmware bench
+        run: uv run benchwarden doctor --bench examples/sensor-node-bench/bench-firmware.yaml --policy examples/sensor-node-bench/policy.yaml --no-devices
+      - name: Emulated-firmware tests (unit stand-in + real QEMU end to end)
+        run: uv run pytest -p no:cacheprovider tests/unit/drivers/test_sim_firmware.py tests/e2e/test_board.py -m "emulator or not emulator" -k "firmware"
+
+  build:
+    name: build (wheel + sdist, install check)
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4.4.0
+      - uses: astral-sh/setup-uv@d0cc045d04ccac9d8b7881df0226f9e82c39688e # v6.8.0
+        with:
+          python-version: "3.12"
+      - run: uv build
+      - name: Install the wheel in a fresh venv
+        run: |
+          uv venv .venv-wheel
+          uv pip install --python .venv-wheel/bin/python dist/*.whl
+      - name: Smoke test the installed wheel
+        run: |
+          .venv-wheel/bin/benchwarden --version
+          .venv-wheel/bin/python -c "from importlib import resources; names = sorted(p.name for p in resources.files('benchwarden.profiles').iterdir() if p.name.endswith('.yaml')); print(names); assert names == ['generic_scpi_psu.yaml', 'sim_psu_30v5a.yaml']"
+      - name: Scaffold and validate a project with the installed wheel (CLI-2)
+        run: |
+          .venv-wheel/bin/benchwarden init "$RUNNER_TEMP/sim-bench" --template sim
+          cd "$RUNNER_TEMP/sim-bench"
+          "$GITHUB_WORKSPACE/.venv-wheel/bin/benchwarden" validate --plan plans/startup-regression.yaml
+      - name: benchwarden demo from the installed wheel
+        run: .venv-wheel/bin/benchwarden demo
+      - name: README quickstart, verbatim (DOC-1; the Claude Code step is simulated)
+        run: uv run --no-project python scripts/quickstart_check.py dist/*.whl
+      - name: CycloneDX SBOM of the installed wheel (SEC-6)
+        run: >-
+          uvx --from cyclonedx-bom==7.5.0 cyclonedx-py environment .venv-wheel/bin/python
+          --of JSON -o dist/benchwarden.sbom.cdx.json
+      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4.6.2
+        with:
+          name: dist
+          path: dist/
+          if-no-files-found: error

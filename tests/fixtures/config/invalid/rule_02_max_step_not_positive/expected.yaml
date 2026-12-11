@@ -1,0 +1,6 @@
+description: max_step must be greater than zero (model-level part of rule 2).
+rule: schema
+file: policy.yaml
+path: devices.psu1.psu.set.max_step.voltage
+message: greater than 0
+severity: error

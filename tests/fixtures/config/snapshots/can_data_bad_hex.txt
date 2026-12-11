@@ -1,0 +1,1 @@
+policy.yaml:88:36: devices.can0.can.send.payload_rules[0].data_prefix: CAN data must be a hex string like "02 10 01" or a list of byte values 0-255; got '02 1G 02'. Hint: Write CAN data as hex bytes: data: "02 10 01".

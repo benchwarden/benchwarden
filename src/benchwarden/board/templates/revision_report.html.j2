@@ -1,0 +1,100 @@
+{% extends "report.html.j2" %}
+{% set rv = d.revision %}
+{% block title %}Validation report: {{ d.basis.board }} {{ rv.label }}{% endblock %}
+{% block heading %}{{ d.basis.board }}, revision {{ rv.label }}{% endblock %}
+{% block meta %}
+  <p class="meta">Generated {{ d.generated_at }} · job <code>{{ d.job_id }}</code> started {{ rv.job_started_at }} · run <code>{{ d.run_id or "—" }}</code> · bench {{ d.bench_name }} · planned by {{ d.model_label }}{% if rv.label != d.basis.revision %} · the documents name revision {{ d.basis.revision }}{% endif %}</p>
+{% endblock %}
+{% block header_notes %}
+{% if not d.context_stored %}
+  <div class="notice" role="note"><span class="bw-badge bw-badge--unknown">{{ glyph("unknown") }}PARTIAL</span><span>BenchWarden has no readable report data for this job. The bench, the wiring, the plan approval and the safety statistics are in the job's own report.</span></div>
+{% endif %}
+{% endblock %}
+{% block after_summary %}
+
+<section aria-labelledby="h-before">
+  <h2 id="h-before">Before you sign</h2>
+{% if rv.open_blocking %}
+  <p>A sign-off needs a decision on every fail and not-tested finding. These have none yet:</p>
+  <ul class="checklist">
+{% for f in rv.open_blocking %}
+    <li><code>{{ f.criterion_id }}</code> {{ kind_badge(f.kind) }} {{ f.title }}. Accept it as known with a reason, or retest.</li>
+{% endfor %}
+  </ul>
+{% else %}
+  <p>Every fail and not-tested finding has a decision.</p>
+{% endif %}
+{% if rv.open_counts["near_limit"] or rv.open_counts["flaky"] %}
+  <p class="meta">Also open: {{ rv.open_counts["near_limit"] }} near limit, {{ rv.open_counts["flaky"] }} flaky. They do not block a sign-off.</p>
+{% endif %}
+</section>
+{% endblock %}
+{% block row_data %} data-requirement="{{ r.requirement.id }}" data-verdict="{{ r.verdict.value }}"{% endblock %}
+{% block evidence %}{{ d.job_id }} · {{ evidence(r, d.run_id) }}{% endblock %}
+{% block after_trace %}
+
+<section aria-labelledby="h-findings">
+  <h2 id="h-findings">Findings and decisions</h2>
+{% if not rv.findings %}
+  <p class="muted">No findings: nothing failed, nothing is near a limit, flaky or not tested.</p>
+{% else %}
+  <p class="muted">Findings come from the job results. A decision applies only while the verdict and the measured value are the ones it was made on.</p>
+  <div class="bw-table-wrap">
+    <table class="bw-table">
+      <thead><tr><th scope="col">Finding</th><th scope="col">Measured</th><th scope="col">Limit</th><th scope="col">Evidence</th><th scope="col">Decision</th></tr></thead>
+      <tbody>
+{% for f in rv.findings %}
+        <tr>
+          <td>{{ kind_badge(f.kind) }} <code>{{ f.criterion_id }}</code>{% if f.new %} <span class="meta">new</span>{% endif %}<span class="crit">{{ f.title }}{% if f.reason %}: {{ f.reason }}{% endif %}</span></td>
+          <td class="mono nowrap{% if f.kind == 'fail' %} fail-value{% endif %}">{{ f.measured }}</td>
+          <td class="mono">{{ f.limits }}</td>
+          <td class="mono">{{ finding_evidence(f) }}</td>
+          <td>{% if f.decision %}{{ decision_text(f) }}{% else %}<span class="bw-badge bw-badge--pending bw-badge--sm">{{ glyph("pending") }}OPEN</span> {{ decision_text(f) }}{% endif %}</td>
+        </tr>
+{% endfor %}
+      </tbody>
+    </table>
+  </div>
+{% endif %}
+</section>
+{% endblock %}
+{% block hypothesis_label %}{{ hypothesis_label(d) }}{% endblock %}
+{% block disclaimer_hypotheses %}The agent hypotheses in this report are not verified: suggestions for an engineer to check.{% endblock %}
+{% block safety_statement %}
+{% if d.context_stored %}
+  <p>{{ d.safety_statement }}</p>
+{% else %}
+  <p>BenchWarden has no readable report data for this job, so this report shows no safety statistics. The report of job {{ d.job_id }} has them.</p>
+{% endif %}
+{% endblock %}
+{% block before_disclaimer %}
+
+<section aria-labelledby="h-signoff">
+  <h2 id="h-signoff">Sign-off</h2>
+{% if not rv.signatures %}
+  <div class="bw-panel verdict-line"><span class="bw-badge bw-badge--pending">{{ glyph("pending") }}DRAFT</span><span>Draft. Nobody has signed this report yet.</span></div>
+{% if rv.other_copies %}
+  <p class="meta">Signed copies of other jobs of this revision stay as they were: {% for n in rv.other_copies %}signed/{{ n }}/{% if not loop.last %}, {% endif %}{% endfor %}.</p>
+{% endif %}
+{% elif rv.frozen %}
+  <ul class="checklist">
+{% for s in rv.signatures %}
+    <li><span class="bw-badge bw-badge--allow bw-badge--sm">{{ glyph("allow") }}{{ s.role | upper }}</span> {{ rv.sign_lines[loop.index0] }} at {{ s.at[11:19] }} UTC.</li>
+{% endfor %}
+  </ul>
+  <p class="meta">This is signed copy {{ rv.copy }}, frozen when it was validated. Its SHA-256 is in signature.json next to this file and in the audit log, not in the file itself. The released signature is added to signature.json.</p>
+{% else %}
+  <ul class="checklist">
+{% for s in rv.signatures %}
+    <li><span class="bw-badge bw-badge--allow bw-badge--sm">{{ glyph("allow") }}{{ s.role | upper }}</span> {{ rv.sign_lines[loop.index0] }}. <span class="meta">Report sha256 {{ s.sha256[:8] }}…, signed copy {{ s.number }}.</span></li>
+{% endfor %}
+  </ul>
+{% if rv.copy_intact %}
+  <p class="meta">The signed copy is signed/{{ rv.copy }}/ in the revision folder: the report and the decisions as they were validated. This page is rendered again now.</p>
+{% else %}
+  <div class="notice" role="note"><span class="bw-badge bw-badge--warn">{{ glyph("warn") }}CHANGED</span><span>The signed copy no longer matches its recorded hash. Check signed/{{ rv.copy }}/ in the revision folder against the audit log's report_signed record.</span></div>
+{% endif %}
+{% endif %}
+  <p class="meta">A sign-off needs a decision on every fail and not-tested finding. It keeps a copy of this report and its decisions with their SHA-256 and records who signed in the audit log, so the sign-off record is tamper-evident. Each signer uses an admin token that carries their name.</p>
+</section>
+{% endblock %}

@@ -1,0 +1,149 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://benchwarden.dev/schemas/engine/diff.schema.json",
+  "title": "BenchWarden release diff (diff.json), schema v1",
+  "description": "RELEASE_DIFF_SPEC §7. Times are integer nanoseconds; difference times are aligned (from each run's origin).",
+  "type": "object",
+  "required": ["schema", "schema_version", "tool", "inputs", "options", "alignment", "summary", "first_divergence", "likely_cause", "differences", "top", "findings", "evidence", "omitted"],
+  "additionalProperties": false,
+  "$defs": {
+    "ns": {"type": "integer"},
+    "ns_or_null": {"type": ["integer", "null"]},
+    "meta": {
+      "type": "object",
+      "required": ["file", "format", "sha256", "bytes", "frames", "error_frames", "first_ts_ns", "last_ts_ns", "channels", "ids", "unknown_ids", "truncated"],
+      "additionalProperties": false,
+      "properties": {
+        "file": {"type": "string"},
+        "format": {"enum": ["asc", "blf", "csv", "mf4"]},
+        "sha256": {"type": "string", "pattern": "^[0-9a-f]{64}$"},
+        "bytes": {"type": "integer", "minimum": 0},
+        "frames": {"type": "integer", "minimum": 0},
+        "error_frames": {"type": "integer", "minimum": 0},
+        "first_ts_ns": {"$ref": "#/$defs/ns_or_null"},
+        "last_ts_ns": {"$ref": "#/$defs/ns_or_null"},
+        "channels": {"type": "array", "items": {"type": "string"}},
+        "ids": {"type": "integer", "minimum": 0},
+        "unknown_ids": {"type": "integer", "minimum": 0},
+        "truncated": {"type": "boolean"}
+      }
+    },
+    "subject": {
+      "type": "object",
+      "required": ["channel", "id", "extended", "message", "signal"],
+      "additionalProperties": false,
+      "properties": {
+        "channel": {"type": ["string", "null"]},
+        "id": {"type": ["integer", "null"]},
+        "extended": {"type": "boolean"},
+        "message": {"type": ["string", "null"]},
+        "signal": {"type": ["string", "null"]}
+      }
+    },
+    "finding": {
+      "type": "object",
+      "required": ["id", "rule", "severity", "message", "subject", "t_start_ns", "t_end_ns", "evidence"],
+      "additionalProperties": false,
+      "properties": {
+        "id": {"type": "string"},
+        "rule": {"type": "string"},
+        "severity": {"enum": ["error", "warning", "info"]},
+        "message": {"type": "string"},
+        "subject": {"$ref": "#/$defs/subject"},
+        "t_start_ns": {"$ref": "#/$defs/ns_or_null"},
+        "t_end_ns": {"$ref": "#/$defs/ns_or_null"},
+        "evidence": {"type": "object"}
+      }
+    },
+    "cause": {
+      "type": "object",
+      "required": ["status", "statement", "evidence", "follows", "reason"],
+      "additionalProperties": false,
+      "properties": {
+        "status": {"enum": ["likely", "undetermined"]},
+        "statement": {"type": "string"},
+        "evidence": {"type": "array", "items": {"type": "object"}},
+        "follows": {"type": "array", "items": {"type": "object", "required": ["difference", "t_ns", "fact"]}},
+        "reason": {"enum": [null, "no_divergence", "alignment", "ambiguous"]}
+      }
+    }
+  },
+  "properties": {
+    "schema": {"const": "benchwarden.diff"},
+    "schema_version": {"const": 1},
+    "tool": {"type": "object", "required": ["name", "version"], "properties": {"name": {"const": "benchwarden"}, "version": {"type": "string"}}},
+    "inputs": {
+      "type": "object",
+      "required": ["pass", "fail", "dbcs"],
+      "additionalProperties": false,
+      "properties": {
+        "pass": {"$ref": "#/$defs/meta"},
+        "fail": {"$ref": "#/$defs/meta"},
+        "dbcs": {"type": "array", "items": {"type": "object", "required": ["file", "sha256", "messages", "conflicts"]}}
+      }
+    },
+    "options": {"type": "object", "required": ["anchor", "lang", "checks", "diff"]},
+    "alignment": {
+      "type": "object",
+      "required": ["mode", "anchor", "pass_t0_ns", "fail_t0_ns", "offset_ns"],
+      "additionalProperties": false,
+      "properties": {
+        "mode": {"enum": ["first_frame", "anchor"]},
+        "anchor": {"type": ["string", "null"]},
+        "pass_t0_ns": {"$ref": "#/$defs/ns"},
+        "fail_t0_ns": {"$ref": "#/$defs/ns"},
+        "offset_ns": {"$ref": "#/$defs/ns"}
+      }
+    },
+    "summary": {
+      "type": "object",
+      "required": ["verdict", "relevant", "counts"],
+      "additionalProperties": false,
+      "properties": {
+        "verdict": {"enum": ["differences_found", "no_relevant_difference"]},
+        "relevant": {"type": "integer", "minimum": 0},
+        "counts": {"type": "object", "required": ["error", "warning", "info"], "additionalProperties": {"type": "integer"}}
+      }
+    },
+    "first_divergence": {
+      "oneOf": [
+        {"type": "null"},
+        {
+          "type": "object",
+          "required": ["t_ns", "difference", "story", "likely_cause"],
+          "additionalProperties": false,
+          "properties": {
+            "t_ns": {"$ref": "#/$defs/ns"},
+            "difference": {"type": "string"},
+            "story": {"type": "array", "minItems": 1, "maxItems": 6, "items": {"type": "object", "required": ["run", "t_ns", "kind", "subject", "details"], "properties": {"run": {"enum": ["pass", "fail", "both"]}}}},
+            "likely_cause": {"$ref": "#/$defs/cause"}
+          }
+        }
+      ]
+    },
+    "likely_cause": {"$ref": "#/$defs/cause"},
+    "differences": {"type": "array", "items": {"$ref": "#/$defs/finding"}},
+    "top": {"type": "array", "maxItems": 10, "items": {"type": "string"}},
+    "findings": {
+      "type": "object",
+      "required": ["pass", "fail"],
+      "properties": {"pass": {"type": "array", "items": {"$ref": "#/$defs/finding"}}, "fail": {"type": "array", "items": {"$ref": "#/$defs/finding"}}}
+    },
+    "evidence": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "required": ["difference", "dir", "window_ns", "pass_frames", "fail_frames"],
+        "additionalProperties": false,
+        "properties": {
+          "difference": {"type": "string"},
+          "dir": {"type": "string", "pattern": "^evidence/[0-9]{2}-[a-z_]+$"},
+          "window_ns": {"type": "array", "items": {"type": "integer"}, "minItems": 2, "maxItems": 2},
+          "pass_frames": {"type": "integer", "minimum": 0},
+          "fail_frames": {"type": "integer", "minimum": 0}
+        }
+      }
+    },
+    "omitted": {"type": "object", "required": ["differences"], "properties": {"differences": {"type": "integer", "minimum": 0}}}
+  }
+}

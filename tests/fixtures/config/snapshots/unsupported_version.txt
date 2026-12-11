@@ -1,0 +1,1 @@
+bench.yaml:2:10: version: Unsupported version 2; this BenchWarden reads version: 1. Hint: Use version: 1.

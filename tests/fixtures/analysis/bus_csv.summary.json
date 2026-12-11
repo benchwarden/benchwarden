@@ -1,0 +1,73 @@
+{
+  "duration_s": 1.99,
+  "error_frames": 2,
+  "frames": 228,
+  "gaps": [
+    {
+      "at": 0.52,
+      "channel": "1",
+      "cycle_ms": 10.0,
+      "extended": false,
+      "gap_ms": 30.0,
+      "id": 256,
+      "missing_frames": 2
+    }
+  ],
+  "omitted": {
+    "gaps": 0,
+    "id_frames": 0,
+    "ids": 0
+  },
+  "per_id": [
+    {
+      "channel": "1",
+      "count": 198,
+      "extended": false,
+      "first_ts": 0.0,
+      "id": 256,
+      "last_ts": 1.99,
+      "max_gap_ms": 30.0,
+      "min_gap_ms": 4.0,
+      "name": "Heartbeat",
+      "rate_hz": 98.995
+    },
+    {
+      "channel": "1",
+      "count": 20,
+      "extended": false,
+      "first_ts": 0.005,
+      "id": 512,
+      "last_ts": 1.905,
+      "max_gap_ms": 100.0,
+      "min_gap_ms": 100.0,
+      "name": "Status",
+      "rate_hz": 10.0
+    },
+    {
+      "channel": "1",
+      "count": 3,
+      "extended": false,
+      "first_ts": 0.3,
+      "id": 2024,
+      "last_ts": 1.5,
+      "max_gap_ms": 600.0,
+      "min_gap_ms": 600.0,
+      "name": null,
+      "rate_hz": 1.667
+    },
+    {
+      "channel": "1",
+      "count": 5,
+      "extended": true,
+      "first_ts": 0.25,
+      "id": 419364865,
+      "last_ts": 1.85,
+      "max_gap_ms": 400.0,
+      "min_gap_ms": 400.0,
+      "name": "ExtStatus",
+      "rate_hz": 2.5
+    }
+  ],
+  "schema_version": 1,
+  "truncated": false
+}

@@ -1,0 +1,122 @@
+# Import contracts (ARCHITECTURE §4, CLAUDE.md "single choke point", INV-1 / T-INV1-contract).
+# Some pass vacuously until later phases fill the modules in.
+
+[importlinter]
+root_package = benchwarden
+# External packages are in the graph so `analysis-is-pure` can forbid python-can and cantools.
+include_external_packages = True
+
+[importlinter:contract:policy-is-pure]
+name = core.policy imports nothing from drivers, transports, services or CLI
+type = forbidden
+source_modules =
+    benchwarden.core.policy
+forbidden_modules =
+    benchwarden.drivers
+    benchwarden.mcp_server
+    benchwarden.admin
+    benchwarden.services
+    benchwarden.cli
+
+[importlinter:contract:drivers-choke-point]
+name = INV-1 drivers imported only by executor + safety + monitor + bench composition
+type = protected
+protected_modules =
+    benchwarden.drivers
+allowed_importers =
+    benchwarden.core.executor
+    benchwarden.core.safety
+    benchwarden.core.monitor
+    benchwarden.services.bench
+broken_contract_guidance =
+    Only core.executor (normal ops), core.safety (safe-state) and core.monitor (reads) may
+    dispatch to device workers; services.bench may wire drivers together. Everything else
+    goes through services / the executor.
+
+[importlinter:contract:adapters-use-services]
+name = mcp_server and admin depend on services, not on core or drivers
+type = forbidden
+source_modules =
+    benchwarden.mcp_server
+    benchwarden.admin
+forbidden_modules =
+    benchwarden.core
+    benchwarden.drivers
+allow_indirect_imports = True
+
+[importlinter:contract:cli-no-dispatch]
+name = cli, the demo and the board validator never import drivers or the dispatching core modules
+type = forbidden
+source_modules =
+    benchwarden.cli
+    benchwarden.demo
+    benchwarden.board
+forbidden_modules =
+    benchwarden.drivers
+    benchwarden.core.executor
+    benchwarden.core.safety
+    benchwarden.core.monitor
+allow_indirect_imports = True
+
+[importlinter:contract:core-below-transports]
+name = core never imports mcp_server, admin or cli
+type = forbidden
+source_modules =
+    benchwarden.core
+forbidden_modules =
+    benchwarden.mcp_server
+    benchwarden.admin
+    benchwarden.cli
+
+[importlinter:contract:no-admin-via-mcp]
+name = INV-5 mcp_server never reaches the admin service (approve, reset, mode, reload), decisions or sign-off
+type = forbidden
+source_modules =
+    benchwarden.mcp_server
+forbidden_modules =
+    benchwarden.services.admin
+    benchwarden.services.console
+    benchwarden.services.boards
+    benchwarden.board.signoff
+
+[importlinter:contract:analysis-is-pure]
+name = analysis is a stdlib-only leaf: no other BenchWarden package, no python-can or cantools (ADR-0020, runs in Pyodide)
+type = forbidden
+source_modules =
+    benchwarden.analysis
+forbidden_modules =
+    benchwarden.core
+    benchwarden.drivers
+    benchwarden.services
+    benchwarden.mcp_server
+    benchwarden.admin
+    benchwarden.cli
+    benchwarden.config
+    benchwarden.demo
+    benchwarden.serve
+    benchwarden.errors
+    benchwarden.clock
+    benchwarden.ids
+    can
+    cantools
+
+[importlinter:contract:engine-is-pure]
+name = engine is pure data processing: no runtime, devices, safety, executor or MCP (ADR-0032)
+type = forbidden
+source_modules =
+    benchwarden.engine
+forbidden_modules =
+    benchwarden.core
+    benchwarden.drivers
+    benchwarden.services
+    benchwarden.mcp_server
+    benchwarden.admin
+    benchwarden.cli
+    benchwarden.config
+    benchwarden.demo
+    benchwarden.serve
+    benchwarden.board
+    benchwarden.errors
+    benchwarden.clock
+    benchwarden.ids
+    cantools

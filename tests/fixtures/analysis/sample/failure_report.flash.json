@@ -1,0 +1,689 @@
+{
+  "bug_report": {
+    "body_markdown": "## Summary\n\nBmsLimits was never sent, 1.48 s before check_bms_limits failed. Confidence: medium.\n\n## Test\n\n- Test log: junit.xml (4 steps, 1 failed)\n- Failed step: check_bms_limits at 2.00 s: BmsLimits not received\n- Failure time: 2.00 s (from the test log)\n- Trace: failing_run.asc (201 frames, 9.95 s)\n\n## What happened\n\n- 0.00 s: flash_bms_firmware passed\n- 0.52 s: BmsLimits never sent\n- 0.60 s: wait_for_bms_ready passed\n- 2.00 s: check_bms_limits failed: BmsLimits not received\n- 2.00 s: start_charging skipped: check_bms_limits failed\n\n## Evidence\n\n### 1. BmsLimits was never sent\n\n1.48 s before the failure. The passing run has 95 frames of BmsLimits (0x2F1) from 0.52 s; the failing run has none.\n\n- Passing run: 95 frames from 0.52 s\n- Here: none\n\n## Compared with the passing run\n\n- BmsLimits (0x2F1) is missing here (95 frames in the passing run).\n- ChargerStatus.ChargeCurrent: 0 to 0 A here, 0 to 16 A in the passing run.\n- BmsBoot.SwMajor: 2 to 2 here, 1 to 1 in the passing run.\n- BmsBoot.SwMinor: 0 to 0 here, 4 to 4 in the passing run.\n- BmsBoot.SwPatch: 0 to 0 here, 2 to 2 in the passing run.\n- Bus load: 0.3 % here, 0.5 % in the passing run.\n\n## Attachments\n\n- failing_run.asc (failing trace)\n- bms.dbc (DBC)\n- passing_run.asc (passing run)\n- junit.xml (test log)\n",
+    "title": "BmsLimits was never sent during wait_for_bms_ready (check_bms_limits failed at 2.00 s)"
+  },
+  "causes": [
+    {
+      "at_s": 0.52,
+      "detail": "The passing run has 95 frames of BmsLimits (0x2F1) from 0.52 s; the failing run has none.",
+      "evidence": [
+        {
+          "label": "Passing run",
+          "value": "95 frames from 0.52 s"
+        },
+        {
+          "label": "Here",
+          "value": "none"
+        }
+      ],
+      "heuristic": false,
+      "kind": "differs_from_reference",
+      "message": {
+        "channel": "1",
+        "extended": false,
+        "id": 753,
+        "name": "BmsLimits"
+      },
+      "node": null,
+      "rank": 1,
+      "relation_to_failure": "1.48 s before the failure",
+      "score": 0.622,
+      "signal": null,
+      "timeline_refs": [
+        "e2"
+      ],
+      "title": "BmsLimits was never sent",
+      "until_s": null
+    }
+  ],
+  "comparison": {
+    "bus_load": {
+      "failing_pct": 0.33,
+      "reference_pct": 0.5
+    },
+    "cycle_changes": [],
+    "missing_ids": [
+      {
+        "frames": 95,
+        "message": {
+          "channel": "1",
+          "extended": false,
+          "id": 753,
+          "name": "BmsLimits"
+        }
+      }
+    ],
+    "new_ids": [],
+    "reference_name": "passing_run.asc",
+    "signal_range_changes": [
+      {
+        "failing": [
+          0.0,
+          0.0
+        ],
+        "message": {
+          "channel": "1",
+          "extended": false,
+          "id": 784,
+          "name": "ChargerStatus"
+        },
+        "reference": [
+          0.0,
+          16.0
+        ],
+        "signal": "ChargeCurrent",
+        "unit": "A"
+      },
+      {
+        "failing": [
+          2.0,
+          2.0
+        ],
+        "message": {
+          "channel": "1",
+          "extended": false,
+          "id": 1776,
+          "name": "BmsBoot"
+        },
+        "reference": [
+          1.0,
+          1.0
+        ],
+        "signal": "SwMajor",
+        "unit": null
+      },
+      {
+        "failing": [
+          0.0,
+          0.0
+        ],
+        "message": {
+          "channel": "1",
+          "extended": false,
+          "id": 1776,
+          "name": "BmsBoot"
+        },
+        "reference": [
+          4.0,
+          4.0
+        ],
+        "signal": "SwMinor",
+        "unit": null
+      },
+      {
+        "failing": [
+          0.0,
+          0.0
+        ],
+        "message": {
+          "channel": "1",
+          "extended": false,
+          "id": 1776,
+          "name": "BmsBoot"
+        },
+        "reference": [
+          2.0,
+          2.0
+        ],
+        "signal": "SwPatch",
+        "unit": null
+      }
+    ]
+  },
+  "failure": {
+    "message": "BmsLimits not received",
+    "source": "test_log",
+    "step": "check_bms_limits",
+    "time_s": 2.0
+  },
+  "inputs": {
+    "dbc": {
+      "messages": 4,
+      "name": "bms.dbc",
+      "signals": 10
+    },
+    "reference": {
+      "duration_s": 9.95,
+      "format": "asc",
+      "frames": 296,
+      "name": "passing_run.asc"
+    },
+    "test_log": {
+      "failed_steps": 1,
+      "format": "junit",
+      "name": "junit.xml",
+      "steps": 4
+    },
+    "trace": {
+      "channels": [
+        "1"
+      ],
+      "duration_s": 9.95,
+      "format": "asc",
+      "frames": 201,
+      "name": "failing_run.asc",
+      "truncated": false
+    }
+  },
+  "kind": "failure_report",
+  "notes": [],
+  "omitted": {
+    "causes": 0,
+    "signals": 0,
+    "steps": 0,
+    "timeline_events": 0
+  },
+  "schema_version": 1,
+  "signals": [
+    {
+      "dbc_max": 500,
+      "dbc_min": 0,
+      "marks": [
+        {
+          "from_s": 0.52,
+          "kind": "differs_from_reference",
+          "label": "never sent",
+          "to_s": 0.52
+        }
+      ],
+      "message": {
+        "channel": "1",
+        "extended": false,
+        "id": 753,
+        "name": "BmsLimits"
+      },
+      "points": [],
+      "reference_points": [
+        [
+          0.52,
+          32.0
+        ],
+        [
+          0.62,
+          32.0
+        ],
+        [
+          0.72,
+          32.0
+        ],
+        [
+          0.82,
+          32.0
+        ],
+        [
+          0.92,
+          32.0
+        ],
+        [
+          1.02,
+          32.0
+        ],
+        [
+          1.12,
+          32.0
+        ],
+        [
+          1.22,
+          32.0
+        ],
+        [
+          1.32,
+          32.0
+        ],
+        [
+          1.42,
+          32.0
+        ],
+        [
+          1.52,
+          32.0
+        ],
+        [
+          1.62,
+          32.0
+        ],
+        [
+          1.72,
+          32.0
+        ],
+        [
+          1.82,
+          32.0
+        ],
+        [
+          1.92,
+          32.0
+        ],
+        [
+          2.02,
+          32.0
+        ],
+        [
+          2.12,
+          32.0
+        ],
+        [
+          2.22,
+          32.0
+        ],
+        [
+          2.32,
+          32.0
+        ],
+        [
+          2.42,
+          32.0
+        ]
+      ],
+      "signal": "MaxChargeCurrent",
+      "unit": "A",
+      "window": [
+        0.0,
+        2.5
+      ]
+    },
+    {
+      "dbc_max": 50,
+      "dbc_min": 0,
+      "marks": [],
+      "message": {
+        "channel": "1",
+        "extended": false,
+        "id": 784,
+        "name": "ChargerStatus"
+      },
+      "points": [
+        [
+          0.05,
+          0.0
+        ],
+        [
+          0.15,
+          0.0
+        ],
+        [
+          0.25,
+          0.0
+        ],
+        [
+          0.35,
+          0.0
+        ],
+        [
+          0.45,
+          0.0
+        ],
+        [
+          0.55,
+          0.0
+        ],
+        [
+          0.65,
+          0.0
+        ],
+        [
+          0.75,
+          0.0
+        ],
+        [
+          0.85,
+          0.0
+        ],
+        [
+          0.95,
+          0.0
+        ],
+        [
+          1.05,
+          0.0
+        ],
+        [
+          1.15,
+          0.0
+        ],
+        [
+          1.25,
+          0.0
+        ],
+        [
+          1.35,
+          0.0
+        ],
+        [
+          1.45,
+          0.0
+        ],
+        [
+          1.55,
+          0.0
+        ],
+        [
+          1.65,
+          0.0
+        ],
+        [
+          1.75,
+          0.0
+        ],
+        [
+          1.85,
+          0.0
+        ],
+        [
+          1.95,
+          0.0
+        ],
+        [
+          2.05,
+          0.0
+        ],
+        [
+          2.15,
+          0.0
+        ],
+        [
+          2.25,
+          0.0
+        ],
+        [
+          2.35,
+          0.0
+        ],
+        [
+          2.45,
+          0.0
+        ]
+      ],
+      "reference_points": [
+        [
+          0.05,
+          0.0
+        ],
+        [
+          0.15,
+          0.0
+        ],
+        [
+          0.25,
+          0.0
+        ],
+        [
+          0.35,
+          0.0
+        ],
+        [
+          0.45,
+          0.0
+        ],
+        [
+          0.55,
+          0.0
+        ],
+        [
+          0.65,
+          0.0
+        ],
+        [
+          0.75,
+          0.0
+        ],
+        [
+          0.85,
+          0.0
+        ],
+        [
+          0.95,
+          0.0
+        ],
+        [
+          1.05,
+          0.8
+        ],
+        [
+          1.15,
+          2.4
+        ],
+        [
+          1.25,
+          4.0
+        ],
+        [
+          1.35,
+          5.6
+        ],
+        [
+          1.45,
+          7.2
+        ],
+        [
+          1.55,
+          8.8
+        ],
+        [
+          1.65,
+          10.4
+        ],
+        [
+          1.75,
+          12.0
+        ],
+        [
+          1.85,
+          13.6
+        ],
+        [
+          1.95,
+          15.2
+        ],
+        [
+          2.05,
+          16.0
+        ],
+        [
+          2.15,
+          16.0
+        ],
+        [
+          2.25,
+          16.0
+        ],
+        [
+          2.35,
+          16.0
+        ],
+        [
+          2.45,
+          16.0
+        ]
+      ],
+      "signal": "ChargeCurrent",
+      "unit": "A",
+      "window": [
+        0.0,
+        2.5
+      ]
+    }
+  ],
+  "steps": [
+    {
+      "message": null,
+      "name": "flash_bms_firmware",
+      "status": "passed",
+      "t_s": 0.0
+    },
+    {
+      "message": null,
+      "name": "wait_for_bms_ready",
+      "status": "passed",
+      "t_s": 0.6
+    },
+    {
+      "message": "BmsLimits not received",
+      "name": "check_bms_limits",
+      "status": "failed",
+      "t_s": 2.0
+    },
+    {
+      "message": "check_bms_limits failed",
+      "name": "start_charging",
+      "status": "skipped",
+      "t_s": 2.0
+    }
+  ],
+  "summary": {
+    "duration_s": 9.95,
+    "error_frames": 0,
+    "frames": 201,
+    "gaps": [],
+    "omitted": {
+      "gaps": 0,
+      "id_frames": 0,
+      "ids": 0
+    },
+    "per_id": [
+      {
+        "channel": "1",
+        "count": 100,
+        "extended": false,
+        "first_ts": 0.02,
+        "id": 752,
+        "last_ts": 9.92,
+        "max_gap_ms": 100.0,
+        "min_gap_ms": 100.0,
+        "name": "BmsStatus",
+        "rate_hz": 10.0
+      },
+      {
+        "channel": "1",
+        "count": 100,
+        "extended": false,
+        "first_ts": 0.05,
+        "id": 784,
+        "last_ts": 9.95,
+        "max_gap_ms": 100.0,
+        "min_gap_ms": 100.0,
+        "name": "ChargerStatus",
+        "rate_hz": 10.0
+      },
+      {
+        "channel": "1",
+        "count": 1,
+        "extended": false,
+        "first_ts": 0.0,
+        "id": 1776,
+        "last_ts": 0.0,
+        "max_gap_ms": null,
+        "min_gap_ms": null,
+        "name": "BmsBoot",
+        "rate_hz": null
+      }
+    ],
+    "schema_version": 1,
+    "truncated": false
+  },
+  "timeline": [
+    {
+      "id": "e1",
+      "kind": "test_step",
+      "label": "flash_bms_firmware passed",
+      "message": null,
+      "severity": "info",
+      "signal": null,
+      "t_s": 0.0,
+      "until_s": null
+    },
+    {
+      "id": "e2",
+      "kind": "differs_from_reference",
+      "label": "BmsLimits never sent",
+      "message": {
+        "channel": "1",
+        "extended": false,
+        "id": 753,
+        "name": "BmsLimits"
+      },
+      "severity": "warn",
+      "signal": null,
+      "t_s": 0.52,
+      "until_s": null
+    },
+    {
+      "id": "e3",
+      "kind": "test_step",
+      "label": "wait_for_bms_ready passed",
+      "message": null,
+      "severity": "info",
+      "signal": null,
+      "t_s": 0.6,
+      "until_s": null
+    },
+    {
+      "id": "e4",
+      "kind": "test_step",
+      "label": "check_bms_limits failed: BmsLimits not received",
+      "message": null,
+      "severity": "fail",
+      "signal": null,
+      "t_s": 2.0,
+      "until_s": null
+    },
+    {
+      "id": "e5",
+      "kind": "test_step",
+      "label": "start_charging skipped: check_bms_limits failed",
+      "message": null,
+      "severity": "info",
+      "signal": null,
+      "t_s": 2.0,
+      "until_s": null
+    }
+  ],
+  "triage": {
+    "bus_load": [
+      {
+        "bitrate": 500000,
+        "channel": "1",
+        "estimate_pct": 0.33,
+        "fd_frames": 0,
+        "frames": 201,
+        "max_pct": 0.36,
+        "min_pct": 0.3,
+        "peak_pct": 0.35
+      }
+    ],
+    "dbc_used": true,
+    "duration_s": 9.95,
+    "findings": [
+      {
+        "channel": null,
+        "count": 1,
+        "details": {
+          "cycle_ms": 100.0
+        },
+        "extended": false,
+        "frame_indices": [],
+        "heuristic": false,
+        "id": 753,
+        "kind": "absent",
+        "message": "0x2F1 (BmsLimits) never appeared; the DBC gives it a 100 ms cycle.",
+        "signal": null,
+        "timestamps": []
+      }
+    ],
+    "frames": 201,
+    "notes": [],
+    "omitted": {
+      "findings": {},
+      "id_frames": 0,
+      "ids": 0
+    },
+    "schema_version": 1,
+    "truncated": false
+  },
+  "verdict": {
+    "cause_kind": "differs_from_reference",
+    "confidence": "medium",
+    "headline": "BmsLimits was never sent, 1.48 s before check_bms_limits failed."
+  }
+}

@@ -1,0 +1,34 @@
+kind: DeviceProfile
+version: 1
+id: generic_scpi_psu
+type: psu
+vendor: Generic
+model: SCPI-compliant single-channel power supply
+# Uses standard SCPI commands (SCPI-99 SOURce/OUTPut/MEASure subsystems). Many bench supplies accept
+# these, but check your programming manual. Copy this file to a model-specific profile, adjust the
+# templates and ratings, and set verified: true only after the hardware protocol in TEST_PLAN.md §7.
+verified: false
+ratings: {voltage_max: 30.0, current_max: 3.0}   # set to YOUR model's ratings
+channels: [ch1]
+identity: {query: "*IDN?"}
+scpi:
+  select_channel: null                 # multi-channel models, e.g. "INST:NSEL {index}"
+  set_voltage: "VOLT {value:.4f}"
+  get_voltage_setpoint: "VOLT?"
+  set_current: "CURR {value:.4f}"
+  get_current_setpoint: "CURR?"
+  output_on: "OUTP ON"
+  output_off: "OUTP OFF"
+  get_output: "OUTP?"
+  measure_voltage: "MEAS:VOLT?"
+  measure_current: "MEAS:CURR?"
+  set_ovp: "VOLT:PROT {value:.4f}"
+  get_ovp: "VOLT:PROT?"
+  set_ocp: null                        # many models have no settable OCP level; leave null if unsure
+  get_ocp: null
+  get_protection_tripped: "VOLT:PROT:TRIP?"
+native_protection:
+  ovp: true
+  ocp: false
+  readback_tolerance_v: 0.05
+  readback_tolerance_a: 0.02

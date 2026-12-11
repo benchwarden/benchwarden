@@ -1,0 +1,6 @@
+description: Per-relay rule for a relay the board does not have.
+rule: crossval.1
+file: policy.yaml
+path: devices.relays.relay.set.relays.K9
+message: no relay 'K9'
+severity: error

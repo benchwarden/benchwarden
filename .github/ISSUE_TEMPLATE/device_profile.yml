@@ -1,0 +1,34 @@
+name: Device profile or driver request
+description: Ask for support for an instrument (power supply, relay board, CAN interface, serial device).
+labels: [device-profile]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Profiles stay `verified: false` until someone tests them on the real instrument. Please link
+        the vendor's programming manual: BenchWarden never invents SCPI commands.
+  - type: input
+    id: instrument
+    attributes:
+      label: Instrument (vendor and model)
+    validations:
+      required: true
+  - type: input
+    id: manual
+    attributes:
+      label: Programming manual (link or title and revision)
+    validations:
+      required: true
+  - type: dropdown
+    id: interface
+    attributes:
+      label: Interface
+      options: [USB (USBTMC), LAN (VXI-11 / socket), RS-232 / USB serial, GPIB, Other]
+    validations:
+      required: true
+  - type: checkboxes
+    id: test
+    attributes:
+      label: Hardware access
+      options:
+        - label: I have this instrument and can test a draft profile on it.

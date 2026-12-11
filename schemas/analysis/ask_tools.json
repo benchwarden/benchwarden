@@ -1,0 +1,373 @@
+[
+  {
+    "name": "overview",
+    "description": "Start here. Returns what the trace holds and what the automatic failure analysis found: the failing trace, DBC and passing-reference files (frames, duration in s, channels), the ECUs (DBC nodes) with the messages each one sends, the most frequent messages with their frame count and cycle time in ms, the failure time and where it came from, the verdict, and the ranked likely causes with their times. All times are seconds on the failing trace's time axis (as in the report). Every fact comes from deterministic checks of the local trace.",
+    "input_schema": {
+      "type": "object",
+      "properties": {},
+      "required": [],
+      "additionalProperties": false
+    }
+  },
+  {
+    "name": "find_signals",
+    "description": "Search the DBC for messages and signals by name, sending ECU, unit or value label (ignoring case; with several words, matches of more words come first). Returns per match: message name and CAN id, sending ECU, signal name, unit, DBC range [min, max], value labels (e.g. 0 = OFF), the cycle time in ms and whether the message is in the trace. Use it first whenever you are not sure of an exact message or signal name: the other tools need the exact names.",
+    "input_schema": {
+      "type": "object",
+      "properties": {
+        "query": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 100,
+          "description": "Words to look for, e.g. \"battery voltage\", \"BrakeCtrl\", \"RUN\"."
+        },
+        "limit": {
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 20,
+          "description": "Matches returned, at most 20. Default: 10."
+        }
+      },
+      "required": [
+        "query"
+      ],
+      "additionalProperties": false
+    }
+  },
+  {
+    "name": "signal_stats",
+    "description": "Statistics of one decoded signal over a time window (default: the whole trace): the number of frames n, min and max with the time each first occurred, mean, first and last value, the number of value changes, the frames and spans outside the DBC range, and for a signal with value labels the frames and seconds spent at each labelled value. Values are physical (DBC scale and offset) in the signal's unit; times are seconds on the failing trace's time axis (as in the report). Use it to check a level, a range or a state before you state anything about a signal. Results come from deterministic checks.",
+    "input_schema": {
+      "type": "object",
+      "properties": {
+        "message": {
+          "type": [
+            "string",
+            "integer"
+          ],
+          "maxLength": 200,
+          "description": "The message: its DBC name (\"EngineStatus\") or its CAN id, in hex (\"0x100\") or decimal (256)."
+        },
+        "signal": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 200,
+          "description": "The signal name in that message, as in the DBC (\"BattVoltage\"); case does not matter. Use find_signals first when you are not sure of the exact name."
+        },
+        "from_s": {
+          "type": "number",
+          "description": "Window start, in seconds on the failing trace's time axis (as in the report). Default: the first frame of the trace."
+        },
+        "to_s": {
+          "type": "number",
+          "description": "Window end, in seconds on the failing trace's time axis (as in the report). Default: the last frame of the trace."
+        }
+      },
+      "required": [
+        "message",
+        "signal"
+      ],
+      "additionalProperties": false
+    }
+  },
+  {
+    "name": "signal_series",
+    "description": "Up to max_points points of one decoded signal between from_s and to_s, thinned keeping each time bucket's minimum and maximum so spikes and dips survive. Returns [t_s, value] pairs in time order (values in the signal's unit, times in seconds on the failing trace's time axis (as in the report)) and the number of frames in the window. Use it to describe the shape of a signal (when it fell, how fast it recovered); to show the engineer a plot, use show_plot instead.",
+    "input_schema": {
+      "type": "object",
+      "properties": {
+        "message": {
+          "type": [
+            "string",
+            "integer"
+          ],
+          "maxLength": 200,
+          "description": "The message: its DBC name (\"EngineStatus\") or its CAN id, in hex (\"0x100\") or decimal (256)."
+        },
+        "signal": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 200,
+          "description": "The signal name in that message, as in the DBC (\"BattVoltage\"); case does not matter. Use find_signals first when you are not sure of the exact name."
+        },
+        "from_s": {
+          "type": "number",
+          "description": "Window start, in seconds on the failing trace's time axis (as in the report)."
+        },
+        "to_s": {
+          "type": "number",
+          "description": "Window end, in seconds on the failing trace's time axis (as in the report)."
+        },
+        "max_points": {
+          "type": "integer",
+          "minimum": 2,
+          "maximum": 60,
+          "description": "Points returned, at most 60. Default: 60."
+        }
+      },
+      "required": [
+        "message",
+        "signal",
+        "from_s",
+        "to_s"
+      ],
+      "additionalProperties": false
+    }
+  },
+  {
+    "name": "when",
+    "description": "Find when a condition on one signal holds. op is <, <=, >, >=, == or != against value (a number in the signal's unit, or a value label such as \"RUN\"), or \"changes\" (no value) for the times the value changed. Returns the spans where the condition holds, each from the first frame where it holds to the next frame where it no longer holds (or the last frame; if the message went silent right after, to_s is its last frame and silent_until_s when it came back), with frame counts, in time order; or the change times with the values before and after. At most limit items; the total count is always given. Times are seconds on the failing trace's time axis (as in the report).",
+    "input_schema": {
+      "type": "object",
+      "properties": {
+        "message": {
+          "type": [
+            "string",
+            "integer"
+          ],
+          "maxLength": 200,
+          "description": "The message: its DBC name (\"EngineStatus\") or its CAN id, in hex (\"0x100\") or decimal (256)."
+        },
+        "signal": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 200,
+          "description": "The signal name in that message, as in the DBC (\"BattVoltage\"); case does not matter. Use find_signals first when you are not sure of the exact name."
+        },
+        "op": {
+          "type": "string",
+          "enum": [
+            "<",
+            "<=",
+            ">",
+            ">=",
+            "==",
+            "!=",
+            "changes"
+          ],
+          "description": "The comparison."
+        },
+        "value": {
+          "type": [
+            "number",
+            "string"
+          ],
+          "maxLength": 64,
+          "description": "A number in the signal's unit, or a value label (\"RUN\"). Needed for every op but \"changes\"."
+        },
+        "from_s": {
+          "type": "number",
+          "description": "Window start, in seconds on the failing trace's time axis (as in the report). Default: the first frame of the trace."
+        },
+        "to_s": {
+          "type": "number",
+          "description": "Window end, in seconds on the failing trace's time axis (as in the report). Default: the last frame of the trace."
+        },
+        "limit": {
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 20,
+          "description": "Spans or changes listed, at most 20. Default: 20."
+        }
+      },
+      "required": [
+        "message",
+        "signal",
+        "op"
+      ],
+      "additionalProperties": false
+    }
+  },
+  {
+    "name": "message_timing",
+    "description": "Timing of one message in a window (default: the whole trace): the frame count, first and last frame, the cycle time in ms (DBC GenMsgCycleTime, else the observed median gap) and the observed median gap, and the gaps of 1.5 cycles or more that overlap the window with the frames missing in each (at most 20, the longest; a gap with to_s null means the message never came back). Use it to see whether and when a message stopped, was late or resumed. Times are seconds on the failing trace's time axis (as in the report).",
+    "input_schema": {
+      "type": "object",
+      "properties": {
+        "message": {
+          "type": [
+            "string",
+            "integer"
+          ],
+          "maxLength": 200,
+          "description": "The message: its DBC name (\"EngineStatus\") or its CAN id, in hex (\"0x100\") or decimal (256)."
+        },
+        "from_s": {
+          "type": "number",
+          "description": "Window start, in seconds on the failing trace's time axis (as in the report). Default: the first frame of the trace."
+        },
+        "to_s": {
+          "type": "number",
+          "description": "Window end, in seconds on the failing trace's time axis (as in the report). Default: the last frame of the trace."
+        }
+      },
+      "required": [
+        "message"
+      ],
+      "additionalProperties": false
+    }
+  },
+  {
+    "name": "node_activity",
+    "description": "What one ECU (a DBC node: the sender of its messages) sent in a window (default: the whole trace): per message the frame count, first and last frame, cycle time and its silences (gaps of 3 cycles or more), and the node's own silences (times when none of its cyclic messages was sent for 3 cycles or more, as when the ECU resets). Use it for questions like \"what did BrakeCtrl send before the reset\" or \"which messages stopped\". Times are seconds on the failing trace's time axis (as in the report).",
+    "input_schema": {
+      "type": "object",
+      "properties": {
+        "node": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 200,
+          "description": "The node name from the DBC (\"EngineECU\"); case does not matter."
+        },
+        "from_s": {
+          "type": "number",
+          "description": "Window start, in seconds on the failing trace's time axis (as in the report). Default: the first frame of the trace."
+        },
+        "to_s": {
+          "type": "number",
+          "description": "Window end, in seconds on the failing trace's time axis (as in the report). Default: the last frame of the trace."
+        }
+      },
+      "required": [
+        "node"
+      ],
+      "additionalProperties": false
+    }
+  },
+  {
+    "name": "events",
+    "description": "The events the automatic failure analysis found, in time order, optionally in a window and of some kinds only: ECU resets, silent nodes, supply dips, out-of-range and stuck signals, missing messages, error-frame bursts, differences from the passing run, and test steps. Each has an id (e1, ...), start and end time, kind, severity (info, warn, fail), a label, and its message and signal. At most 50 (fail and warn first); narrow the window for more. Times are seconds on the failing trace's time axis (as in the report).",
+    "input_schema": {
+      "type": "object",
+      "properties": {
+        "from_s": {
+          "type": "number",
+          "description": "Window start, in seconds on the failing trace's time axis (as in the report). Default: the start of the trace."
+        },
+        "to_s": {
+          "type": "number",
+          "description": "Window end, in seconds on the failing trace's time axis (as in the report). Default: the end of the trace."
+        },
+        "kinds": {
+          "type": "array",
+          "items": {
+            "type": "string",
+            "enum": [
+              "ecu_reset",
+              "node_silent",
+              "supply_dip",
+              "signal_out_of_range",
+              "signal_stuck",
+              "message_missing",
+              "error_burst",
+              "differs_from_reference",
+              "test_step"
+            ]
+          },
+          "minItems": 1,
+          "maxItems": 9,
+          "uniqueItems": true,
+          "description": "Only these kinds. Default: all."
+        }
+      },
+      "required": [],
+      "additionalProperties": false
+    }
+  },
+  {
+    "name": "compare_signal",
+    "description": "The statistics of signal_stats for one signal on the failing trace and on the passing reference trace, over the same window (default: each whole trace). Times are seconds on the failing trace's time axis (as in the report); the reference uses its own axis from its start the same way, so the same test step lines up. Needs a passing reference trace: without one it returns an error. Use it for questions like \"what is different from the good run\".",
+    "input_schema": {
+      "type": "object",
+      "properties": {
+        "message": {
+          "type": [
+            "string",
+            "integer"
+          ],
+          "maxLength": 200,
+          "description": "The message: its DBC name (\"EngineStatus\") or its CAN id, in hex (\"0x100\") or decimal (256)."
+        },
+        "signal": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 200,
+          "description": "The signal name in that message, as in the DBC (\"BattVoltage\"); case does not matter. Use find_signals first when you are not sure of the exact name."
+        },
+        "from_s": {
+          "type": "number",
+          "description": "Window start, in seconds on the failing trace's time axis (as in the report). Default: the first frame of each trace."
+        },
+        "to_s": {
+          "type": "number",
+          "description": "Window end, in seconds on the failing trace's time axis (as in the report). Default: the last frame of each trace."
+        }
+      },
+      "required": [
+        "message",
+        "signal"
+      ],
+      "additionalProperties": false
+    }
+  },
+  {
+    "name": "show_plot",
+    "description": "Show the engineer a plot of up to 4 signals between from_s and to_s, with a title. The page draws the full-resolution data with the DBC range and the analysis' marks; you get {shown: true} and each series' statistics (n, min, max, mean, first, last) to refer to. Use it whenever a plot helps the engineer see what you describe, and refer to the plot in your answer instead of listing many values. Times are seconds on the failing trace's time axis (as in the report).",
+    "input_schema": {
+      "type": "object",
+      "properties": {
+        "series": {
+          "type": "array",
+          "minItems": 1,
+          "maxItems": 4,
+          "items": {
+            "type": "object",
+            "properties": {
+              "message": {
+                "type": [
+                  "string",
+                  "integer"
+                ],
+                "maxLength": 200,
+                "description": "The message: its DBC name (\"EngineStatus\") or its CAN id, in hex (\"0x100\") or decimal (256)."
+              },
+              "signal": {
+                "type": "string",
+                "minLength": 1,
+                "maxLength": 200,
+                "description": "The signal name in that message, as in the DBC (\"BattVoltage\"); case does not matter. Use find_signals first when you are not sure of the exact name."
+              }
+            },
+            "required": [
+              "message",
+              "signal"
+            ],
+            "additionalProperties": false
+          },
+          "description": "The signals to plot, at most 4."
+        },
+        "from_s": {
+          "type": "number",
+          "description": "Plot start, in seconds on the failing trace's time axis (as in the report)."
+        },
+        "to_s": {
+          "type": "number",
+          "description": "Plot end, in seconds on the failing trace's time axis (as in the report)."
+        },
+        "title": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 120,
+          "description": "A short title, e.g. \"Supply and engine state around the reset\"."
+        }
+      },
+      "required": [
+        "series",
+        "from_s",
+        "to_s",
+        "title"
+      ],
+      "additionalProperties": false
+    }
+  }
+]

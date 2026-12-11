@@ -1,0 +1,70 @@
+kind: Bench
+version: 1
+name: sensor-node-bench-firmware
+description: >
+  Simulated validation bench for the SN-B sensor node (revision B) with the real SN-B firmware
+  running in an ESP32 emulator (ADR-0029). A programmable PSU feeds the board's input connector
+  J1; a multimeter reaches the test points TP_VIN, TP_5V0 and TP_3V3 through its scanner; the
+  board's debug UART (J2) is on the console port and comes from the emulated microcontroller.
+timezone: Europe/Berlin
+
+dut:
+  name: SN-B sensor node, revision B (simulated board, real firmware in QEMU)
+  notes: >
+    Input 9.0 to 16.0 V on J1. Debug UART on J2 at 115200 baud: prints a boot line after
+    power-up and answers the commands selftest, mode active and mode idle. Requirements:
+    document SN-B-REQ v2. Limit the supply current to 250 mA.
+
+devices:
+  psu1:
+    driver: sim.psu
+    profile: sim_psu_30v5a
+    expect_identity: "BenchWarden,SimPSU"
+    native_protection:
+      mode: required
+      ovp_margin_v: 0.5             # OVP 17.0 V, below the 20 V absolute maximum of U1
+      ocp_margin_a: 0.05            # OCP 0.30 A
+      reverify_interval: 10m
+    channels:
+      ch1: {label: "J1 input supply of the SN-B board"}
+
+  dmm1:
+    driver: sim.dmm
+    points:                         # test points the meter reaches through its scanner
+      TP_VIN: {label: "VIN at J1 (input voltage)"}
+      TP_5V0: {label: "+5V0 rail (buck U1 output)"}
+      TP_3V3: {label: "+3V3 rail (LDO U2 output)"}
+
+  console:
+    driver: sim.serial              # debug UART J2, 115200 baud 8N1
+
+  snb:
+    driver: sim.sensor_node         # simulated world device (the board): no operations
+    sim:
+      power: {psu: psu1, channel: ch1}
+      serial: console
+      dmm: dmm1
+      seed: 7
+      firmware:                     # real firmware instead of the modelled one (ADR-0029)
+        image: firmware/sn-b-esp32.bin.gz   # merged 2 MB flash image, built from firmware/sn-b
+        chip: esp32
+        emulator: qemu              # qemu-system-xtensa on PATH, or set `executable`
+        boot_timeout: 15s
+
+connections:
+  - {from: psu1.ch1, to: dut, note: "PSU channel 1 feeds J1 (VIN, GND) of the SN-B board"}
+  - {from: dmm1.TP_VIN, to: dut, note: "Scanner channel on TP_VIN"}
+  - {from: dmm1.TP_5V0, to: dut, note: "Scanner channel on TP_5V0"}
+  - {from: dmm1.TP_3V3, to: dut, note: "Scanner channel on TP_3V3"}
+  - {from: console, to: dut, note: "Debug UART J2 (TX, RX, GND), 115200 baud"}
+
+notifications:
+  webhook_url: null
+  events: [approval_requested, safe_state, latched, safe_state_failed, run_finished]
+
+safe_state:
+  steps:
+    - {op: psu.output, device: psu1, channel: ch1, params: {enabled: false}}
+    - {op: wait, params: {duration: 200ms}}
+  step_timeout: 2s
+  retries: 2

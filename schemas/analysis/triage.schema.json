@@ -1,0 +1,324 @@
+{
+  "$defs": {
+    "BusLoad": {
+      "additionalProperties": false,
+      "description": "Bus load estimate of one channel. Bits per frame from the classic CAN formula without stuffing (min) and with worst-case stuffing (max); remote frames carry no data bits; CAN FD frames are counted at the nominal bitrate (an overestimate); error frames are left out. The time base is the span plus one mean frame interval.",
+      "properties": {
+        "bitrate": {
+          "description": "Nominal bitrate, bit/s.",
+          "minimum": 1,
+          "type": "integer"
+        },
+        "channel": {
+          "description": "The trace's own channel name (Vector channels are 1-based: \"1\" is CAN 1); null when the format has none (CSV without a channel column).",
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "estimate_pct": {
+          "description": "Mean of min_pct and max_pct, %.",
+          "minimum": 0,
+          "type": "number"
+        },
+        "fd_frames": {
+          "description": "CAN FD frames among them.",
+          "minimum": 0,
+          "type": "integer"
+        },
+        "frames": {
+          "description": "Data and remote frames on the channel.",
+          "minimum": 2,
+          "type": "integer"
+        },
+        "max_pct": {
+          "description": "Load with worst-case stuffing, %.",
+          "minimum": 0,
+          "type": "number"
+        },
+        "min_pct": {
+          "description": "Load without stuffing bits, %.",
+          "minimum": 0,
+          "type": "number"
+        },
+        "peak_pct": {
+          "description": "The busiest one-second window (at least 90 % inside the trace), at least estimate_pct, %.",
+          "minimum": 0,
+          "type": "number"
+        }
+      },
+      "required": [
+        "channel",
+        "bitrate",
+        "frames",
+        "min_pct",
+        "max_pct",
+        "estimate_pct",
+        "peak_pct",
+        "fd_frames"
+      ],
+      "type": "object"
+    },
+    "Details": {
+      "additionalProperties": false,
+      "description": "Kind-specific numbers.",
+      "properties": {
+        "bits": {
+          "description": "counter_break, checksum_stuck: the signal length, bits.",
+          "minimum": 1,
+          "type": "integer"
+        },
+        "cycle_ms": {
+          "description": "missing, late, absent: the cycle, ms.",
+          "type": "number"
+        },
+        "cycle_source": {
+          "description": "missing, late: GenMsgCycleTime from the DBC, or the observed median gap.",
+          "enum": [
+            "dbc",
+            "observed"
+          ]
+        },
+        "expected": {
+          "description": "dlc_mismatch: the DBC length, bytes.",
+          "minimum": 0,
+          "type": "integer"
+        },
+        "longest_run": {
+          "description": "checksum_stuck: the longest run.",
+          "minimum": 1,
+          "type": "integer"
+        },
+        "min_run": {
+          "description": "checksum_stuck: consecutive changed payloads with the same checksum that make a run (by chance at most 2^-30 likely).",
+          "minimum": 1,
+          "type": "integer"
+        },
+        "missing_frames": {
+          "description": "missing: frames missing in all gaps.",
+          "minimum": 1,
+          "type": "integer"
+        },
+        "observed": {
+          "description": "dlc_mismatch: the lengths seen, bytes.",
+          "items": {
+            "minimum": 0,
+            "type": "integer"
+          },
+          "type": "array"
+        },
+        "stuck_frames": {
+          "description": "checksum_stuck: frames in runs.",
+          "minimum": 1,
+          "type": "integer"
+        },
+        "worst_gap_ms": {
+          "description": "missing, late: the longest gap, ms.",
+          "type": "number"
+        }
+      },
+      "type": "object"
+    },
+    "Finding": {
+      "additionalProperties": false,
+      "description": "One finding, grouped per kind, (channel, id, id type) and signal.",
+      "properties": {
+        "channel": {
+          "description": "The trace's own channel name (Vector channels are 1-based: \"1\" is CAN 1); null when the format has none (CSV without a channel column).",
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "count": {
+          "description": "Occurrences (frames, gaps or runs).",
+          "minimum": 1,
+          "type": "integer"
+        },
+        "details": {
+          "$ref": "#/$defs/Details"
+        },
+        "extended": {
+          "description": "True for a 29-bit identifier; null for error_frames.",
+          "type": [
+            "boolean",
+            "null"
+          ]
+        },
+        "frame_indices": {
+          "description": "0-based positions in the trace (error frames included) of the same occurrences.",
+          "items": {
+            "minimum": 0,
+            "type": "integer"
+          },
+          "type": "array"
+        },
+        "heuristic": {
+          "description": "True when the finding rests on a guess from a signal name, not on the DBC.",
+          "type": "boolean"
+        },
+        "id": {
+          "description": "CAN identifier; null for error_frames.",
+          "maximum": 536870911,
+          "minimum": 0,
+          "type": [
+            "integer",
+            "null"
+          ]
+        },
+        "kind": {
+          "description": "error_frames: error frames on a channel; missing: frames missing in gaps; late: a frame 1.5 cycles or more after the previous one, made up by the next; absent: a DBC message with a cycle time that never appeared; dlc_mismatch: frames whose length differs from the DBC; unknown_id: an id the DBC does not define; counter_break: a counter signal that did not step +1; checksum_stuck: a checksum signal that kept its value over consecutive changed payloads.",
+          "enum": [
+            "error_frames",
+            "missing",
+            "late",
+            "absent",
+            "dlc_mismatch",
+            "unknown_id",
+            "counter_break",
+            "checksum_stuck"
+          ]
+        },
+        "message": {
+          "description": "One sentence for people.",
+          "type": "string"
+        },
+        "signal": {
+          "description": "The DBC signal of counter_break and checksum_stuck; else null.",
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "timestamps": {
+          "description": "Timestamps of the first occurrences (at most Limits.max_refs), s.",
+          "items": {
+            "type": "number"
+          },
+          "type": "array"
+        }
+      },
+      "required": [
+        "kind",
+        "message",
+        "count",
+        "id",
+        "extended",
+        "channel",
+        "signal",
+        "timestamps",
+        "frame_indices",
+        "heuristic",
+        "details"
+      ],
+      "type": "object"
+    },
+    "TriageOmitted": {
+      "additionalProperties": false,
+      "description": "What the output limits left out.",
+      "properties": {
+        "findings": {
+          "additionalProperties": {
+            "minimum": 1,
+            "type": "integer"
+          },
+          "description": "Findings beyond Limits.max_findings, per kind.",
+          "propertyNames": {
+            "enum": [
+              "error_frames",
+              "missing",
+              "late",
+              "absent",
+              "dlc_mismatch",
+              "unknown_id",
+              "counter_break",
+              "checksum_stuck"
+            ]
+          },
+          "type": "object"
+        },
+        "id_frames": {
+          "description": "Frames of those keys.",
+          "minimum": 0,
+          "type": "integer"
+        },
+        "ids": {
+          "description": "(channel, id, id type) keys beyond Limits.max_ids: not analysed.",
+          "minimum": 0,
+          "type": "integer"
+        }
+      },
+      "required": [
+        "ids",
+        "id_frames",
+        "findings"
+      ],
+      "type": "object"
+    }
+  },
+  "$id": "https://benchwarden.dev/schemas/analysis/triage.schema.json",
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "additionalProperties": false,
+  "description": "Output of benchwarden.analysis triage_trace(...).to_dict(): what in a CAN trace deserves a look. Timestamps and durations in seconds rounded to 6 decimals, milliseconds rounded to 3, percentages rounded to 2. Findings are ordered by kind (in the order of the kind enum), id, id type, channel, signal.",
+  "properties": {
+    "bus_load": {
+      "description": "One estimate per channel; empty without a bitrate (notes say why).",
+      "items": {
+        "$ref": "#/$defs/BusLoad"
+      },
+      "type": "array"
+    },
+    "dbc_used": {
+      "description": "True when a DBC was given.",
+      "type": "boolean"
+    },
+    "duration_s": {
+      "description": "Seconds from the first to the last frame.",
+      "minimum": 0,
+      "type": "number"
+    },
+    "findings": {
+      "description": "At most Limits.max_findings per kind.",
+      "items": {
+        "$ref": "#/$defs/Finding"
+      },
+      "type": "array"
+    },
+    "frames": {
+      "description": "Frames read, error frames included.",
+      "minimum": 0,
+      "type": "integer"
+    },
+    "notes": {
+      "description": "One sentence each: what was not checked or estimated, and why.",
+      "items": {
+        "type": "string"
+      },
+      "type": "array"
+    },
+    "omitted": {
+      "$ref": "#/$defs/TriageOmitted"
+    },
+    "schema_version": {
+      "const": 1,
+      "description": "Version of this output format; it changes when a field is removed or changes meaning."
+    },
+    "truncated": {
+      "description": "True when the trace had more than Limits.max_frames frames.",
+      "type": "boolean"
+    }
+  },
+  "required": [
+    "schema_version",
+    "frames",
+    "duration_s",
+    "findings",
+    "bus_load",
+    "notes",
+    "truncated",
+    "dbc_used",
+    "omitted"
+  ],
+  "title": "CAN trace triage",
+  "type": "object"
+}

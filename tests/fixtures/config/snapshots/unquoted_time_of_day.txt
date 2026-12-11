@@ -1,0 +1,1 @@
+policy.yaml:27:49: time_windows.windows.nights_and_weekends[0].from: from must be a valid string; got 1080. Hint: YAML reads unquoted times like 18:00 as numbers; quote them: "18:00".

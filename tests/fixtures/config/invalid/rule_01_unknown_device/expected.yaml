@@ -1,0 +1,6 @@
+description: Policy rule for a device that is not in the bench (typo).
+rule: crossval.1
+file: policy.yaml
+path: devices.dut_consol
+message: not in the bench
+severity: error

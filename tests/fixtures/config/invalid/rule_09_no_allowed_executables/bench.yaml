@@ -1,0 +1,96 @@
+kind: Bench
+version: 1
+name: sim-ecu-bench
+description: >
+  Simulated ECU validation bench used for the demo, CI and first steps.
+  A programmable PSU feeds the ECU's KL30 pin through relay K1; the ECU talks
+  on can0 and prints its boot log on dut_console.
+timezone: Europe/Berlin
+
+dut:
+  name: Demo ECU (simulated)
+  notes: >
+    Boots when KL30 is powered between 9 and 16 V (about 200 ms), then sends a
+    heartbeat frame 0x100 every 100 ms. Answers diagnostic requests on 0x7E0
+    with responses on 0x7E8. Idle current about 0.12 A, running about 0.35 A.
+
+devices:
+  psu1:
+    driver: sim.psu
+    profile: sim_psu_30v5a
+    expect_identity: "BenchWarden,SimPSU"
+    native_protection:
+      mode: required
+      ovp_margin_v: 0.5
+      ocp_margin_a: 0.2
+      reverify_interval: 10m
+    channels:
+      ch1: {label: "KL30 supply for the ECU"}
+
+  relays:
+    driver: sim.relay
+    relays:
+      K1: {label: "KL30 battery feed to ECU", safe: open, index: 0}
+      K2: {label: "KL15 ignition line", safe: open, index: 1}
+      K3: {label: "CAN bus 120 ohm termination", safe: closed, index: 2}
+      K4: {label: "ECU output load short (fault-injection fixture)", safe: open, index: 3}
+
+  can0:
+    driver: sim.can
+    connection: {channel: bw-sim-can0}
+
+  dut_console:
+    driver: sim.serial
+
+  ecu:
+    driver: sim.ecu          # simulated world device: no operations, not referenced by policy
+    sim:
+      can: can0
+      power: {psu: psu1, channel: ch1, relay: relays.K1}
+      serial: dut_console
+      boot_delay: 200ms
+      heartbeat_id: 0x100
+      heartbeat_period: 100ms
+      diag_request_id: 0x7E0
+      diag_response_id: 0x7E8
+      operating_voltage: {min: 9.0, max: 16.0}
+      idle_current_a: 0.12
+      run_current_a: 0.35
+      faults:
+        seed: 7
+        brownout_below_v: 9.5      # power-ons below 9.5 V are marginal...
+        brownout_fail_every: 3     # ...every 3rd one fails to boot (deterministic, drives the demo's flaky case)
+        brownout_fail_rate: 0.0
+
+actions:
+  flash_ecu:
+    description: Flash an ECU firmware image (simulated flasher, takes about 3 s)
+    argv: ["{python}", "-m", "benchwarden.drivers.sim.flasher", "--image", "{image}", "--data-dir", "{data_dir}"]
+    params:
+      image: {type: file, allowed_dirs: [firmware], extensions: [".hex", ".bin"], must_exist: true}
+    allowed_executables: []
+    env_allowlist: [PATH]
+    timeout: 120s
+    energizes: false
+
+connections:
+  - {from: psu1.ch1, to: relays.K1, note: "PSU channel 1 feeds the ECU KL30 pin through K1"}
+  - {from: relays.K2, to: ecu, note: "K2 switches KL15 (ignition)"}
+  - {from: relays.K3, to: can0, note: "K3 connects the 120 ohm CAN termination"}
+  - {from: relays.K4, to: ecu, note: "K4 shorts an ECU output to ground (fault-injection fixture)"}
+  - {from: can0, to: ecu, note: "ECU CAN, 500 kbit/s"}
+  - {from: dut_console, to: ecu, note: "ECU debug UART with boot log"}
+
+notifications:
+  webhook_url: null
+  events: [approval_requested, safe_state, latched, safe_state_failed, run_finished]
+
+safe_state:
+  steps:
+    - {op: can.periodic_stop_all, device: can0}
+    - {op: action.cancel_all}
+    - {op: psu.output, device: psu1, channel: ch1, params: {enabled: false}}
+    - {op: wait, params: {duration: 200ms}}
+    - {op: relay.set_safe, device: relays}
+  step_timeout: 2s
+  retries: 2

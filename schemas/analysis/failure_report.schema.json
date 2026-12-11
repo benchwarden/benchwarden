@@ -1,0 +1,1012 @@
+{
+  "$defs": {
+    "BugReport": {
+      "additionalProperties": false,
+      "description": "A deterministic ticket draft.",
+      "properties": {
+        "body_markdown": {
+          "description": "Sections: Summary, Test, What happened, Evidence, Compared with the passing run (with a reference), Attachments.",
+          "type": "string"
+        },
+        "title": {
+          "description": "One line, e.g. \"EngineECU resets during crank_engine at 6.4 V supply (check_engine_running failed at 12.60 s)\".",
+          "type": "string"
+        }
+      },
+      "required": [
+        "title",
+        "body_markdown"
+      ],
+      "type": "object"
+    },
+    "BusLoadPair": {
+      "additionalProperties": false,
+      "description": "The busiest channel's estimated load in each run; null without a bitrate.",
+      "properties": {
+        "failing_pct": {
+          "description": "%, rounded to 2.",
+          "type": [
+            "number",
+            "null"
+          ]
+        },
+        "reference_pct": {
+          "description": "%, rounded to 2.",
+          "type": [
+            "number",
+            "null"
+          ]
+        }
+      },
+      "required": [
+        "failing_pct",
+        "reference_pct"
+      ],
+      "type": "object"
+    },
+    "Cause": {
+      "additionalProperties": false,
+      "description": "A likely cause, ranked by score.",
+      "properties": {
+        "at_s": {
+          "description": "When it started. Seconds on the failing trace's axis, rounded to 6 decimals.",
+          "type": "number"
+        },
+        "detail": {
+          "description": "One sentence per fact.",
+          "type": "string"
+        },
+        "evidence": {
+          "description": "2 to 4 facts.",
+          "items": {
+            "$ref": "#/$defs/Evidence"
+          },
+          "maxItems": 4,
+          "type": "array"
+        },
+        "heuristic": {
+          "description": "True when it rests on a guess (no DBC: counters and ECUs guessed from bytes and timing).",
+          "type": "boolean"
+        },
+        "kind": {
+          "description": "ecu_reset: a node went silent, then restarted (counter back near 0 or a start-up message); node_silent: a node stopped sending (to the end, or resumed without a restart); supply_dip: a supply voltage below 9 V or a drop of more than 2 V; signal_out_of_range: values outside the DBC range; signal_stuck: a signal held at an invalid or extreme value; message_missing: frames missing in a gap; error_burst: error frames within 100 ms of each other; differs_from_reference: a state or a message the passing run had and the failing run did not.",
+          "enum": [
+            "ecu_reset",
+            "node_silent",
+            "supply_dip",
+            "signal_out_of_range",
+            "signal_stuck",
+            "message_missing",
+            "error_burst",
+            "differs_from_reference"
+          ]
+        },
+        "message": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/MessageRef"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "description": "The message involved, or null (error_burst)."
+        },
+        "node": {
+          "description": "The DBC node (transmitter), for ecu_reset and node_silent with a DBC.",
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "rank": {
+          "description": "1 is the most likely.",
+          "minimum": 1,
+          "type": "integer"
+        },
+        "relation_to_failure": {
+          "description": "\"310 ms before the failure\"; null without a failure time.",
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "score": {
+          "description": "0.55 x kind weight + 0.35 x closeness to the failure + 0.10 x evidence, 0 to 1, rounded to 3.",
+          "maximum": 1,
+          "minimum": 0,
+          "type": "number"
+        },
+        "signal": {
+          "description": "The signal involved, or null.",
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "timeline_refs": {
+          "description": "Ids of its timeline events (and linked ones, e.g. the supply dip before a reset).",
+          "items": {
+            "type": "string"
+          },
+          "type": "array"
+        },
+        "title": {
+          "description": "Plain words, e.g. \"EngineECU reset 40 ms after the supply fell to 6.4 V\".",
+          "type": "string"
+        },
+        "until_s": {
+          "description": "When it ended; null for an instant or when it lasted to the end of the trace (node_silent).",
+          "type": [
+            "number",
+            "null"
+          ]
+        }
+      },
+      "required": [
+        "rank",
+        "kind",
+        "title",
+        "detail",
+        "at_s",
+        "until_s",
+        "relation_to_failure",
+        "node",
+        "message",
+        "signal",
+        "evidence",
+        "score",
+        "heuristic",
+        "timeline_refs"
+      ],
+      "type": "object"
+    },
+    "Comparison": {
+      "additionalProperties": false,
+      "description": "The failing run against the passing reference (ids by id and id type, channels ignored).",
+      "properties": {
+        "bus_load": {
+          "$ref": "#/$defs/BusLoadPair"
+        },
+        "cycle_changes": {
+          "description": "Observed cycles that changed.",
+          "items": {
+            "$ref": "#/$defs/CycleChange"
+          },
+          "type": "array"
+        },
+        "missing_ids": {
+          "description": "In the passing run only; at most Limits.max_findings.",
+          "items": {
+            "$ref": "#/$defs/IdEntry"
+          },
+          "type": "array"
+        },
+        "new_ids": {
+          "description": "In the failing run only.",
+          "items": {
+            "$ref": "#/$defs/IdEntry"
+          },
+          "type": "array"
+        },
+        "reference_name": {
+          "description": "The reference's file name.",
+          "type": "string"
+        },
+        "signal_range_changes": {
+          "description": "Signal ranges that changed (needs a DBC).",
+          "items": {
+            "$ref": "#/$defs/RangeChange"
+          },
+          "type": "array"
+        }
+      },
+      "required": [
+        "reference_name",
+        "missing_ids",
+        "new_ids",
+        "cycle_changes",
+        "signal_range_changes",
+        "bus_load"
+      ],
+      "type": "object"
+    },
+    "CycleChange": {
+      "additionalProperties": false,
+      "description": "An observed cycle (median gap) that changed by 20 % and 0.5 ms or more.",
+      "properties": {
+        "failing_ms": {
+          "description": "Here, ms.",
+          "type": "number"
+        },
+        "message": {
+          "$ref": "#/$defs/MessageRef"
+        },
+        "reference_ms": {
+          "description": "In the passing run, ms.",
+          "type": "number"
+        }
+      },
+      "required": [
+        "message",
+        "failing_ms",
+        "reference_ms"
+      ],
+      "type": "object"
+    },
+    "DbcInput": {
+      "additionalProperties": false,
+      "description": "The DBC.",
+      "properties": {
+        "messages": {
+          "description": "Messages in the DBC.",
+          "minimum": 0,
+          "type": "integer"
+        },
+        "name": {
+          "description": "The file name the caller gave (dbc_name).",
+          "type": "string"
+        },
+        "signals": {
+          "description": "Signals in all messages.",
+          "minimum": 0,
+          "type": "integer"
+        }
+      },
+      "required": [
+        "name",
+        "messages",
+        "signals"
+      ],
+      "type": "object"
+    },
+    "Evidence": {
+      "additionalProperties": false,
+      "description": "One fact with real units.",
+      "properties": {
+        "label": {
+          "description": "What the fact is about (\"Silent\", \"Lowest\").",
+          "type": "string"
+        },
+        "value": {
+          "description": "The fact (\"12.29 s to 12.80 s (510 ms)\").",
+          "type": "string"
+        }
+      },
+      "required": [
+        "label",
+        "value"
+      ],
+      "type": "object"
+    },
+    "Failure": {
+      "additionalProperties": false,
+      "description": "When the test failed. Precedence: typed in (user) > the first failed step of the test log with a time (test_log) > the strongest fail-severity event (inferred) > none.",
+      "properties": {
+        "message": {
+          "description": "Its failure message, or null.",
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "source": {
+          "description": "Where time_s came from.",
+          "enum": [
+            "test_log",
+            "user",
+            "inferred",
+            "none"
+          ]
+        },
+        "step": {
+          "description": "The first failed step of the test log (whatever the source), or null.",
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "time_s": {
+          "description": "Seconds on the failing trace's axis, rounded to 6 decimals. Null with source none.",
+          "type": [
+            "number",
+            "null"
+          ]
+        }
+      },
+      "required": [
+        "time_s",
+        "source",
+        "step",
+        "message"
+      ],
+      "type": "object"
+    },
+    "IdEntry": {
+      "additionalProperties": false,
+      "description": "A message present in only one of the two runs.",
+      "properties": {
+        "frames": {
+          "description": "Its frames in the run that has it.",
+          "minimum": 1,
+          "type": "integer"
+        },
+        "message": {
+          "$ref": "#/$defs/MessageRef"
+        }
+      },
+      "required": [
+        "message",
+        "frames"
+      ],
+      "type": "object"
+    },
+    "Inputs": {
+      "additionalProperties": false,
+      "description": "What was analysed.",
+      "properties": {
+        "dbc": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/DbcInput"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "description": "Null without a DBC."
+        },
+        "reference": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/ReferenceInput"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "description": "Null without a reference trace."
+        },
+        "test_log": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/TestLogInput"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "description": "Null without a test log."
+        },
+        "trace": {
+          "$ref": "#/$defs/TraceInput"
+        }
+      },
+      "required": [
+        "trace",
+        "dbc",
+        "reference",
+        "test_log"
+      ],
+      "type": "object"
+    },
+    "Mark": {
+      "additionalProperties": false,
+      "description": "A problem span on a signal plot.",
+      "properties": {
+        "from_s": {
+          "description": "Seconds on the failing trace's axis, rounded to 6 decimals.",
+          "type": "number"
+        },
+        "kind": {
+          "description": "The event kind.",
+          "enum": [
+            "ecu_reset",
+            "node_silent",
+            "supply_dip",
+            "signal_out_of_range",
+            "signal_stuck",
+            "message_missing",
+            "error_burst",
+            "differs_from_reference"
+          ]
+        },
+        "label": {
+          "description": "Short text (\"dip to 6.4 V\", \"reset\").",
+          "type": "string"
+        },
+        "to_s": {
+          "description": "Seconds on the failing trace's axis, rounded to 6 decimals.",
+          "type": "number"
+        }
+      },
+      "required": [
+        "from_s",
+        "to_s",
+        "kind",
+        "label"
+      ],
+      "type": "object"
+    },
+    "MessageRef": {
+      "additionalProperties": false,
+      "description": "A message: the CAN id, its type, the trace's channel and the DBC name.",
+      "properties": {
+        "channel": {
+          "description": "The trace's own channel name (\"1\" is CAN 1); null when the format has none.",
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "extended": {
+          "description": "True for a 29-bit (extended) identifier.",
+          "type": "boolean"
+        },
+        "id": {
+          "description": "CAN identifier (0 to 0x7FF standard, 0 to 0x1FFFFFFF extended).",
+          "maximum": 536870911,
+          "minimum": 0,
+          "type": "integer"
+        },
+        "name": {
+          "description": "The DBC message name; null without a DBC or when it does not know the id.",
+          "type": [
+            "string",
+            "null"
+          ]
+        }
+      },
+      "required": [
+        "id",
+        "extended",
+        "channel",
+        "name"
+      ],
+      "type": "object"
+    },
+    "Omitted": {
+      "additionalProperties": {
+        "minimum": 0,
+        "type": "integer"
+      },
+      "description": "What the output limits left out: causes, timeline_events, signals, steps (always present), and comparison_<list> when a comparison list was cut.",
+      "properties": {
+        "causes": {
+          "description": "Causes beyond Limits.max_causes.",
+          "minimum": 0,
+          "type": "integer"
+        },
+        "signals": {
+          "description": "Plots beyond Limits.max_signals.",
+          "minimum": 0,
+          "type": "integer"
+        },
+        "steps": {
+          "description": "Steps beyond Limits.max_test_steps.",
+          "minimum": 0,
+          "type": "integer"
+        },
+        "timeline_events": {
+          "description": "Events beyond Limits.max_timeline_events.",
+          "minimum": 0,
+          "type": "integer"
+        }
+      },
+      "required": [
+        "causes",
+        "timeline_events",
+        "signals",
+        "steps"
+      ],
+      "type": "object"
+    },
+    "RangeChange": {
+      "additionalProperties": false,
+      "description": "A signal whose [min, max] moved by more than 5 % of its range.",
+      "properties": {
+        "failing": {
+          "description": "[min, max] here.",
+          "items": {
+            "type": "number"
+          },
+          "maxItems": 2,
+          "minItems": 2,
+          "type": "array"
+        },
+        "message": {
+          "$ref": "#/$defs/MessageRef"
+        },
+        "reference": {
+          "description": "[min, max] in the passing run.",
+          "items": {
+            "type": "number"
+          },
+          "maxItems": 2,
+          "minItems": 2,
+          "type": "array"
+        },
+        "signal": {
+          "description": "The DBC signal name.",
+          "type": "string"
+        },
+        "unit": {
+          "description": "The DBC unit, or null.",
+          "type": [
+            "string",
+            "null"
+          ]
+        }
+      },
+      "required": [
+        "message",
+        "signal",
+        "unit",
+        "failing",
+        "reference"
+      ],
+      "type": "object"
+    },
+    "ReferenceInput": {
+      "additionalProperties": false,
+      "description": "The passing reference trace.",
+      "properties": {
+        "duration_s": {
+          "description": "First to last frame, s.",
+          "minimum": 0,
+          "type": "number"
+        },
+        "format": {
+          "description": "asc, blf or csv.",
+          "enum": [
+            "asc",
+            "blf",
+            "csv"
+          ]
+        },
+        "frames": {
+          "description": "Frames read, error frames included.",
+          "minimum": 0,
+          "type": "integer"
+        },
+        "name": {
+          "description": "The file name the caller gave (reference_name).",
+          "type": "string"
+        }
+      },
+      "required": [
+        "name",
+        "format",
+        "frames",
+        "duration_s"
+      ],
+      "type": "object"
+    },
+    "SignalPlot": {
+      "additionalProperties": false,
+      "description": "A decoded signal over a window around the failure.",
+      "properties": {
+        "dbc_max": {
+          "description": "The DBC maximum, or null.",
+          "type": [
+            "number",
+            "null"
+          ]
+        },
+        "dbc_min": {
+          "description": "The DBC minimum, or null when the DBC gives no range ([0|0]).",
+          "type": [
+            "number",
+            "null"
+          ]
+        },
+        "marks": {
+          "description": "Problem spans inside the window.",
+          "items": {
+            "$ref": "#/$defs/Mark"
+          },
+          "type": "array"
+        },
+        "message": {
+          "$ref": "#/$defs/MessageRef"
+        },
+        "points": {
+          "description": "[t_s, value] in time order, at most Limits.max_signal_points: when there are more, each of max_signal_points / 2 equal time buckets keeps its smallest and largest value. Values rounded to 6 decimals. Empty for a message only the passing reference sent (see reference_points).",
+          "items": {
+            "items": {
+              "type": "number"
+            },
+            "maxItems": 2,
+            "minItems": 2,
+            "type": "array"
+          },
+          "type": "array"
+        },
+        "reference_points": {
+          "description": "The same signal in the passing reference, [t_s, value] over the same window numbers, at most Limits.max_signal_points (min/max-preserving as points). The reference keeps its own time axis (seconds from its own start); the runs are not aligned. Null without a reference, or when the reference has no decodable frames of the message. Additive: absent from reports of earlier versions.",
+          "items": {
+            "items": {
+              "type": "number"
+            },
+            "maxItems": 2,
+            "minItems": 2,
+            "type": "array"
+          },
+          "type": [
+            "array",
+            "null"
+          ]
+        },
+        "signal": {
+          "description": "The DBC signal name.",
+          "type": "string"
+        },
+        "unit": {
+          "description": "The DBC unit, or null.",
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "window": {
+          "description": "[from_s, to_s] of the plot. Seconds on the failing trace's axis, rounded to 6 decimals.",
+          "items": {
+            "type": "number"
+          },
+          "maxItems": 2,
+          "minItems": 2,
+          "type": "array"
+        }
+      },
+      "required": [
+        "message",
+        "signal",
+        "unit",
+        "dbc_min",
+        "dbc_max",
+        "window",
+        "points",
+        "marks"
+      ],
+      "type": "object"
+    },
+    "Step": {
+      "additionalProperties": false,
+      "description": "A test step from the test log.",
+      "properties": {
+        "message": {
+          "description": "The failure or error message, or null.",
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "name": {
+          "description": "The step (JUnit testcase) name.",
+          "type": "string"
+        },
+        "status": {
+          "description": "passed, failed, error or skipped.",
+          "enum": [
+            "passed",
+            "failed",
+            "error",
+            "skipped"
+          ]
+        },
+        "t_s": {
+          "description": "When its verdict was reached (JUnit: start + time). Seconds on the failing trace's axis, rounded to 6 decimals. Null when the log has no time for it or its dates can't be aligned.",
+          "type": [
+            "number",
+            "null"
+          ]
+        }
+      },
+      "required": [
+        "name",
+        "status",
+        "t_s",
+        "message"
+      ],
+      "type": "object"
+    },
+    "TestLogInput": {
+      "additionalProperties": false,
+      "description": "The test log.",
+      "properties": {
+        "failed_steps": {
+          "description": "Steps with status failed or error.",
+          "minimum": 0,
+          "type": "integer"
+        },
+        "format": {
+          "description": "junit (JUnit XML) or text (the plain step grammar).",
+          "enum": [
+            "junit",
+            "text"
+          ]
+        },
+        "name": {
+          "description": "The file name the caller gave (test_log_name).",
+          "type": "string"
+        },
+        "steps": {
+          "description": "Steps in the log (all of them, also beyond Limits.max_test_steps).",
+          "minimum": 0,
+          "type": "integer"
+        }
+      },
+      "required": [
+        "name",
+        "format",
+        "steps",
+        "failed_steps"
+      ],
+      "type": "object"
+    },
+    "TimelineEvent": {
+      "additionalProperties": false,
+      "description": "One event on the time axis.",
+      "properties": {
+        "id": {
+          "description": "e1, e2, ... in time order.",
+          "type": "string"
+        },
+        "kind": {
+          "description": "A cause kind, or test_step.",
+          "enum": [
+            "ecu_reset",
+            "node_silent",
+            "supply_dip",
+            "signal_out_of_range",
+            "signal_stuck",
+            "message_missing",
+            "error_burst",
+            "differs_from_reference",
+            "test_step"
+          ]
+        },
+        "label": {
+          "description": "Short text for the axis.",
+          "type": "string"
+        },
+        "message": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/MessageRef"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "description": "The message involved, or null."
+        },
+        "severity": {
+          "description": "fail, warn or info (passed and skipped steps).",
+          "enum": [
+            "info",
+            "warn",
+            "fail"
+          ]
+        },
+        "signal": {
+          "description": "The signal involved, or null.",
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "t_s": {
+          "description": "Seconds on the failing trace's axis, rounded to 6 decimals.",
+          "type": "number"
+        },
+        "until_s": {
+          "description": "End of the event, or null.",
+          "type": [
+            "number",
+            "null"
+          ]
+        }
+      },
+      "required": [
+        "id",
+        "t_s",
+        "until_s",
+        "kind",
+        "severity",
+        "label",
+        "message",
+        "signal"
+      ],
+      "type": "object"
+    },
+    "TraceInput": {
+      "additionalProperties": false,
+      "description": "The failing trace.",
+      "properties": {
+        "channels": {
+          "description": "The channel names in the trace, sorted.",
+          "items": {
+            "type": "string"
+          },
+          "type": "array"
+        },
+        "duration_s": {
+          "description": "First to last frame, s.",
+          "minimum": 0,
+          "type": "number"
+        },
+        "format": {
+          "description": "asc, blf or csv.",
+          "enum": [
+            "asc",
+            "blf",
+            "csv"
+          ]
+        },
+        "frames": {
+          "description": "Frames read, error frames included.",
+          "minimum": 0,
+          "type": "integer"
+        },
+        "name": {
+          "description": "The file name the caller gave (trace_name).",
+          "type": "string"
+        },
+        "truncated": {
+          "description": "True when the trace had more than Limits.max_frames frames.",
+          "type": "boolean"
+        }
+      },
+      "required": [
+        "name",
+        "format",
+        "frames",
+        "duration_s",
+        "channels",
+        "truncated"
+      ],
+      "type": "object"
+    },
+    "Verdict": {
+      "additionalProperties": false,
+      "description": "One headline for people.",
+      "properties": {
+        "cause_kind": {
+          "description": "The top cause's kind; null when there is no clear cause.",
+          "enum": [
+            "ecu_reset",
+            "node_silent",
+            "supply_dip",
+            "signal_out_of_range",
+            "signal_stuck",
+            "message_missing",
+            "error_burst",
+            "differs_from_reference",
+            null
+          ]
+        },
+        "confidence": {
+          "description": "high: a fail-severity, non-heuristic top cause within [-2 s, +0.5 s] of a failure time from the test log or typed in; medium: a fail-severity top cause, or one within that window; low: anything else.",
+          "enum": [
+            "high",
+            "medium",
+            "low"
+          ]
+        },
+        "headline": {
+          "description": "One or two sentences; causal links are stated as timing only.",
+          "type": "string"
+        }
+      },
+      "required": [
+        "headline",
+        "cause_kind",
+        "confidence"
+      ],
+      "type": "object"
+    }
+  },
+  "$id": "https://benchwarden.dev/schemas/analysis/failure_report.schema.json",
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "additionalProperties": false,
+  "description": "Output of benchwarden.analysis analyze_failure(...).to_dict(): why a test failed, as the Trace Triage tool shows it (docs/tools/TRACE_TRIAGE.md). Times in seconds on the failing trace's axis rounded to 6 decimals, milliseconds to 3, percentages to 2. No NaN or Infinity.",
+  "properties": {
+    "bug_report": {
+      "$ref": "#/$defs/BugReport"
+    },
+    "causes": {
+      "description": "Ranked, at most Limits.max_causes (5).",
+      "items": {
+        "$ref": "#/$defs/Cause"
+      },
+      "type": "array"
+    },
+    "comparison": {
+      "anyOf": [
+        {
+          "$ref": "#/$defs/Comparison"
+        },
+        {
+          "type": "null"
+        }
+      ],
+      "description": "Null without a reference trace."
+    },
+    "failure": {
+      "$ref": "#/$defs/Failure"
+    },
+    "inputs": {
+      "$ref": "#/$defs/Inputs"
+    },
+    "kind": {
+      "const": "failure_report",
+      "description": "Always failure_report."
+    },
+    "notes": {
+      "description": "One sentence each: what was not checked, guessed or estimated, and why.",
+      "items": {
+        "type": "string"
+      },
+      "type": "array"
+    },
+    "omitted": {
+      "$ref": "#/$defs/Omitted"
+    },
+    "schema_version": {
+      "const": 1,
+      "description": "Version of this output format; it changes when a field is removed or changes meaning."
+    },
+    "signals": {
+      "description": "At most Limits.max_signals (6), for the top causes: the signal a cause names, its linked supply dip, and for a cause about whole messages the most telling signal of the message (TRACE_TRIAGE.md 4.1).",
+      "items": {
+        "$ref": "#/$defs/SignalPlot"
+      },
+      "type": "array"
+    },
+    "steps": {
+      "description": "The test log's steps in log order, at most Limits.max_test_steps.",
+      "items": {
+        "$ref": "#/$defs/Step"
+      },
+      "type": "array"
+    },
+    "summary": {
+      "description": "summarize_trace(...).to_dict() of the failing trace (schemas/analysis/summary.schema.json).",
+      "type": "object"
+    },
+    "timeline": {
+      "description": "Sorted by t_s, at most Limits.max_timeline_events (300): the causes' events first, then those nearest the failure.",
+      "items": {
+        "$ref": "#/$defs/TimelineEvent"
+      },
+      "type": "array"
+    },
+    "triage": {
+      "description": "triage_trace(...).to_dict() of the failing trace (schemas/analysis/triage.schema.json).",
+      "type": "object"
+    },
+    "verdict": {
+      "$ref": "#/$defs/Verdict"
+    }
+  },
+  "required": [
+    "schema_version",
+    "kind",
+    "inputs",
+    "failure",
+    "verdict",
+    "causes",
+    "timeline",
+    "signals",
+    "comparison",
+    "steps",
+    "bug_report",
+    "triage",
+    "summary",
+    "notes",
+    "omitted"
+  ],
+  "title": "Failure report",
+  "type": "object"
+}

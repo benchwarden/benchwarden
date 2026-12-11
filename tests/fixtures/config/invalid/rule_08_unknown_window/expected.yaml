@@ -1,0 +1,6 @@
+description: runs.windows names a window that is not defined.
+rule: crossval.8
+file: policy.yaml
+path: runs.windows[0]
+message: Unknown time window 'weekends'
+severity: error

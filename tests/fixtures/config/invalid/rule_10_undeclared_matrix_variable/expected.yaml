@@ -1,0 +1,6 @@
+description: A placeholder that is not a matrix variable of the case.
+rule: crossval.10
+file: plan.yaml
+path: cases[0].steps[0].psu.set.voltage
+message: Placeholder {volts} is not a variable
+severity: error

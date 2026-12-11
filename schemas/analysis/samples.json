@@ -1,0 +1,17 @@
+[
+  {
+    "id": "brownout",
+    "title": "Brown-out reset while cranking",
+    "story": "The supply sags to 6.4 V during the crank, EngineECU resets and check_engine_running fails; in the passing run the supply only dips to 8.6 V."
+  },
+  {
+    "id": "busoff",
+    "title": "Error burst, then WheelSpeed goes silent",
+    "story": "32 error frames hit the bus at 8.0 s, ChassisCtrl never sends WheelSpeed again and check_wheel_speed fails; the passing run has no error frames."
+  },
+  {
+    "id": "flash",
+    "title": "BmsLimits missing after a firmware flash",
+    "story": "After flash_bms_firmware the BMS runs software 2.0.0 and never sends BmsLimits, so check_bms_limits fails; the old 1.4.2 sent it every 100 ms."
+  }
+]

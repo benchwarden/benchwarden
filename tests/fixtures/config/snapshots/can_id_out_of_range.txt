@@ -1,0 +1,1 @@
+policy.yaml:82:29: devices.can0.can.send.ids[1].to: CAN id must be an integer 0..0x1FFFFFFF or a hex string like "0x7E0"; got 0x20000000. Hint: Write CAN ids as integers (0x7E0) or hex strings ("0x7E0").

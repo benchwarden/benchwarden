@@ -1,0 +1,6 @@
+description: A bench device uses the reserved id 'bench'.
+rule: crossval.bench
+file: bench.yaml
+path: devices.bench
+message: reserved
+severity: error

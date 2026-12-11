@@ -1,0 +1,4376 @@
+[
+  {
+    "args": {},
+    "for_model": {
+      "causes": [
+        {
+          "at_s": 12.29,
+          "kind": "ecu_reset",
+          "message": {
+            "id": "0x100",
+            "name": "EngineStatus"
+          },
+          "node": "EngineECU",
+          "rank": 1,
+          "relation_to_failure": "310 ms before the failure",
+          "signal": "AliveCounter",
+          "title": "EngineECU reset 40 ms after the supply fell to 6.4 V",
+          "until_s": 12.8
+        },
+        {
+          "at_s": 12.4,
+          "kind": "signal_out_of_range",
+          "message": {
+            "id": "0x200",
+            "name": "BrakeStatus"
+          },
+          "node": null,
+          "rank": 2,
+          "relation_to_failure": "200 ms before the failure",
+          "signal": "Pressure",
+          "title": "BrakeStatus.Pressure invalid (255)",
+          "until_s": 13.1
+        },
+        {
+          "at_s": 12.25,
+          "kind": "supply_dip",
+          "message": {
+            "id": "0x1A0",
+            "name": "BatteryMonitor"
+          },
+          "node": null,
+          "rank": 3,
+          "relation_to_failure": "350 ms before the failure",
+          "signal": "BattVoltage",
+          "title": "Supply fell to 6.4 V",
+          "until_s": 12.41
+        },
+        {
+          "at_s": 12.7,
+          "kind": "differs_from_reference",
+          "message": {
+            "id": "0x100",
+            "name": "EngineStatus"
+          },
+          "node": null,
+          "rank": 4,
+          "relation_to_failure": "100 ms after the failure",
+          "signal": "EngineState",
+          "title": "EngineStatus.EngineState never reached RUN (2)",
+          "until_s": null
+        }
+      ],
+      "dbc": {
+        "messages": 5,
+        "signals": 8
+      },
+      "failure": {
+        "message": "EngineState != RUN",
+        "source": "test_log",
+        "step": "check_engine_running",
+        "time_s": 12.6
+      },
+      "ids_in_trace": 5,
+      "ids_not_in_dbc": 0,
+      "messages": [
+        {
+          "cycle_ms": 10.0,
+          "frames": 1950,
+          "id": "0x100",
+          "name": "EngineStatus",
+          "sender": "EngineECU"
+        },
+        {
+          "cycle_ms": 20.0,
+          "frames": 1000,
+          "id": "0x1A0",
+          "name": "BatteryMonitor",
+          "sender": "PowerMgmt"
+        },
+        {
+          "cycle_ms": 20.0,
+          "frames": 1000,
+          "id": "0x200",
+          "name": "BrakeStatus",
+          "sender": "BrakeCtrl"
+        },
+        {
+          "cycle_ms": 50.0,
+          "frames": 400,
+          "id": "0x3A0",
+          "name": "DoorStatus",
+          "sender": "BodyCtrl"
+        },
+        {
+          "cycle_ms": null,
+          "frames": 2,
+          "id": "0x6A0",
+          "name": "EngineBoot",
+          "sender": "EngineECU"
+        }
+      ],
+      "nodes": [
+        {
+          "messages": [
+            "DoorStatus"
+          ],
+          "node": "BodyCtrl"
+        },
+        {
+          "messages": [
+            "BrakeStatus"
+          ],
+          "node": "BrakeCtrl"
+        },
+        {
+          "messages": [
+            "EngineStatus",
+            "EngineBoot"
+          ],
+          "node": "EngineECU"
+        },
+        {
+          "messages": [
+            "BatteryMonitor"
+          ],
+          "node": "PowerMgmt"
+        }
+      ],
+      "notes": [],
+      "reference": {
+        "duration_s": 19.99,
+        "format": "asc",
+        "frames": 4401
+      },
+      "test_steps": {
+        "failed": [
+          "check_engine_running"
+        ],
+        "total": 3
+      },
+      "trace": {
+        "channels": [
+          "1"
+        ],
+        "end_s": 19.99,
+        "format": "asc",
+        "frames": 4352,
+        "start_s": 0.0,
+        "truncated": false
+      },
+      "verdict": {
+        "cause_kind": "ecu_reset",
+        "confidence": "high",
+        "headline": "EngineECU reset 40 ms after the supply fell to 6.4 V, 310 ms before check_engine_running failed."
+      }
+    },
+    "for_ui": null,
+    "name": "overview"
+  },
+  {
+    "args": {
+      "query": "battery voltage"
+    },
+    "for_model": {
+      "matches": [
+        {
+          "cycle_ms": 20.0,
+          "dbc_range": [
+            0,
+            20
+          ],
+          "id": "0x1A0",
+          "in_trace": true,
+          "message": "BatteryMonitor",
+          "sender": "PowerMgmt",
+          "signal": "BattVoltage",
+          "unit": "V"
+        }
+      ],
+      "query": "battery voltage"
+    },
+    "for_ui": null,
+    "name": "find_signals"
+  },
+  {
+    "args": {
+      "limit": 5,
+      "query": "BrakeCtrl"
+    },
+    "for_model": {
+      "matches": [
+        {
+          "cycle_ms": 20.0,
+          "dbc_range": [
+            0,
+            200
+          ],
+          "id": "0x200",
+          "in_trace": true,
+          "labels": {
+            "255": "Invalid"
+          },
+          "message": "BrakeStatus",
+          "sender": "BrakeCtrl",
+          "signal": "Pressure",
+          "unit": "bar"
+        },
+        {
+          "cycle_ms": 20.0,
+          "dbc_range": [
+            0,
+            15
+          ],
+          "id": "0x200",
+          "in_trace": true,
+          "message": "BrakeStatus",
+          "sender": "BrakeCtrl",
+          "signal": "AliveCounter",
+          "unit": null
+        }
+      ],
+      "query": "BrakeCtrl"
+    },
+    "for_ui": null,
+    "name": "find_signals"
+  },
+  {
+    "args": {
+      "message": "BatteryMonitor",
+      "signal": "BattVoltage"
+    },
+    "for_model": {
+      "changes": 9,
+      "dbc_range": [
+        0,
+        20
+      ],
+      "first": {
+        "t_s": 0.01,
+        "value": 12.6
+      },
+      "last": {
+        "t_s": 19.99,
+        "value": 12.6
+      },
+      "max": {
+        "t_s": 0.01,
+        "value": 12.6
+      },
+      "mean": 12.4627,
+      "message": {
+        "id": "0x1A0",
+        "name": "BatteryMonitor"
+      },
+      "min": {
+        "t_s": 12.25,
+        "value": 6.4
+      },
+      "n": 1000,
+      "out_of_range": [],
+      "out_of_range_frames": 0,
+      "signal": "BattVoltage",
+      "unit": "V",
+      "window": [
+        0.0,
+        19.99
+      ]
+    },
+    "for_ui": null,
+    "name": "signal_stats"
+  },
+  {
+    "args": {
+      "from_s": 11.0,
+      "message": "0x100",
+      "signal": "EngineState",
+      "to_s": 14.0
+    },
+    "for_model": {
+      "changes": 2,
+      "dbc_range": [
+        0,
+        2
+      ],
+      "first": {
+        "t_s": 11.0,
+        "value": 0.0
+      },
+      "labelled": [
+        {
+          "frames": 221,
+          "label": "OFF",
+          "seconds": 2.2,
+          "value": 0.0
+        },
+        {
+          "frames": 30,
+          "label": "CRANK",
+          "seconds": 0.3,
+          "value": 1.0
+        }
+      ],
+      "last": {
+        "t_s": 14.0,
+        "value": 0.0
+      },
+      "max": {
+        "t_s": 12.0,
+        "value": 1.0
+      },
+      "mean": 0.119522,
+      "message": {
+        "id": "0x100",
+        "name": "EngineStatus"
+      },
+      "min": {
+        "t_s": 11.0,
+        "value": 0.0
+      },
+      "n": 251,
+      "out_of_range": [],
+      "out_of_range_frames": 0,
+      "signal": "EngineState",
+      "unit": null,
+      "window": [
+        11.0,
+        14.0
+      ]
+    },
+    "for_ui": null,
+    "name": "signal_stats"
+  },
+  {
+    "args": {
+      "from_s": 12.0,
+      "message": "BrakeStatus",
+      "signal": "Pressure",
+      "to_s": 14.0
+    },
+    "for_model": {
+      "changes": 22,
+      "dbc_range": [
+        0,
+        200
+      ],
+      "first": {
+        "t_s": 12.0,
+        "value": 40.0
+      },
+      "labelled": [
+        {
+          "frames": 35,
+          "label": "Invalid",
+          "seconds": 0.7,
+          "value": 255.0
+        }
+      ],
+      "last": {
+        "t_s": 14.0,
+        "value": 0.0
+      },
+      "max": {
+        "t_s": 12.4,
+        "value": 255.0
+      },
+      "mean": 108.366337,
+      "message": {
+        "id": "0x200",
+        "name": "BrakeStatus"
+      },
+      "min": {
+        "t_s": 13.9,
+        "value": 0.0
+      },
+      "n": 101,
+      "out_of_range": [
+        {
+          "frames": 35,
+          "from_s": 12.4,
+          "to_s": 13.1,
+          "worst": 255.0
+        }
+      ],
+      "out_of_range_frames": 35,
+      "signal": "Pressure",
+      "unit": "bar",
+      "window": [
+        12.0,
+        14.0
+      ]
+    },
+    "for_ui": null,
+    "name": "signal_stats"
+  },
+  {
+    "args": {
+      "from_s": 11.5,
+      "max_points": 20,
+      "message": "BatteryMonitor",
+      "signal": "BattVoltage",
+      "to_s": 13.5
+    },
+    "for_model": {
+      "dbc_range": [
+        0,
+        20
+      ],
+      "message": {
+        "id": "0x1A0",
+        "name": "BatteryMonitor"
+      },
+      "n": 100,
+      "points": [
+        [
+          11.51,
+          12.6
+        ],
+        [
+          11.71,
+          12.6
+        ],
+        [
+          11.91,
+          12.6
+        ],
+        [
+          12.09,
+          10.26
+        ],
+        [
+          12.11,
+          10.0
+        ],
+        [
+          12.25,
+          6.4
+        ],
+        [
+          12.31,
+          6.4
+        ],
+        [
+          12.41,
+          10.5
+        ],
+        [
+          12.51,
+          10.5
+        ],
+        [
+          12.71,
+          10.5
+        ],
+        [
+          12.91,
+          10.5
+        ],
+        [
+          13.01,
+          12.6
+        ],
+        [
+          13.11,
+          12.6
+        ],
+        [
+          13.31,
+          12.6
+        ]
+      ],
+      "signal": "BattVoltage",
+      "thinned": true,
+      "unit": "V",
+      "window": [
+        11.5,
+        13.5
+      ]
+    },
+    "for_ui": null,
+    "name": "signal_series"
+  },
+  {
+    "args": {
+      "message": "BatteryMonitor",
+      "op": "<",
+      "signal": "BattVoltage",
+      "value": 9
+    },
+    "for_model": {
+      "condition": "BattVoltage < 9 V",
+      "count": 1,
+      "dbc_range": [
+        0,
+        20
+      ],
+      "frames": 1000,
+      "frames_matching": 8,
+      "message": {
+        "id": "0x1A0",
+        "name": "BatteryMonitor"
+      },
+      "signal": "BattVoltage",
+      "spans": [
+        {
+          "frames": 8,
+          "from_s": 12.25,
+          "to_s": 12.41
+        }
+      ],
+      "unit": "V",
+      "window": [
+        0.0,
+        19.99
+      ]
+    },
+    "for_ui": null,
+    "name": "when"
+  },
+  {
+    "args": {
+      "message": "EngineStatus",
+      "op": "==",
+      "signal": "EngineState",
+      "value": "CRANK"
+    },
+    "for_model": {
+      "condition": "EngineState == 1 (CRANK)",
+      "count": 1,
+      "dbc_range": [
+        0,
+        2
+      ],
+      "frames": 1950,
+      "frames_matching": 30,
+      "labels": {
+        "0": "OFF",
+        "1": "CRANK",
+        "2": "RUN"
+      },
+      "message": {
+        "id": "0x100",
+        "name": "EngineStatus"
+      },
+      "signal": "EngineState",
+      "spans": [
+        {
+          "frames": 30,
+          "from_s": 12.0,
+          "silent_until_s": 12.8,
+          "to_s": 12.29
+        }
+      ],
+      "unit": null,
+      "window": [
+        0.0,
+        19.99
+      ]
+    },
+    "for_ui": null,
+    "name": "when"
+  },
+  {
+    "args": {
+      "from_s": 12.25,
+      "limit": 6,
+      "message": "EngineStatus",
+      "op": "changes",
+      "signal": "AliveCounter",
+      "to_s": 12.85
+    },
+    "for_model": {
+      "changes": [
+        {
+          "from": 9.0,
+          "t_s": 12.26,
+          "to": 10.0
+        },
+        {
+          "from": 10.0,
+          "t_s": 12.27,
+          "to": 11.0
+        },
+        {
+          "from": 11.0,
+          "t_s": 12.28,
+          "to": 12.0
+        },
+        {
+          "from": 12.0,
+          "t_s": 12.29,
+          "to": 13.0
+        },
+        {
+          "from": 13.0,
+          "t_s": 12.8,
+          "to": 0.0
+        },
+        {
+          "from": 0.0,
+          "t_s": 12.81,
+          "to": 1.0
+        }
+      ],
+      "condition": "AliveCounter changes",
+      "count": 10,
+      "dbc_range": [
+        0,
+        15
+      ],
+      "frames": 11,
+      "message": {
+        "id": "0x100",
+        "name": "EngineStatus"
+      },
+      "note": "Narrow the window to see the rest.",
+      "omitted": {
+        "changes": 4
+      },
+      "signal": "AliveCounter",
+      "unit": null,
+      "window": [
+        12.25,
+        12.85
+      ]
+    },
+    "for_ui": null,
+    "name": "when"
+  },
+  {
+    "args": {
+      "message": "EngineStatus"
+    },
+    "for_model": {
+      "cycle_ms": 10.0,
+      "cycle_source": "dbc",
+      "first_s": 0.0,
+      "frames": 1950,
+      "gaps": [
+        {
+          "from_s": 12.29,
+          "gap_ms": 510.0,
+          "missing": 50,
+          "to_s": 12.8
+        }
+      ],
+      "gaps_total": 1,
+      "last_s": 19.99,
+      "max_gap_ms": 510.0,
+      "message": {
+        "id": "0x100",
+        "name": "EngineStatus"
+      },
+      "observed_ms": 10.0,
+      "sender": "EngineECU",
+      "window": [
+        0.0,
+        19.99
+      ]
+    },
+    "for_ui": null,
+    "name": "message_timing"
+  },
+  {
+    "args": {
+      "message": "0x6A0"
+    },
+    "for_model": {
+      "cycle_ms": null,
+      "cycle_source": null,
+      "first_s": 0.0,
+      "frames": 2,
+      "gaps": [],
+      "last_s": 12.8,
+      "max_gap_ms": 12800.0,
+      "message": {
+        "id": "0x6A0",
+        "name": "EngineBoot"
+      },
+      "note": "Too few frames for a cycle time, so no gaps are judged.",
+      "observed_ms": 12800.0,
+      "sender": "EngineECU",
+      "window": [
+        0.0,
+        19.99
+      ]
+    },
+    "for_ui": null,
+    "name": "message_timing"
+  },
+  {
+    "args": {
+      "from_s": 10.29,
+      "node": "BrakeCtrl",
+      "to_s": 12.29
+    },
+    "for_model": {
+      "messages": [
+        {
+          "cycle_ms": 20.0,
+          "first_s": 10.3,
+          "frames": 100,
+          "last_s": 12.28,
+          "message": {
+            "id": "0x200",
+            "name": "BrakeStatus"
+          },
+          "silences": []
+        }
+      ],
+      "node": "BrakeCtrl",
+      "silences": [],
+      "window": [
+        10.29,
+        12.29
+      ]
+    },
+    "for_ui": null,
+    "name": "node_activity"
+  },
+  {
+    "args": {
+      "node": "EngineECU"
+    },
+    "for_model": {
+      "messages": [
+        {
+          "cycle_ms": 10.0,
+          "first_s": 0.0,
+          "frames": 1950,
+          "last_s": 19.99,
+          "message": {
+            "id": "0x100",
+            "name": "EngineStatus"
+          },
+          "silences": [
+            {
+              "from_s": 12.29,
+              "ms": 510.0,
+              "to_s": 12.8
+            }
+          ]
+        },
+        {
+          "cycle_ms": null,
+          "first_s": 0.0,
+          "frames": 2,
+          "last_s": 12.8,
+          "message": {
+            "id": "0x6A0",
+            "name": "EngineBoot"
+          }
+        }
+      ],
+      "node": "EngineECU",
+      "silences": [
+        {
+          "from_s": 12.29,
+          "ms": 510.0,
+          "to_s": 12.8
+        }
+      ],
+      "window": [
+        0.0,
+        19.99
+      ]
+    },
+    "for_ui": null,
+    "name": "node_activity"
+  },
+  {
+    "args": {
+      "from_s": 11.0,
+      "to_s": 14.0
+    },
+    "for_model": {
+      "count": 6,
+      "events": [
+        {
+          "id": "e2",
+          "kind": "supply_dip",
+          "label": "Supply fell to 6.4 V",
+          "message": {
+            "id": "0x1A0",
+            "name": "BatteryMonitor"
+          },
+          "severity": "warn",
+          "signal": "BattVoltage",
+          "t_s": 12.25,
+          "until_s": 12.41
+        },
+        {
+          "id": "e3",
+          "kind": "ecu_reset",
+          "label": "EngineECU reset",
+          "message": {
+            "id": "0x100",
+            "name": "EngineStatus"
+          },
+          "severity": "fail",
+          "signal": "AliveCounter",
+          "t_s": 12.29,
+          "until_s": 12.8
+        },
+        {
+          "id": "e4",
+          "kind": "signal_out_of_range",
+          "label": "BrakeStatus.Pressure = 255 (Invalid)",
+          "message": {
+            "id": "0x200",
+            "name": "BrakeStatus"
+          },
+          "severity": "fail",
+          "signal": "Pressure",
+          "t_s": 12.4,
+          "until_s": 13.1
+        },
+        {
+          "id": "e5",
+          "kind": "test_step",
+          "label": "crank_engine passed",
+          "message": null,
+          "severity": "info",
+          "signal": null,
+          "t_s": 12.5,
+          "until_s": null
+        },
+        {
+          "id": "e6",
+          "kind": "test_step",
+          "label": "check_engine_running failed: EngineState != RUN",
+          "message": null,
+          "severity": "fail",
+          "signal": null,
+          "t_s": 12.6,
+          "until_s": null
+        },
+        {
+          "id": "e7",
+          "kind": "differs_from_reference",
+          "label": "Passing run: EngineStatus.EngineState reached RUN",
+          "message": {
+            "id": "0x100",
+            "name": "EngineStatus"
+          },
+          "severity": "warn",
+          "signal": "EngineState",
+          "t_s": 12.7,
+          "until_s": null
+        }
+      ],
+      "window": [
+        11.0,
+        14.0
+      ]
+    },
+    "for_ui": null,
+    "name": "events"
+  },
+  {
+    "args": {
+      "kinds": [
+        "ecu_reset",
+        "supply_dip"
+      ]
+    },
+    "for_model": {
+      "count": 2,
+      "events": [
+        {
+          "id": "e2",
+          "kind": "supply_dip",
+          "label": "Supply fell to 6.4 V",
+          "message": {
+            "id": "0x1A0",
+            "name": "BatteryMonitor"
+          },
+          "severity": "warn",
+          "signal": "BattVoltage",
+          "t_s": 12.25,
+          "until_s": 12.41
+        },
+        {
+          "id": "e3",
+          "kind": "ecu_reset",
+          "label": "EngineECU reset",
+          "message": {
+            "id": "0x100",
+            "name": "EngineStatus"
+          },
+          "severity": "fail",
+          "signal": "AliveCounter",
+          "t_s": 12.29,
+          "until_s": 12.8
+        }
+      ],
+      "window": [
+        0.0,
+        19.99
+      ]
+    },
+    "for_ui": null,
+    "name": "events"
+  },
+  {
+    "args": {
+      "from_s": 11.0,
+      "message": "BatteryMonitor",
+      "signal": "BattVoltage",
+      "to_s": 14.0
+    },
+    "for_model": {
+      "dbc_range": [
+        0,
+        20
+      ],
+      "failing": {
+        "changes": 9,
+        "first": {
+          "t_s": 11.01,
+          "value": 12.6
+        },
+        "last": {
+          "t_s": 13.99,
+          "value": 12.6
+        },
+        "max": {
+          "t_s": 11.01,
+          "value": 12.6
+        },
+        "mean": 11.684667,
+        "min": {
+          "t_s": 12.25,
+          "value": 6.4
+        },
+        "n": 150,
+        "out_of_range": [],
+        "out_of_range_frames": 0,
+        "window": [
+          11.0,
+          14.0
+        ]
+      },
+      "message": {
+        "id": "0x1A0",
+        "name": "BatteryMonitor"
+      },
+      "reference": {
+        "changes": 9,
+        "first": {
+          "t_s": 11.01,
+          "value": 12.6
+        },
+        "last": {
+          "t_s": 13.99,
+          "value": 14.0
+        },
+        "max": {
+          "t_s": 13.01,
+          "value": 14.0
+        },
+        "mean": 12.868667,
+        "min": {
+          "t_s": 12.25,
+          "value": 8.6
+        },
+        "n": 150,
+        "out_of_range": [],
+        "out_of_range_frames": 0,
+        "window": [
+          11.0,
+          14.0
+        ]
+      },
+      "signal": "BattVoltage",
+      "unit": "V"
+    },
+    "for_ui": null,
+    "name": "compare_signal"
+  },
+  {
+    "args": {
+      "message": "EngineStatus",
+      "signal": "EngineState"
+    },
+    "for_model": {
+      "dbc_range": [
+        0,
+        2
+      ],
+      "failing": {
+        "changes": 2,
+        "first": {
+          "t_s": 0.0,
+          "value": 0.0
+        },
+        "labelled": [
+          {
+            "frames": 1920,
+            "label": "OFF",
+            "seconds": 19.19,
+            "value": 0.0
+          },
+          {
+            "frames": 30,
+            "label": "CRANK",
+            "seconds": 0.3,
+            "value": 1.0
+          }
+        ],
+        "last": {
+          "t_s": 19.99,
+          "value": 0.0
+        },
+        "max": {
+          "t_s": 12.0,
+          "value": 1.0
+        },
+        "mean": 0.015385,
+        "min": {
+          "t_s": 0.0,
+          "value": 0.0
+        },
+        "n": 1950,
+        "out_of_range": [],
+        "out_of_range_frames": 0,
+        "window": [
+          0.0,
+          19.99
+        ]
+      },
+      "message": {
+        "id": "0x100",
+        "name": "EngineStatus"
+      },
+      "reference": {
+        "changes": 2,
+        "first": {
+          "t_s": 0.0,
+          "value": 0.0
+        },
+        "labelled": [
+          {
+            "frames": 1200,
+            "label": "OFF",
+            "seconds": 12.0,
+            "value": 0.0
+          },
+          {
+            "frames": 70,
+            "label": "CRANK",
+            "seconds": 0.7,
+            "value": 1.0
+          },
+          {
+            "frames": 730,
+            "label": "RUN",
+            "seconds": 7.29,
+            "value": 2.0
+          }
+        ],
+        "last": {
+          "t_s": 19.99,
+          "value": 2.0
+        },
+        "max": {
+          "t_s": 12.7,
+          "value": 2.0
+        },
+        "mean": 0.765,
+        "min": {
+          "t_s": 0.0,
+          "value": 0.0
+        },
+        "n": 2000,
+        "out_of_range": [],
+        "out_of_range_frames": 0,
+        "window": [
+          0.0,
+          19.99
+        ]
+      },
+      "signal": "EngineState",
+      "unit": null
+    },
+    "for_ui": null,
+    "name": "compare_signal"
+  },
+  {
+    "args": {
+      "from_s": 11.5,
+      "series": [
+        {
+          "message": "BatteryMonitor",
+          "signal": "BattVoltage"
+        },
+        {
+          "message": "EngineStatus",
+          "signal": "EngineState"
+        },
+        {
+          "message": "BrakeStatus",
+          "signal": "Pressure"
+        }
+      ],
+      "title": "Supply, engine state and brake pressure around the reset",
+      "to_s": 13.5
+    },
+    "for_model": {
+      "series": [
+        {
+          "first": {
+            "t_s": 11.51,
+            "value": 12.6
+          },
+          "last": {
+            "t_s": 13.49,
+            "value": 12.6
+          },
+          "max": {
+            "t_s": 11.51,
+            "value": 12.6
+          },
+          "mean": 11.227,
+          "message": {
+            "id": "0x1A0",
+            "name": "BatteryMonitor"
+          },
+          "min": {
+            "t_s": 12.25,
+            "value": 6.4
+          },
+          "n": 100,
+          "signal": "BattVoltage",
+          "unit": "V"
+        },
+        {
+          "first": {
+            "t_s": 11.5,
+            "value": 0.0
+          },
+          "last": {
+            "t_s": 13.5,
+            "value": 0.0
+          },
+          "max": {
+            "t_s": 12.0,
+            "value": 1.0
+          },
+          "mean": 0.198675,
+          "message": {
+            "id": "0x100",
+            "name": "EngineStatus"
+          },
+          "min": {
+            "t_s": 11.5,
+            "value": 0.0
+          },
+          "n": 151,
+          "signal": "EngineState",
+          "unit": null
+        },
+        {
+          "first": {
+            "t_s": 11.5,
+            "value": 0.0
+          },
+          "last": {
+            "t_s": 13.5,
+            "value": 40.0
+          },
+          "max": {
+            "t_s": 12.4,
+            "value": 255.0
+          },
+          "mean": 110.346535,
+          "message": {
+            "id": "0x200",
+            "name": "BrakeStatus"
+          },
+          "min": {
+            "t_s": 11.5,
+            "value": 0.0
+          },
+          "n": 101,
+          "signal": "Pressure",
+          "unit": "bar"
+        }
+      ],
+      "shown": true,
+      "title": "Supply, engine state and brake pressure around the reset",
+      "window": [
+        11.5,
+        13.5
+      ]
+    },
+    "for_ui": {
+      "series": [
+        {
+          "dbc_max": 20,
+          "dbc_min": 0,
+          "marks": [
+            {
+              "from_s": 12.25,
+              "kind": "supply_dip",
+              "label": "Supply fell to 6.4 V",
+              "to_s": 12.41
+            }
+          ],
+          "message": {
+            "channel": "1",
+            "extended": false,
+            "id": 416,
+            "name": "BatteryMonitor"
+          },
+          "points": [
+            [
+              11.51,
+              12.6
+            ],
+            [
+              11.53,
+              12.6
+            ],
+            [
+              11.55,
+              12.6
+            ],
+            [
+              11.57,
+              12.6
+            ],
+            [
+              11.59,
+              12.6
+            ],
+            [
+              11.61,
+              12.6
+            ],
+            [
+              11.63,
+              12.6
+            ],
+            [
+              11.65,
+              12.6
+            ],
+            [
+              11.67,
+              12.6
+            ],
+            [
+              11.69,
+              12.6
+            ],
+            [
+              11.71,
+              12.6
+            ],
+            [
+              11.73,
+              12.6
+            ],
+            [
+              11.75,
+              12.6
+            ],
+            [
+              11.77,
+              12.6
+            ],
+            [
+              11.79,
+              12.6
+            ],
+            [
+              11.81,
+              12.6
+            ],
+            [
+              11.83,
+              12.6
+            ],
+            [
+              11.85,
+              12.6
+            ],
+            [
+              11.87,
+              12.6
+            ],
+            [
+              11.89,
+              12.6
+            ],
+            [
+              11.91,
+              12.6
+            ],
+            [
+              11.93,
+              12.6
+            ],
+            [
+              11.95,
+              12.6
+            ],
+            [
+              11.97,
+              12.6
+            ],
+            [
+              11.99,
+              12.6
+            ],
+            [
+              12.01,
+              12.34
+            ],
+            [
+              12.03,
+              11.82
+            ],
+            [
+              12.05,
+              11.3
+            ],
+            [
+              12.07,
+              10.78
+            ],
+            [
+              12.09,
+              10.26
+            ],
+            [
+              12.11,
+              10.0
+            ],
+            [
+              12.13,
+              10.0
+            ],
+            [
+              12.15,
+              10.0
+            ],
+            [
+              12.17,
+              10.0
+            ],
+            [
+              12.19,
+              10.0
+            ],
+            [
+              12.21,
+              10.0
+            ],
+            [
+              12.23,
+              10.0
+            ],
+            [
+              12.25,
+              6.4
+            ],
+            [
+              12.27,
+              6.4
+            ],
+            [
+              12.29,
+              6.4
+            ],
+            [
+              12.31,
+              6.4
+            ],
+            [
+              12.33,
+              6.4
+            ],
+            [
+              12.35,
+              6.4
+            ],
+            [
+              12.37,
+              6.4
+            ],
+            [
+              12.39,
+              6.4
+            ],
+            [
+              12.41,
+              10.5
+            ],
+            [
+              12.43,
+              10.5
+            ],
+            [
+              12.45,
+              10.5
+            ],
+            [
+              12.47,
+              10.5
+            ],
+            [
+              12.49,
+              10.5
+            ],
+            [
+              12.51,
+              10.5
+            ],
+            [
+              12.53,
+              10.5
+            ],
+            [
+              12.55,
+              10.5
+            ],
+            [
+              12.57,
+              10.5
+            ],
+            [
+              12.59,
+              10.5
+            ],
+            [
+              12.61,
+              10.5
+            ],
+            [
+              12.63,
+              10.5
+            ],
+            [
+              12.65,
+              10.5
+            ],
+            [
+              12.67,
+              10.5
+            ],
+            [
+              12.69,
+              10.5
+            ],
+            [
+              12.71,
+              10.5
+            ],
+            [
+              12.73,
+              10.5
+            ],
+            [
+              12.75,
+              10.5
+            ],
+            [
+              12.77,
+              10.5
+            ],
+            [
+              12.79,
+              10.5
+            ],
+            [
+              12.81,
+              10.5
+            ],
+            [
+              12.83,
+              10.5
+            ],
+            [
+              12.85,
+              10.5
+            ],
+            [
+              12.87,
+              10.5
+            ],
+            [
+              12.89,
+              10.5
+            ],
+            [
+              12.91,
+              10.5
+            ],
+            [
+              12.93,
+              10.5
+            ],
+            [
+              12.95,
+              10.5
+            ],
+            [
+              12.97,
+              10.5
+            ],
+            [
+              12.99,
+              10.5
+            ],
+            [
+              13.01,
+              12.6
+            ],
+            [
+              13.03,
+              12.6
+            ],
+            [
+              13.05,
+              12.6
+            ],
+            [
+              13.07,
+              12.6
+            ],
+            [
+              13.09,
+              12.6
+            ],
+            [
+              13.11,
+              12.6
+            ],
+            [
+              13.13,
+              12.6
+            ],
+            [
+              13.15,
+              12.6
+            ],
+            [
+              13.17,
+              12.6
+            ],
+            [
+              13.19,
+              12.6
+            ],
+            [
+              13.21,
+              12.6
+            ],
+            [
+              13.23,
+              12.6
+            ],
+            [
+              13.25,
+              12.6
+            ],
+            [
+              13.27,
+              12.6
+            ],
+            [
+              13.29,
+              12.6
+            ],
+            [
+              13.31,
+              12.6
+            ],
+            [
+              13.33,
+              12.6
+            ],
+            [
+              13.35,
+              12.6
+            ],
+            [
+              13.37,
+              12.6
+            ],
+            [
+              13.39,
+              12.6
+            ],
+            [
+              13.41,
+              12.6
+            ],
+            [
+              13.43,
+              12.6
+            ],
+            [
+              13.45,
+              12.6
+            ],
+            [
+              13.47,
+              12.6
+            ],
+            [
+              13.49,
+              12.6
+            ]
+          ],
+          "reference_points": [
+            [
+              11.51,
+              12.6
+            ],
+            [
+              11.53,
+              12.6
+            ],
+            [
+              11.55,
+              12.6
+            ],
+            [
+              11.57,
+              12.6
+            ],
+            [
+              11.59,
+              12.6
+            ],
+            [
+              11.61,
+              12.6
+            ],
+            [
+              11.63,
+              12.6
+            ],
+            [
+              11.65,
+              12.6
+            ],
+            [
+              11.67,
+              12.6
+            ],
+            [
+              11.69,
+              12.6
+            ],
+            [
+              11.71,
+              12.6
+            ],
+            [
+              11.73,
+              12.6
+            ],
+            [
+              11.75,
+              12.6
+            ],
+            [
+              11.77,
+              12.6
+            ],
+            [
+              11.79,
+              12.6
+            ],
+            [
+              11.81,
+              12.6
+            ],
+            [
+              11.83,
+              12.6
+            ],
+            [
+              11.85,
+              12.6
+            ],
+            [
+              11.87,
+              12.6
+            ],
+            [
+              11.89,
+              12.6
+            ],
+            [
+              11.91,
+              12.6
+            ],
+            [
+              11.93,
+              12.6
+            ],
+            [
+              11.95,
+              12.6
+            ],
+            [
+              11.97,
+              12.6
+            ],
+            [
+              11.99,
+              12.6
+            ],
+            [
+              12.01,
+              12.34
+            ],
+            [
+              12.03,
+              11.82
+            ],
+            [
+              12.05,
+              11.3
+            ],
+            [
+              12.07,
+              10.78
+            ],
+            [
+              12.09,
+              10.26
+            ],
+            [
+              12.11,
+              10.0
+            ],
+            [
+              12.13,
+              10.0
+            ],
+            [
+              12.15,
+              10.0
+            ],
+            [
+              12.17,
+              10.0
+            ],
+            [
+              12.19,
+              10.0
+            ],
+            [
+              12.21,
+              10.0
+            ],
+            [
+              12.23,
+              10.0
+            ],
+            [
+              12.25,
+              8.6
+            ],
+            [
+              12.27,
+              8.6
+            ],
+            [
+              12.29,
+              8.6
+            ],
+            [
+              12.31,
+              8.6
+            ],
+            [
+              12.33,
+              8.6
+            ],
+            [
+              12.35,
+              8.6
+            ],
+            [
+              12.37,
+              8.6
+            ],
+            [
+              12.39,
+              8.6
+            ],
+            [
+              12.41,
+              13.5
+            ],
+            [
+              12.43,
+              13.5
+            ],
+            [
+              12.45,
+              13.5
+            ],
+            [
+              12.47,
+              13.5
+            ],
+            [
+              12.49,
+              13.5
+            ],
+            [
+              12.51,
+              13.5
+            ],
+            [
+              12.53,
+              13.5
+            ],
+            [
+              12.55,
+              13.5
+            ],
+            [
+              12.57,
+              13.5
+            ],
+            [
+              12.59,
+              13.5
+            ],
+            [
+              12.61,
+              13.5
+            ],
+            [
+              12.63,
+              13.5
+            ],
+            [
+              12.65,
+              13.5
+            ],
+            [
+              12.67,
+              13.5
+            ],
+            [
+              12.69,
+              13.5
+            ],
+            [
+              12.71,
+              13.5
+            ],
+            [
+              12.73,
+              13.5
+            ],
+            [
+              12.75,
+              13.5
+            ],
+            [
+              12.77,
+              13.5
+            ],
+            [
+              12.79,
+              13.5
+            ],
+            [
+              12.81,
+              13.5
+            ],
+            [
+              12.83,
+              13.5
+            ],
+            [
+              12.85,
+              13.5
+            ],
+            [
+              12.87,
+              13.5
+            ],
+            [
+              12.89,
+              13.5
+            ],
+            [
+              12.91,
+              13.5
+            ],
+            [
+              12.93,
+              13.5
+            ],
+            [
+              12.95,
+              13.5
+            ],
+            [
+              12.97,
+              13.5
+            ],
+            [
+              12.99,
+              13.5
+            ],
+            [
+              13.01,
+              14.0
+            ],
+            [
+              13.03,
+              14.0
+            ],
+            [
+              13.05,
+              14.0
+            ],
+            [
+              13.07,
+              14.0
+            ],
+            [
+              13.09,
+              14.0
+            ],
+            [
+              13.11,
+              14.0
+            ],
+            [
+              13.13,
+              14.0
+            ],
+            [
+              13.15,
+              14.0
+            ],
+            [
+              13.17,
+              14.0
+            ],
+            [
+              13.19,
+              14.0
+            ],
+            [
+              13.21,
+              14.0
+            ],
+            [
+              13.23,
+              14.0
+            ],
+            [
+              13.25,
+              14.0
+            ],
+            [
+              13.27,
+              14.0
+            ],
+            [
+              13.29,
+              14.0
+            ],
+            [
+              13.31,
+              14.0
+            ],
+            [
+              13.33,
+              14.0
+            ],
+            [
+              13.35,
+              14.0
+            ],
+            [
+              13.37,
+              14.0
+            ],
+            [
+              13.39,
+              14.0
+            ],
+            [
+              13.41,
+              14.0
+            ],
+            [
+              13.43,
+              14.0
+            ],
+            [
+              13.45,
+              14.0
+            ],
+            [
+              13.47,
+              14.0
+            ],
+            [
+              13.49,
+              14.0
+            ]
+          ],
+          "signal": "BattVoltage",
+          "unit": "V",
+          "window": [
+            11.5,
+            13.5
+          ]
+        },
+        {
+          "dbc_max": 2,
+          "dbc_min": 0,
+          "marks": [
+            {
+              "from_s": 12.29,
+              "kind": "ecu_reset",
+              "label": "EngineECU reset",
+              "to_s": 12.8
+            },
+            {
+              "from_s": 12.7,
+              "kind": "differs_from_reference",
+              "label": "Passing run: EngineStatus.EngineState reached RUN",
+              "to_s": 12.7
+            }
+          ],
+          "message": {
+            "channel": "1",
+            "extended": false,
+            "id": 256,
+            "name": "EngineStatus"
+          },
+          "points": [
+            [
+              11.5,
+              0.0
+            ],
+            [
+              11.51,
+              0.0
+            ],
+            [
+              11.52,
+              0.0
+            ],
+            [
+              11.53,
+              0.0
+            ],
+            [
+              11.54,
+              0.0
+            ],
+            [
+              11.55,
+              0.0
+            ],
+            [
+              11.56,
+              0.0
+            ],
+            [
+              11.57,
+              0.0
+            ],
+            [
+              11.58,
+              0.0
+            ],
+            [
+              11.59,
+              0.0
+            ],
+            [
+              11.6,
+              0.0
+            ],
+            [
+              11.61,
+              0.0
+            ],
+            [
+              11.62,
+              0.0
+            ],
+            [
+              11.63,
+              0.0
+            ],
+            [
+              11.64,
+              0.0
+            ],
+            [
+              11.65,
+              0.0
+            ],
+            [
+              11.66,
+              0.0
+            ],
+            [
+              11.67,
+              0.0
+            ],
+            [
+              11.68,
+              0.0
+            ],
+            [
+              11.69,
+              0.0
+            ],
+            [
+              11.7,
+              0.0
+            ],
+            [
+              11.71,
+              0.0
+            ],
+            [
+              11.72,
+              0.0
+            ],
+            [
+              11.73,
+              0.0
+            ],
+            [
+              11.74,
+              0.0
+            ],
+            [
+              11.75,
+              0.0
+            ],
+            [
+              11.76,
+              0.0
+            ],
+            [
+              11.77,
+              0.0
+            ],
+            [
+              11.78,
+              0.0
+            ],
+            [
+              11.79,
+              0.0
+            ],
+            [
+              11.8,
+              0.0
+            ],
+            [
+              11.81,
+              0.0
+            ],
+            [
+              11.82,
+              0.0
+            ],
+            [
+              11.83,
+              0.0
+            ],
+            [
+              11.84,
+              0.0
+            ],
+            [
+              11.85,
+              0.0
+            ],
+            [
+              11.86,
+              0.0
+            ],
+            [
+              11.87,
+              0.0
+            ],
+            [
+              11.88,
+              0.0
+            ],
+            [
+              11.89,
+              0.0
+            ],
+            [
+              11.9,
+              0.0
+            ],
+            [
+              11.91,
+              0.0
+            ],
+            [
+              11.92,
+              0.0
+            ],
+            [
+              11.93,
+              0.0
+            ],
+            [
+              11.94,
+              0.0
+            ],
+            [
+              11.95,
+              0.0
+            ],
+            [
+              11.96,
+              0.0
+            ],
+            [
+              11.97,
+              0.0
+            ],
+            [
+              11.98,
+              0.0
+            ],
+            [
+              11.99,
+              0.0
+            ],
+            [
+              12.0,
+              1.0
+            ],
+            [
+              12.01,
+              1.0
+            ],
+            [
+              12.02,
+              1.0
+            ],
+            [
+              12.03,
+              1.0
+            ],
+            [
+              12.04,
+              1.0
+            ],
+            [
+              12.05,
+              1.0
+            ],
+            [
+              12.06,
+              1.0
+            ],
+            [
+              12.07,
+              1.0
+            ],
+            [
+              12.08,
+              1.0
+            ],
+            [
+              12.09,
+              1.0
+            ],
+            [
+              12.1,
+              1.0
+            ],
+            [
+              12.11,
+              1.0
+            ],
+            [
+              12.12,
+              1.0
+            ],
+            [
+              12.13,
+              1.0
+            ],
+            [
+              12.14,
+              1.0
+            ],
+            [
+              12.15,
+              1.0
+            ],
+            [
+              12.16,
+              1.0
+            ],
+            [
+              12.17,
+              1.0
+            ],
+            [
+              12.18,
+              1.0
+            ],
+            [
+              12.19,
+              1.0
+            ],
+            [
+              12.2,
+              1.0
+            ],
+            [
+              12.21,
+              1.0
+            ],
+            [
+              12.22,
+              1.0
+            ],
+            [
+              12.23,
+              1.0
+            ],
+            [
+              12.24,
+              1.0
+            ],
+            [
+              12.25,
+              1.0
+            ],
+            [
+              12.26,
+              1.0
+            ],
+            [
+              12.27,
+              1.0
+            ],
+            [
+              12.28,
+              1.0
+            ],
+            [
+              12.29,
+              1.0
+            ],
+            [
+              12.8,
+              0.0
+            ],
+            [
+              12.81,
+              0.0
+            ],
+            [
+              12.82,
+              0.0
+            ],
+            [
+              12.83,
+              0.0
+            ],
+            [
+              12.84,
+              0.0
+            ],
+            [
+              12.85,
+              0.0
+            ],
+            [
+              12.86,
+              0.0
+            ],
+            [
+              12.87,
+              0.0
+            ],
+            [
+              12.88,
+              0.0
+            ],
+            [
+              12.89,
+              0.0
+            ],
+            [
+              12.9,
+              0.0
+            ],
+            [
+              12.91,
+              0.0
+            ],
+            [
+              12.92,
+              0.0
+            ],
+            [
+              12.93,
+              0.0
+            ],
+            [
+              12.94,
+              0.0
+            ],
+            [
+              12.95,
+              0.0
+            ],
+            [
+              12.96,
+              0.0
+            ],
+            [
+              12.97,
+              0.0
+            ],
+            [
+              12.98,
+              0.0
+            ],
+            [
+              12.99,
+              0.0
+            ],
+            [
+              13.0,
+              0.0
+            ],
+            [
+              13.01,
+              0.0
+            ],
+            [
+              13.02,
+              0.0
+            ],
+            [
+              13.03,
+              0.0
+            ],
+            [
+              13.04,
+              0.0
+            ],
+            [
+              13.05,
+              0.0
+            ],
+            [
+              13.06,
+              0.0
+            ],
+            [
+              13.07,
+              0.0
+            ],
+            [
+              13.08,
+              0.0
+            ],
+            [
+              13.09,
+              0.0
+            ],
+            [
+              13.1,
+              0.0
+            ],
+            [
+              13.11,
+              0.0
+            ],
+            [
+              13.12,
+              0.0
+            ],
+            [
+              13.13,
+              0.0
+            ],
+            [
+              13.14,
+              0.0
+            ],
+            [
+              13.15,
+              0.0
+            ],
+            [
+              13.16,
+              0.0
+            ],
+            [
+              13.17,
+              0.0
+            ],
+            [
+              13.18,
+              0.0
+            ],
+            [
+              13.19,
+              0.0
+            ],
+            [
+              13.2,
+              0.0
+            ],
+            [
+              13.21,
+              0.0
+            ],
+            [
+              13.22,
+              0.0
+            ],
+            [
+              13.23,
+              0.0
+            ],
+            [
+              13.24,
+              0.0
+            ],
+            [
+              13.25,
+              0.0
+            ],
+            [
+              13.26,
+              0.0
+            ],
+            [
+              13.27,
+              0.0
+            ],
+            [
+              13.28,
+              0.0
+            ],
+            [
+              13.29,
+              0.0
+            ],
+            [
+              13.3,
+              0.0
+            ],
+            [
+              13.31,
+              0.0
+            ],
+            [
+              13.32,
+              0.0
+            ],
+            [
+              13.33,
+              0.0
+            ],
+            [
+              13.34,
+              0.0
+            ],
+            [
+              13.35,
+              0.0
+            ],
+            [
+              13.36,
+              0.0
+            ],
+            [
+              13.37,
+              0.0
+            ],
+            [
+              13.38,
+              0.0
+            ],
+            [
+              13.39,
+              0.0
+            ],
+            [
+              13.4,
+              0.0
+            ],
+            [
+              13.41,
+              0.0
+            ],
+            [
+              13.42,
+              0.0
+            ],
+            [
+              13.43,
+              0.0
+            ],
+            [
+              13.44,
+              0.0
+            ],
+            [
+              13.45,
+              0.0
+            ],
+            [
+              13.46,
+              0.0
+            ],
+            [
+              13.47,
+              0.0
+            ],
+            [
+              13.48,
+              0.0
+            ],
+            [
+              13.49,
+              0.0
+            ],
+            [
+              13.5,
+              0.0
+            ]
+          ],
+          "reference_points": [
+            [
+              11.5,
+              0.0
+            ],
+            [
+              11.51,
+              0.0
+            ],
+            [
+              11.52,
+              0.0
+            ],
+            [
+              11.53,
+              0.0
+            ],
+            [
+              11.54,
+              0.0
+            ],
+            [
+              11.55,
+              0.0
+            ],
+            [
+              11.56,
+              0.0
+            ],
+            [
+              11.57,
+              0.0
+            ],
+            [
+              11.58,
+              0.0
+            ],
+            [
+              11.59,
+              0.0
+            ],
+            [
+              11.6,
+              0.0
+            ],
+            [
+              11.61,
+              0.0
+            ],
+            [
+              11.62,
+              0.0
+            ],
+            [
+              11.63,
+              0.0
+            ],
+            [
+              11.64,
+              0.0
+            ],
+            [
+              11.65,
+              0.0
+            ],
+            [
+              11.66,
+              0.0
+            ],
+            [
+              11.67,
+              0.0
+            ],
+            [
+              11.68,
+              0.0
+            ],
+            [
+              11.69,
+              0.0
+            ],
+            [
+              11.7,
+              0.0
+            ],
+            [
+              11.71,
+              0.0
+            ],
+            [
+              11.72,
+              0.0
+            ],
+            [
+              11.73,
+              0.0
+            ],
+            [
+              11.74,
+              0.0
+            ],
+            [
+              11.75,
+              0.0
+            ],
+            [
+              11.76,
+              0.0
+            ],
+            [
+              11.77,
+              0.0
+            ],
+            [
+              11.78,
+              0.0
+            ],
+            [
+              11.79,
+              0.0
+            ],
+            [
+              11.8,
+              0.0
+            ],
+            [
+              11.81,
+              0.0
+            ],
+            [
+              11.82,
+              0.0
+            ],
+            [
+              11.83,
+              0.0
+            ],
+            [
+              11.84,
+              0.0
+            ],
+            [
+              11.85,
+              0.0
+            ],
+            [
+              11.86,
+              0.0
+            ],
+            [
+              11.87,
+              0.0
+            ],
+            [
+              11.88,
+              0.0
+            ],
+            [
+              11.89,
+              0.0
+            ],
+            [
+              11.9,
+              0.0
+            ],
+            [
+              11.91,
+              0.0
+            ],
+            [
+              11.92,
+              0.0
+            ],
+            [
+              11.93,
+              0.0
+            ],
+            [
+              11.94,
+              0.0
+            ],
+            [
+              11.95,
+              0.0
+            ],
+            [
+              11.96,
+              0.0
+            ],
+            [
+              11.97,
+              0.0
+            ],
+            [
+              11.98,
+              0.0
+            ],
+            [
+              11.99,
+              0.0
+            ],
+            [
+              12.0,
+              1.0
+            ],
+            [
+              12.01,
+              1.0
+            ],
+            [
+              12.02,
+              1.0
+            ],
+            [
+              12.03,
+              1.0
+            ],
+            [
+              12.04,
+              1.0
+            ],
+            [
+              12.05,
+              1.0
+            ],
+            [
+              12.06,
+              1.0
+            ],
+            [
+              12.07,
+              1.0
+            ],
+            [
+              12.08,
+              1.0
+            ],
+            [
+              12.09,
+              1.0
+            ],
+            [
+              12.1,
+              1.0
+            ],
+            [
+              12.11,
+              1.0
+            ],
+            [
+              12.12,
+              1.0
+            ],
+            [
+              12.13,
+              1.0
+            ],
+            [
+              12.14,
+              1.0
+            ],
+            [
+              12.15,
+              1.0
+            ],
+            [
+              12.16,
+              1.0
+            ],
+            [
+              12.17,
+              1.0
+            ],
+            [
+              12.18,
+              1.0
+            ],
+            [
+              12.19,
+              1.0
+            ],
+            [
+              12.2,
+              1.0
+            ],
+            [
+              12.21,
+              1.0
+            ],
+            [
+              12.22,
+              1.0
+            ],
+            [
+              12.23,
+              1.0
+            ],
+            [
+              12.24,
+              1.0
+            ],
+            [
+              12.25,
+              1.0
+            ],
+            [
+              12.26,
+              1.0
+            ],
+            [
+              12.27,
+              1.0
+            ],
+            [
+              12.28,
+              1.0
+            ],
+            [
+              12.29,
+              1.0
+            ],
+            [
+              12.3,
+              1.0
+            ],
+            [
+              12.31,
+              1.0
+            ],
+            [
+              12.32,
+              1.0
+            ],
+            [
+              12.33,
+              1.0
+            ],
+            [
+              12.34,
+              1.0
+            ],
+            [
+              12.35,
+              1.0
+            ],
+            [
+              12.36,
+              1.0
+            ],
+            [
+              12.37,
+              1.0
+            ],
+            [
+              12.38,
+              1.0
+            ],
+            [
+              12.39,
+              1.0
+            ],
+            [
+              12.4,
+              1.0
+            ],
+            [
+              12.41,
+              1.0
+            ],
+            [
+              12.42,
+              1.0
+            ],
+            [
+              12.43,
+              1.0
+            ],
+            [
+              12.44,
+              1.0
+            ],
+            [
+              12.45,
+              1.0
+            ],
+            [
+              12.46,
+              1.0
+            ],
+            [
+              12.47,
+              1.0
+            ],
+            [
+              12.48,
+              1.0
+            ],
+            [
+              12.49,
+              1.0
+            ],
+            [
+              12.5,
+              1.0
+            ],
+            [
+              12.51,
+              1.0
+            ],
+            [
+              12.52,
+              1.0
+            ],
+            [
+              12.53,
+              1.0
+            ],
+            [
+              12.54,
+              1.0
+            ],
+            [
+              12.55,
+              1.0
+            ],
+            [
+              12.56,
+              1.0
+            ],
+            [
+              12.57,
+              1.0
+            ],
+            [
+              12.58,
+              1.0
+            ],
+            [
+              12.59,
+              1.0
+            ],
+            [
+              12.6,
+              1.0
+            ],
+            [
+              12.61,
+              1.0
+            ],
+            [
+              12.62,
+              1.0
+            ],
+            [
+              12.63,
+              1.0
+            ],
+            [
+              12.64,
+              1.0
+            ],
+            [
+              12.65,
+              1.0
+            ],
+            [
+              12.66,
+              1.0
+            ],
+            [
+              12.67,
+              1.0
+            ],
+            [
+              12.68,
+              1.0
+            ],
+            [
+              12.69,
+              1.0
+            ],
+            [
+              12.7,
+              2.0
+            ],
+            [
+              12.71,
+              2.0
+            ],
+            [
+              12.72,
+              2.0
+            ],
+            [
+              12.73,
+              2.0
+            ],
+            [
+              12.74,
+              2.0
+            ],
+            [
+              12.75,
+              2.0
+            ],
+            [
+              12.76,
+              2.0
+            ],
+            [
+              12.77,
+              2.0
+            ],
+            [
+              12.78,
+              2.0
+            ],
+            [
+              12.79,
+              2.0
+            ],
+            [
+              12.8,
+              2.0
+            ],
+            [
+              12.81,
+              2.0
+            ],
+            [
+              12.82,
+              2.0
+            ],
+            [
+              12.83,
+              2.0
+            ],
+            [
+              12.84,
+              2.0
+            ],
+            [
+              12.85,
+              2.0
+            ],
+            [
+              12.86,
+              2.0
+            ],
+            [
+              12.87,
+              2.0
+            ],
+            [
+              12.88,
+              2.0
+            ],
+            [
+              12.89,
+              2.0
+            ],
+            [
+              12.9,
+              2.0
+            ],
+            [
+              12.91,
+              2.0
+            ],
+            [
+              12.92,
+              2.0
+            ],
+            [
+              12.93,
+              2.0
+            ],
+            [
+              12.94,
+              2.0
+            ],
+            [
+              12.95,
+              2.0
+            ],
+            [
+              12.96,
+              2.0
+            ],
+            [
+              12.97,
+              2.0
+            ],
+            [
+              12.98,
+              2.0
+            ],
+            [
+              12.99,
+              2.0
+            ],
+            [
+              13.0,
+              2.0
+            ],
+            [
+              13.01,
+              2.0
+            ],
+            [
+              13.02,
+              2.0
+            ],
+            [
+              13.03,
+              2.0
+            ],
+            [
+              13.04,
+              2.0
+            ],
+            [
+              13.05,
+              2.0
+            ],
+            [
+              13.06,
+              2.0
+            ],
+            [
+              13.07,
+              2.0
+            ],
+            [
+              13.08,
+              2.0
+            ],
+            [
+              13.09,
+              2.0
+            ],
+            [
+              13.1,
+              2.0
+            ],
+            [
+              13.11,
+              2.0
+            ],
+            [
+              13.12,
+              2.0
+            ],
+            [
+              13.13,
+              2.0
+            ],
+            [
+              13.14,
+              2.0
+            ],
+            [
+              13.15,
+              2.0
+            ],
+            [
+              13.16,
+              2.0
+            ],
+            [
+              13.17,
+              2.0
+            ],
+            [
+              13.18,
+              2.0
+            ],
+            [
+              13.19,
+              2.0
+            ],
+            [
+              13.2,
+              2.0
+            ],
+            [
+              13.21,
+              2.0
+            ],
+            [
+              13.22,
+              2.0
+            ],
+            [
+              13.23,
+              2.0
+            ],
+            [
+              13.24,
+              2.0
+            ],
+            [
+              13.25,
+              2.0
+            ],
+            [
+              13.26,
+              2.0
+            ],
+            [
+              13.27,
+              2.0
+            ],
+            [
+              13.28,
+              2.0
+            ],
+            [
+              13.29,
+              2.0
+            ],
+            [
+              13.3,
+              2.0
+            ],
+            [
+              13.31,
+              2.0
+            ],
+            [
+              13.32,
+              2.0
+            ],
+            [
+              13.33,
+              2.0
+            ],
+            [
+              13.34,
+              2.0
+            ],
+            [
+              13.35,
+              2.0
+            ],
+            [
+              13.36,
+              2.0
+            ],
+            [
+              13.37,
+              2.0
+            ],
+            [
+              13.38,
+              2.0
+            ],
+            [
+              13.39,
+              2.0
+            ],
+            [
+              13.4,
+              2.0
+            ],
+            [
+              13.41,
+              2.0
+            ],
+            [
+              13.42,
+              2.0
+            ],
+            [
+              13.43,
+              2.0
+            ],
+            [
+              13.44,
+              2.0
+            ],
+            [
+              13.45,
+              2.0
+            ],
+            [
+              13.46,
+              2.0
+            ],
+            [
+              13.47,
+              2.0
+            ],
+            [
+              13.48,
+              2.0
+            ],
+            [
+              13.49,
+              2.0
+            ],
+            [
+              13.5,
+              2.0
+            ]
+          ],
+          "signal": "EngineState",
+          "unit": null,
+          "window": [
+            11.5,
+            13.5
+          ]
+        },
+        {
+          "dbc_max": 200,
+          "dbc_min": 0,
+          "marks": [
+            {
+              "from_s": 12.4,
+              "kind": "signal_out_of_range",
+              "label": "BrakeStatus.Pressure = 255 (Invalid)",
+              "to_s": 13.1
+            }
+          ],
+          "message": {
+            "channel": "1",
+            "extended": false,
+            "id": 512,
+            "name": "BrakeStatus"
+          },
+          "points": [
+            [
+              11.5,
+              0.0
+            ],
+            [
+              11.52,
+              2.0
+            ],
+            [
+              11.54,
+              4.0
+            ],
+            [
+              11.56,
+              6.0
+            ],
+            [
+              11.58,
+              8.0
+            ],
+            [
+              11.6,
+              10.0
+            ],
+            [
+              11.62,
+              12.0
+            ],
+            [
+              11.64,
+              14.0
+            ],
+            [
+              11.66,
+              16.0
+            ],
+            [
+              11.68,
+              18.0
+            ],
+            [
+              11.7,
+              20.0
+            ],
+            [
+              11.72,
+              22.0
+            ],
+            [
+              11.74,
+              24.0
+            ],
+            [
+              11.76,
+              26.0
+            ],
+            [
+              11.78,
+              28.0
+            ],
+            [
+              11.8,
+              30.0
+            ],
+            [
+              11.82,
+              32.0
+            ],
+            [
+              11.84,
+              34.0
+            ],
+            [
+              11.86,
+              36.0
+            ],
+            [
+              11.88,
+              38.0
+            ],
+            [
+              11.9,
+              40.0
+            ],
+            [
+              11.92,
+              40.0
+            ],
+            [
+              11.94,
+              40.0
+            ],
+            [
+              11.96,
+              40.0
+            ],
+            [
+              11.98,
+              40.0
+            ],
+            [
+              12.0,
+              40.0
+            ],
+            [
+              12.02,
+              40.0
+            ],
+            [
+              12.04,
+              40.0
+            ],
+            [
+              12.06,
+              40.0
+            ],
+            [
+              12.08,
+              40.0
+            ],
+            [
+              12.1,
+              40.0
+            ],
+            [
+              12.12,
+              40.0
+            ],
+            [
+              12.14,
+              40.0
+            ],
+            [
+              12.16,
+              40.0
+            ],
+            [
+              12.18,
+              40.0
+            ],
+            [
+              12.2,
+              40.0
+            ],
+            [
+              12.22,
+              40.0
+            ],
+            [
+              12.24,
+              40.0
+            ],
+            [
+              12.26,
+              40.0
+            ],
+            [
+              12.28,
+              40.0
+            ],
+            [
+              12.3,
+              40.0
+            ],
+            [
+              12.32,
+              40.0
+            ],
+            [
+              12.34,
+              40.0
+            ],
+            [
+              12.36,
+              40.0
+            ],
+            [
+              12.38,
+              40.0
+            ],
+            [
+              12.4,
+              255.0
+            ],
+            [
+              12.42,
+              255.0
+            ],
+            [
+              12.44,
+              255.0
+            ],
+            [
+              12.46,
+              255.0
+            ],
+            [
+              12.48,
+              255.0
+            ],
+            [
+              12.5,
+              255.0
+            ],
+            [
+              12.52,
+              255.0
+            ],
+            [
+              12.54,
+              255.0
+            ],
+            [
+              12.56,
+              255.0
+            ],
+            [
+              12.58,
+              255.0
+            ],
+            [
+              12.6,
+              255.0
+            ],
+            [
+              12.62,
+              255.0
+            ],
+            [
+              12.64,
+              255.0
+            ],
+            [
+              12.66,
+              255.0
+            ],
+            [
+              12.68,
+              255.0
+            ],
+            [
+              12.7,
+              255.0
+            ],
+            [
+              12.72,
+              255.0
+            ],
+            [
+              12.74,
+              255.0
+            ],
+            [
+              12.76,
+              255.0
+            ],
+            [
+              12.78,
+              255.0
+            ],
+            [
+              12.8,
+              255.0
+            ],
+            [
+              12.82,
+              255.0
+            ],
+            [
+              12.84,
+              255.0
+            ],
+            [
+              12.86,
+              255.0
+            ],
+            [
+              12.88,
+              255.0
+            ],
+            [
+              12.9,
+              255.0
+            ],
+            [
+              12.92,
+              255.0
+            ],
+            [
+              12.94,
+              255.0
+            ],
+            [
+              12.96,
+              255.0
+            ],
+            [
+              12.98,
+              255.0
+            ],
+            [
+              13.0,
+              255.0
+            ],
+            [
+              13.02,
+              255.0
+            ],
+            [
+              13.04,
+              255.0
+            ],
+            [
+              13.06,
+              255.0
+            ],
+            [
+              13.08,
+              255.0
+            ],
+            [
+              13.1,
+              40.0
+            ],
+            [
+              13.12,
+              40.0
+            ],
+            [
+              13.14,
+              40.0
+            ],
+            [
+              13.16,
+              40.0
+            ],
+            [
+              13.18,
+              40.0
+            ],
+            [
+              13.2,
+              40.0
+            ],
+            [
+              13.22,
+              40.0
+            ],
+            [
+              13.24,
+              40.0
+            ],
+            [
+              13.26,
+              40.0
+            ],
+            [
+              13.28,
+              40.0
+            ],
+            [
+              13.3,
+              40.0
+            ],
+            [
+              13.32,
+              40.0
+            ],
+            [
+              13.34,
+              40.0
+            ],
+            [
+              13.36,
+              40.0
+            ],
+            [
+              13.38,
+              40.0
+            ],
+            [
+              13.4,
+              40.0
+            ],
+            [
+              13.42,
+              40.0
+            ],
+            [
+              13.44,
+              40.0
+            ],
+            [
+              13.46,
+              40.0
+            ],
+            [
+              13.48,
+              40.0
+            ],
+            [
+              13.5,
+              40.0
+            ]
+          ],
+          "reference_points": [
+            [
+              11.5,
+              0.0
+            ],
+            [
+              11.52,
+              2.0
+            ],
+            [
+              11.54,
+              4.0
+            ],
+            [
+              11.56,
+              6.0
+            ],
+            [
+              11.58,
+              8.0
+            ],
+            [
+              11.6,
+              10.0
+            ],
+            [
+              11.62,
+              12.0
+            ],
+            [
+              11.64,
+              14.0
+            ],
+            [
+              11.66,
+              16.0
+            ],
+            [
+              11.68,
+              18.0
+            ],
+            [
+              11.7,
+              20.0
+            ],
+            [
+              11.72,
+              22.0
+            ],
+            [
+              11.74,
+              24.0
+            ],
+            [
+              11.76,
+              26.0
+            ],
+            [
+              11.78,
+              28.0
+            ],
+            [
+              11.8,
+              30.0
+            ],
+            [
+              11.82,
+              32.0
+            ],
+            [
+              11.84,
+              34.0
+            ],
+            [
+              11.86,
+              36.0
+            ],
+            [
+              11.88,
+              38.0
+            ],
+            [
+              11.9,
+              40.0
+            ],
+            [
+              11.92,
+              40.0
+            ],
+            [
+              11.94,
+              40.0
+            ],
+            [
+              11.96,
+              40.0
+            ],
+            [
+              11.98,
+              40.0
+            ],
+            [
+              12.0,
+              40.0
+            ],
+            [
+              12.02,
+              40.0
+            ],
+            [
+              12.04,
+              40.0
+            ],
+            [
+              12.06,
+              40.0
+            ],
+            [
+              12.08,
+              40.0
+            ],
+            [
+              12.1,
+              40.0
+            ],
+            [
+              12.12,
+              40.0
+            ],
+            [
+              12.14,
+              40.0
+            ],
+            [
+              12.16,
+              40.0
+            ],
+            [
+              12.18,
+              40.0
+            ],
+            [
+              12.2,
+              40.0
+            ],
+            [
+              12.22,
+              40.0
+            ],
+            [
+              12.24,
+              40.0
+            ],
+            [
+              12.26,
+              40.0
+            ],
+            [
+              12.28,
+              40.0
+            ],
+            [
+              12.3,
+              40.0
+            ],
+            [
+              12.32,
+              40.0
+            ],
+            [
+              12.34,
+              40.0
+            ],
+            [
+              12.36,
+              40.0
+            ],
+            [
+              12.38,
+              40.0
+            ],
+            [
+              12.4,
+              40.0
+            ],
+            [
+              12.42,
+              40.0
+            ],
+            [
+              12.44,
+              40.0
+            ],
+            [
+              12.46,
+              40.0
+            ],
+            [
+              12.48,
+              40.0
+            ],
+            [
+              12.5,
+              40.0
+            ],
+            [
+              12.52,
+              40.0
+            ],
+            [
+              12.54,
+              40.0
+            ],
+            [
+              12.56,
+              40.0
+            ],
+            [
+              12.58,
+              40.0
+            ],
+            [
+              12.6,
+              40.0
+            ],
+            [
+              12.62,
+              40.0
+            ],
+            [
+              12.64,
+              40.0
+            ],
+            [
+              12.66,
+              40.0
+            ],
+            [
+              12.68,
+              40.0
+            ],
+            [
+              12.7,
+              40.0
+            ],
+            [
+              12.72,
+              40.0
+            ],
+            [
+              12.74,
+              40.0
+            ],
+            [
+              12.76,
+              40.0
+            ],
+            [
+              12.78,
+              40.0
+            ],
+            [
+              12.8,
+              40.0
+            ],
+            [
+              12.82,
+              40.0
+            ],
+            [
+              12.84,
+              40.0
+            ],
+            [
+              12.86,
+              40.0
+            ],
+            [
+              12.88,
+              40.0
+            ],
+            [
+              12.9,
+              40.0
+            ],
+            [
+              12.92,
+              40.0
+            ],
+            [
+              12.94,
+              40.0
+            ],
+            [
+              12.96,
+              40.0
+            ],
+            [
+              12.98,
+              40.0
+            ],
+            [
+              13.0,
+              40.0
+            ],
+            [
+              13.02,
+              40.0
+            ],
+            [
+              13.04,
+              40.0
+            ],
+            [
+              13.06,
+              40.0
+            ],
+            [
+              13.08,
+              40.0
+            ],
+            [
+              13.1,
+              40.0
+            ],
+            [
+              13.12,
+              40.0
+            ],
+            [
+              13.14,
+              40.0
+            ],
+            [
+              13.16,
+              40.0
+            ],
+            [
+              13.18,
+              40.0
+            ],
+            [
+              13.2,
+              40.0
+            ],
+            [
+              13.22,
+              40.0
+            ],
+            [
+              13.24,
+              40.0
+            ],
+            [
+              13.26,
+              40.0
+            ],
+            [
+              13.28,
+              40.0
+            ],
+            [
+              13.3,
+              40.0
+            ],
+            [
+              13.32,
+              40.0
+            ],
+            [
+              13.34,
+              40.0
+            ],
+            [
+              13.36,
+              40.0
+            ],
+            [
+              13.38,
+              40.0
+            ],
+            [
+              13.4,
+              40.0
+            ],
+            [
+              13.42,
+              40.0
+            ],
+            [
+              13.44,
+              40.0
+            ],
+            [
+              13.46,
+              40.0
+            ],
+            [
+              13.48,
+              40.0
+            ],
+            [
+              13.5,
+              40.0
+            ]
+          ],
+          "signal": "Pressure",
+          "unit": "bar",
+          "window": [
+            11.5,
+            13.5
+          ]
+        }
+      ],
+      "title": "Supply, engine state and brake pressure around the reset",
+      "window": [
+        11.5,
+        13.5
+      ]
+    },
+    "name": "show_plot"
+  },
+  {
+    "args": {
+      "message": "EngineStats",
+      "signal": "EngineState"
+    },
+    "for_model": {
+      "error": "There is no message named \"EngineStats\" in the DBC.",
+      "hint": "Close matches: EngineStatus, EngineBoot."
+    },
+    "for_ui": null,
+    "name": "signal_stats"
+  },
+  {
+    "args": {
+      "message": "EngineStatus",
+      "op": "<",
+      "signal": "EngineState"
+    },
+    "for_model": {
+      "error": "op \"<\" needs a value.",
+      "hint": "Give value, e.g. 9 or \"RUN\"; or use op \"changes\"."
+    },
+    "for_ui": null,
+    "name": "when"
+  },
+  {
+    "args": {
+      "from_s": 14.0,
+      "message": "BatteryMonitor",
+      "signal": "BattVoltage",
+      "to_s": 12.0
+    },
+    "for_model": {
+      "error": "from_s (14) must be before to_s (12).",
+      "hint": "Give a window like from_s 11.0, to_s 14.0."
+    },
+    "for_ui": null,
+    "name": "signal_series"
+  },
+  {
+    "args": {
+      "from_s": 1,
+      "series": [],
+      "title": "empty",
+      "to_s": 2
+    },
+    "for_model": {
+      "error": "series needs at least 1 item.",
+      "hint": "The signals to plot, at most 4."
+    },
+    "for_ui": null,
+    "name": "show_plot"
+  }
+]

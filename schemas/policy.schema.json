@@ -1,0 +1,1835 @@
+{
+  "$defs": {
+    "ActionRunRule": {
+      "additionalProperties": false,
+      "properties": {
+        "actions": {
+          "anyOf": [
+            {
+              "patternProperties": {
+                "^[A-Za-z][A-Za-z0-9_-]{0,31}$": {
+                  "$ref": "#/$defs/SubRule"
+                }
+              },
+              "type": "object"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Actions"
+        },
+        "allow": {
+          "default": false,
+          "title": "Allow",
+          "type": "boolean"
+        },
+        "approval": {
+          "default": "never",
+          "enum": [
+            "never",
+            "always"
+          ],
+          "title": "Approval",
+          "type": "string"
+        },
+        "limits": {
+          "additionalProperties": {
+            "$ref": "#/$defs/LimitRange"
+          },
+          "title": "Limits",
+          "type": "object"
+        },
+        "rate_limit": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/RateLimit"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null
+        },
+        "unattended": {
+          "default": "allow",
+          "enum": [
+            "allow",
+            "deny"
+          ],
+          "title": "Unattended",
+          "type": "string"
+        },
+        "windows": {
+          "items": {
+            "pattern": "^[A-Za-z][A-Za-z0-9_-]{0,31}$",
+            "type": "string"
+          },
+          "title": "Windows",
+          "type": "array"
+        }
+      },
+      "title": "ActionRunRule",
+      "type": "object"
+    },
+    "ApprovalsConfig": {
+      "additionalProperties": false,
+      "properties": {
+        "command_ttl": {
+          "examples": [
+            "250ms",
+            "2s",
+            "1h30m"
+          ],
+          "pattern": "^(?:(\\d+)h)?(?:(\\d+)m(?!s))?(?:(\\d+)s)?(?:(\\d+)ms)?$",
+          "title": "Command Ttl",
+          "type": "string"
+        },
+        "plan_ttl": {
+          "examples": [
+            "250ms",
+            "2s",
+            "1h30m"
+          ],
+          "pattern": "^(?:(\\d+)h)?(?:(\\d+)m(?!s))?(?:(\\d+)s)?(?:(\\d+)ms)?$",
+          "title": "Plan Ttl",
+          "type": "string"
+        }
+      },
+      "title": "ApprovalsConfig",
+      "type": "object"
+    },
+    "CanIdRange": {
+      "additionalProperties": false,
+      "description": "An inclusive range of CAN arbitration ids.",
+      "properties": {
+        "from": {
+          "anyOf": [
+            {
+              "maximum": 536870911,
+              "minimum": 0,
+              "type": "integer"
+            },
+            {
+              "pattern": "^0[xX][0-9A-Fa-f]+$",
+              "type": "string"
+            }
+          ],
+          "title": "From"
+        },
+        "to": {
+          "anyOf": [
+            {
+              "maximum": 536870911,
+              "minimum": 0,
+              "type": "integer"
+            },
+            {
+              "pattern": "^0[xX][0-9A-Fa-f]+$",
+              "type": "string"
+            }
+          ],
+          "title": "To"
+        }
+      },
+      "required": [
+        "from",
+        "to"
+      ],
+      "title": "CanIdRange",
+      "type": "object"
+    },
+    "CanPeriodicStartRule": {
+      "additionalProperties": false,
+      "properties": {
+        "allow": {
+          "default": false,
+          "title": "Allow",
+          "type": "boolean"
+        },
+        "approval": {
+          "default": "never",
+          "enum": [
+            "never",
+            "always"
+          ],
+          "title": "Approval",
+          "type": "string"
+        },
+        "extended": {
+          "default": false,
+          "title": "Extended",
+          "type": "boolean"
+        },
+        "fd": {
+          "default": false,
+          "title": "Fd",
+          "type": "boolean"
+        },
+        "ids": {
+          "anyOf": [
+            {
+              "items": {
+                "oneOf": [
+                  {
+                    "anyOf": [
+                      {
+                        "maximum": 536870911,
+                        "minimum": 0,
+                        "type": "integer"
+                      },
+                      {
+                        "pattern": "^0[xX][0-9A-Fa-f]+$",
+                        "type": "string"
+                      }
+                    ]
+                  },
+                  {
+                    "$ref": "#/$defs/CanIdRange"
+                  }
+                ]
+              },
+              "type": "array"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Ids"
+        },
+        "limits": {
+          "additionalProperties": {
+            "$ref": "#/$defs/LimitRange"
+          },
+          "title": "Limits",
+          "type": "object"
+        },
+        "max_tasks": {
+          "default": 4,
+          "exclusiveMinimum": 0,
+          "title": "Max Tasks",
+          "type": "integer"
+        },
+        "min_period_ms": {
+          "default": 10,
+          "exclusiveMinimum": 0,
+          "title": "Min Period Ms",
+          "type": "integer"
+        },
+        "rate_limit": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/RateLimit"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null
+        },
+        "unattended": {
+          "default": "allow",
+          "enum": [
+            "allow",
+            "deny"
+          ],
+          "title": "Unattended",
+          "type": "string"
+        },
+        "windows": {
+          "items": {
+            "pattern": "^[A-Za-z][A-Za-z0-9_-]{0,31}$",
+            "type": "string"
+          },
+          "title": "Windows",
+          "type": "array"
+        }
+      },
+      "title": "CanPeriodicStartRule",
+      "type": "object"
+    },
+    "CanPeriodicStopRule": {
+      "additionalProperties": false,
+      "properties": {
+        "allow": {
+          "default": false,
+          "title": "Allow",
+          "type": "boolean"
+        },
+        "approval": {
+          "default": "never",
+          "enum": [
+            "never",
+            "always"
+          ],
+          "title": "Approval",
+          "type": "string"
+        },
+        "limits": {
+          "additionalProperties": {
+            "$ref": "#/$defs/LimitRange"
+          },
+          "title": "Limits",
+          "type": "object"
+        },
+        "rate_limit": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/RateLimit"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null
+        },
+        "unattended": {
+          "default": "allow",
+          "enum": [
+            "allow",
+            "deny"
+          ],
+          "title": "Unattended",
+          "type": "string"
+        },
+        "windows": {
+          "items": {
+            "pattern": "^[A-Za-z][A-Za-z0-9_-]{0,31}$",
+            "type": "string"
+          },
+          "title": "Windows",
+          "type": "array"
+        }
+      },
+      "title": "CanPeriodicStopRule",
+      "type": "object"
+    },
+    "CanReadRule": {
+      "additionalProperties": false,
+      "properties": {
+        "allow": {
+          "default": false,
+          "title": "Allow",
+          "type": "boolean"
+        },
+        "approval": {
+          "default": "never",
+          "enum": [
+            "never",
+            "always"
+          ],
+          "title": "Approval",
+          "type": "string"
+        },
+        "limits": {
+          "additionalProperties": {
+            "$ref": "#/$defs/LimitRange"
+          },
+          "title": "Limits",
+          "type": "object"
+        },
+        "rate_limit": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/RateLimit"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null
+        },
+        "unattended": {
+          "default": "allow",
+          "enum": [
+            "allow",
+            "deny"
+          ],
+          "title": "Unattended",
+          "type": "string"
+        },
+        "windows": {
+          "items": {
+            "pattern": "^[A-Za-z][A-Za-z0-9_-]{0,31}$",
+            "type": "string"
+          },
+          "title": "Windows",
+          "type": "array"
+        }
+      },
+      "title": "CanReadRule",
+      "type": "object"
+    },
+    "CanSendRule": {
+      "additionalProperties": false,
+      "properties": {
+        "allow": {
+          "default": false,
+          "title": "Allow",
+          "type": "boolean"
+        },
+        "approval": {
+          "default": "never",
+          "enum": [
+            "never",
+            "always"
+          ],
+          "title": "Approval",
+          "type": "string"
+        },
+        "extended": {
+          "default": false,
+          "title": "Extended",
+          "type": "boolean"
+        },
+        "fd": {
+          "default": false,
+          "title": "Fd",
+          "type": "boolean"
+        },
+        "ids": {
+          "anyOf": [
+            {
+              "items": {
+                "oneOf": [
+                  {
+                    "anyOf": [
+                      {
+                        "maximum": 536870911,
+                        "minimum": 0,
+                        "type": "integer"
+                      },
+                      {
+                        "pattern": "^0[xX][0-9A-Fa-f]+$",
+                        "type": "string"
+                      }
+                    ]
+                  },
+                  {
+                    "$ref": "#/$defs/CanIdRange"
+                  }
+                ]
+              },
+              "type": "array"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Ids"
+        },
+        "limits": {
+          "additionalProperties": {
+            "$ref": "#/$defs/LimitRange"
+          },
+          "title": "Limits",
+          "type": "object"
+        },
+        "max_dlc": {
+          "anyOf": [
+            {
+              "maximum": 64,
+              "minimum": 0,
+              "type": "integer"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Max Dlc"
+        },
+        "payload_rules": {
+          "items": {
+            "$ref": "#/$defs/PayloadRule"
+          },
+          "title": "Payload Rules",
+          "type": "array"
+        },
+        "rate_limit": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/RateLimit"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null
+        },
+        "unattended": {
+          "default": "allow",
+          "enum": [
+            "allow",
+            "deny"
+          ],
+          "title": "Unattended",
+          "type": "string"
+        },
+        "windows": {
+          "items": {
+            "pattern": "^[A-Za-z][A-Za-z0-9_-]{0,31}$",
+            "type": "string"
+          },
+          "title": "Windows",
+          "type": "array"
+        }
+      },
+      "title": "CanSendRule",
+      "type": "object"
+    },
+    "Condition": {
+      "additionalProperties": false,
+      "description": "`{state: <key>, <op>: <value>}` with exactly one comparison.",
+      "properties": {
+        "eq": {
+          "anyOf": [
+            {
+              "type": "boolean"
+            },
+            {
+              "type": "integer"
+            },
+            {
+              "type": "number"
+            },
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Eq"
+        },
+        "ge": {
+          "anyOf": [
+            {
+              "type": "number"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Ge"
+        },
+        "gt": {
+          "anyOf": [
+            {
+              "type": "number"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Gt"
+        },
+        "in": {
+          "anyOf": [
+            {
+              "items": {
+                "anyOf": [
+                  {
+                    "type": "boolean"
+                  },
+                  {
+                    "type": "integer"
+                  },
+                  {
+                    "type": "number"
+                  },
+                  {
+                    "type": "string"
+                  }
+                ]
+              },
+              "type": "array"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "In"
+        },
+        "le": {
+          "anyOf": [
+            {
+              "type": "number"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Le"
+        },
+        "lt": {
+          "anyOf": [
+            {
+              "type": "number"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Lt"
+        },
+        "ne": {
+          "anyOf": [
+            {
+              "type": "boolean"
+            },
+            {
+              "type": "integer"
+            },
+            {
+              "type": "number"
+            },
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Ne"
+        },
+        "state": {
+          "pattern": "^[A-Za-z][A-Za-z0-9_-]*(\\.[A-Za-z][A-Za-z0-9_-]*)+$",
+          "title": "State",
+          "type": "string"
+        }
+      },
+      "required": [
+        "state"
+      ],
+      "title": "Condition",
+      "type": "object"
+    },
+    "DeviceRules": {
+      "additionalProperties": false,
+      "description": "op → rule for one device. Ops absent here are denied.",
+      "properties": {
+        "action.run": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/ActionRunRule"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null
+        },
+        "can.periodic_start": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/CanPeriodicStartRule"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null
+        },
+        "can.periodic_stop": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/CanPeriodicStopRule"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null
+        },
+        "can.read": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/CanReadRule"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null
+        },
+        "can.send": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/CanSendRule"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null
+        },
+        "dmm.measure": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/DmmMeasureRule"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null
+        },
+        "psu.measure": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/PsuMeasureRule"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null
+        },
+        "psu.output": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/PsuOutputRule"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null
+        },
+        "psu.set": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/PsuSetRule"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null
+        },
+        "relay.set": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/RelaySetRule"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null
+        },
+        "serial.read": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/SerialReadRule"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null
+        },
+        "serial.write": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/SerialWriteRule"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null
+        }
+      },
+      "title": "DeviceRules",
+      "type": "object"
+    },
+    "DmmMeasureRule": {
+      "additionalProperties": false,
+      "description": "`dmm.measure`: optionally only some of the meter's declared points (ADR-0025).",
+      "properties": {
+        "allow": {
+          "default": false,
+          "title": "Allow",
+          "type": "boolean"
+        },
+        "approval": {
+          "default": "never",
+          "enum": [
+            "never",
+            "always"
+          ],
+          "title": "Approval",
+          "type": "string"
+        },
+        "limits": {
+          "additionalProperties": {
+            "$ref": "#/$defs/LimitRange"
+          },
+          "title": "Limits",
+          "type": "object"
+        },
+        "points": {
+          "anyOf": [
+            {
+              "items": {
+                "pattern": "^[A-Za-z][A-Za-z0-9_-]{0,31}$",
+                "type": "string"
+              },
+              "type": "array"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Points"
+        },
+        "rate_limit": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/RateLimit"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null
+        },
+        "unattended": {
+          "default": "allow",
+          "enum": [
+            "allow",
+            "deny"
+          ],
+          "title": "Unattended",
+          "type": "string"
+        },
+        "windows": {
+          "items": {
+            "pattern": "^[A-Za-z][A-Za-z0-9_-]{0,31}$",
+            "type": "string"
+          },
+          "title": "Windows",
+          "type": "array"
+        }
+      },
+      "title": "DmmMeasureRule",
+      "type": "object"
+    },
+    "ForbidSpec": {
+      "additionalProperties": false,
+      "properties": {
+        "all": {
+          "items": {
+            "$ref": "#/$defs/Condition"
+          },
+          "minItems": 1,
+          "title": "All",
+          "type": "array"
+        }
+      },
+      "required": [
+        "all"
+      ],
+      "title": "ForbidSpec",
+      "type": "object"
+    },
+    "Interlock": {
+      "additionalProperties": false,
+      "properties": {
+        "description": {
+          "default": "",
+          "title": "Description",
+          "type": "string"
+        },
+        "forbid": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/ForbidSpec"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null
+        },
+        "id": {
+          "pattern": "^[A-Za-z][A-Za-z0-9_-]{0,31}$",
+          "title": "Id",
+          "type": "string"
+        },
+        "require": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/RequireSpec"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null
+        }
+      },
+      "required": [
+        "id"
+      ],
+      "title": "Interlock",
+      "type": "object"
+    },
+    "LimitRange": {
+      "additionalProperties": false,
+      "properties": {
+        "max": {
+          "anyOf": [
+            {
+              "type": "number"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Max"
+        },
+        "min": {
+          "anyOf": [
+            {
+              "type": "number"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Min"
+        }
+      },
+      "title": "LimitRange",
+      "type": "object"
+    },
+    "LimitsConfig": {
+      "additionalProperties": false,
+      "properties": {
+        "max_cases": {
+          "default": 2000,
+          "exclusiveMinimum": 0,
+          "title": "Max Cases",
+          "type": "integer"
+        },
+        "max_plan_steps": {
+          "default": 20000,
+          "exclusiveMinimum": 0,
+          "title": "Max Plan Steps",
+          "type": "integer"
+        },
+        "max_read_duration": {
+          "examples": [
+            "250ms",
+            "2s",
+            "1h30m"
+          ],
+          "pattern": "^(?:(\\d+)h)?(?:(\\d+)m(?!s))?(?:(\\d+)s)?(?:(\\d+)ms)?$",
+          "title": "Max Read Duration",
+          "type": "string"
+        },
+        "max_tool_output_bytes": {
+          "default": 32768,
+          "exclusiveMinimum": 0,
+          "title": "Max Tool Output Bytes",
+          "type": "integer"
+        }
+      },
+      "title": "LimitsConfig",
+      "type": "object"
+    },
+    "MonitorConfig": {
+      "additionalProperties": false,
+      "properties": {
+        "enabled": {
+          "default": true,
+          "title": "Enabled",
+          "type": "boolean"
+        },
+        "interval": {
+          "examples": [
+            "250ms",
+            "2s",
+            "1h30m"
+          ],
+          "pattern": "^(?:(\\d+)h)?(?:(\\d+)m(?!s))?(?:(\\d+)s)?(?:(\\d+)ms)?$",
+          "title": "Interval",
+          "type": "string"
+        },
+        "voltage_tolerance": {
+          "default": 0.3,
+          "minimum": 0,
+          "title": "Voltage Tolerance",
+          "type": "number"
+        }
+      },
+      "title": "MonitorConfig",
+      "type": "object"
+    },
+    "PayloadRule": {
+      "additionalProperties": false,
+      "properties": {
+        "allow": {
+          "anyOf": [
+            {
+              "type": "boolean"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Allow"
+        },
+        "approval": {
+          "anyOf": [
+            {
+              "enum": [
+                "never",
+                "always"
+              ],
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Approval"
+        },
+        "data_prefix": {
+          "anyOf": [
+            {
+              "pattern": "^([0-9A-Fa-f]{2})*( ([0-9A-Fa-f]{2})+)*$",
+              "type": "string"
+            },
+            {
+              "items": {
+                "maximum": 255,
+                "minimum": 0,
+                "type": "integer"
+              },
+              "maxItems": 64,
+              "type": "array"
+            }
+          ],
+          "title": "Data Prefix"
+        },
+        "id": {
+          "anyOf": [
+            {
+              "maximum": 536870911,
+              "minimum": 0,
+              "type": "integer"
+            },
+            {
+              "pattern": "^0[xX][0-9A-Fa-f]+$",
+              "type": "string"
+            }
+          ],
+          "title": "Id"
+        },
+        "note": {
+          "default": "",
+          "title": "Note",
+          "type": "string"
+        }
+      },
+      "required": [
+        "id",
+        "data_prefix"
+      ],
+      "title": "PayloadRule",
+      "type": "object"
+    },
+    "Principal": {
+      "additionalProperties": false,
+      "properties": {
+        "kind": {
+          "enum": [
+            "agent",
+            "human"
+          ],
+          "title": "Kind",
+          "type": "string"
+        },
+        "role": {
+          "enum": [
+            "observer",
+            "operator",
+            "admin"
+          ],
+          "title": "Role",
+          "type": "string"
+        }
+      },
+      "required": [
+        "kind",
+        "role"
+      ],
+      "title": "Principal",
+      "type": "object"
+    },
+    "PsuMeasureRule": {
+      "additionalProperties": false,
+      "properties": {
+        "allow": {
+          "default": false,
+          "title": "Allow",
+          "type": "boolean"
+        },
+        "approval": {
+          "default": "never",
+          "enum": [
+            "never",
+            "always"
+          ],
+          "title": "Approval",
+          "type": "string"
+        },
+        "channels": {
+          "anyOf": [
+            {
+              "items": {
+                "pattern": "^[A-Za-z][A-Za-z0-9_-]{0,31}$",
+                "type": "string"
+              },
+              "type": "array"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Channels"
+        },
+        "limits": {
+          "additionalProperties": {
+            "$ref": "#/$defs/LimitRange"
+          },
+          "title": "Limits",
+          "type": "object"
+        },
+        "rate_limit": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/RateLimit"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null
+        },
+        "unattended": {
+          "default": "allow",
+          "enum": [
+            "allow",
+            "deny"
+          ],
+          "title": "Unattended",
+          "type": "string"
+        },
+        "windows": {
+          "items": {
+            "pattern": "^[A-Za-z][A-Za-z0-9_-]{0,31}$",
+            "type": "string"
+          },
+          "title": "Windows",
+          "type": "array"
+        }
+      },
+      "title": "PsuMeasureRule",
+      "type": "object"
+    },
+    "PsuOutputRule": {
+      "additionalProperties": false,
+      "properties": {
+        "allow": {
+          "default": false,
+          "title": "Allow",
+          "type": "boolean"
+        },
+        "approval": {
+          "default": "never",
+          "enum": [
+            "never",
+            "always"
+          ],
+          "title": "Approval",
+          "type": "string"
+        },
+        "channels": {
+          "anyOf": [
+            {
+              "items": {
+                "pattern": "^[A-Za-z][A-Za-z0-9_-]{0,31}$",
+                "type": "string"
+              },
+              "type": "array"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Channels"
+        },
+        "limits": {
+          "additionalProperties": {
+            "$ref": "#/$defs/LimitRange"
+          },
+          "title": "Limits",
+          "type": "object"
+        },
+        "rate_limit": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/RateLimit"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null
+        },
+        "unattended": {
+          "default": "allow",
+          "enum": [
+            "allow",
+            "deny"
+          ],
+          "title": "Unattended",
+          "type": "string"
+        },
+        "windows": {
+          "items": {
+            "pattern": "^[A-Za-z][A-Za-z0-9_-]{0,31}$",
+            "type": "string"
+          },
+          "title": "Windows",
+          "type": "array"
+        }
+      },
+      "title": "PsuOutputRule",
+      "type": "object"
+    },
+    "PsuSetRule": {
+      "additionalProperties": false,
+      "properties": {
+        "allow": {
+          "default": false,
+          "title": "Allow",
+          "type": "boolean"
+        },
+        "approval": {
+          "default": "never",
+          "enum": [
+            "never",
+            "always"
+          ],
+          "title": "Approval",
+          "type": "string"
+        },
+        "channels": {
+          "anyOf": [
+            {
+              "items": {
+                "pattern": "^[A-Za-z][A-Za-z0-9_-]{0,31}$",
+                "type": "string"
+              },
+              "type": "array"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Channels"
+        },
+        "limits": {
+          "additionalProperties": {
+            "$ref": "#/$defs/LimitRange"
+          },
+          "title": "Limits",
+          "type": "object"
+        },
+        "max_step": {
+          "additionalProperties": {
+            "exclusiveMinimum": 0,
+            "type": "number"
+          },
+          "title": "Max Step",
+          "type": "object"
+        },
+        "rate_limit": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/RateLimit"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null
+        },
+        "unattended": {
+          "default": "allow",
+          "enum": [
+            "allow",
+            "deny"
+          ],
+          "title": "Unattended",
+          "type": "string"
+        },
+        "windows": {
+          "items": {
+            "pattern": "^[A-Za-z][A-Za-z0-9_-]{0,31}$",
+            "type": "string"
+          },
+          "title": "Windows",
+          "type": "array"
+        }
+      },
+      "title": "PsuSetRule",
+      "type": "object"
+    },
+    "RateLimit": {
+      "additionalProperties": false,
+      "properties": {
+        "max": {
+          "exclusiveMinimum": 0,
+          "title": "Max",
+          "type": "integer"
+        },
+        "per": {
+          "examples": [
+            "250ms",
+            "2s",
+            "1h30m"
+          ],
+          "pattern": "^(?:(\\d+)h)?(?:(\\d+)m(?!s))?(?:(\\d+)s)?(?:(\\d+)ms)?$",
+          "title": "Per",
+          "type": "string"
+        }
+      },
+      "required": [
+        "max",
+        "per"
+      ],
+      "title": "RateLimit",
+      "type": "object"
+    },
+    "RelaySetRule": {
+      "additionalProperties": false,
+      "properties": {
+        "allow": {
+          "default": false,
+          "title": "Allow",
+          "type": "boolean"
+        },
+        "approval": {
+          "default": "never",
+          "enum": [
+            "never",
+            "always"
+          ],
+          "title": "Approval",
+          "type": "string"
+        },
+        "limits": {
+          "additionalProperties": {
+            "$ref": "#/$defs/LimitRange"
+          },
+          "title": "Limits",
+          "type": "object"
+        },
+        "rate_limit": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/RateLimit"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null
+        },
+        "relays": {
+          "anyOf": [
+            {
+              "patternProperties": {
+                "^[A-Za-z][A-Za-z0-9_-]{0,31}$": {
+                  "$ref": "#/$defs/SubRule"
+                }
+              },
+              "type": "object"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Relays"
+        },
+        "unattended": {
+          "default": "allow",
+          "enum": [
+            "allow",
+            "deny"
+          ],
+          "title": "Unattended",
+          "type": "string"
+        },
+        "windows": {
+          "items": {
+            "pattern": "^[A-Za-z][A-Za-z0-9_-]{0,31}$",
+            "type": "string"
+          },
+          "title": "Windows",
+          "type": "array"
+        }
+      },
+      "title": "RelaySetRule",
+      "type": "object"
+    },
+    "RequireSpec": {
+      "additionalProperties": false,
+      "properties": {
+        "then": {
+          "items": {
+            "$ref": "#/$defs/Condition"
+          },
+          "minItems": 1,
+          "title": "Then",
+          "type": "array"
+        },
+        "when": {
+          "items": {
+            "$ref": "#/$defs/Condition"
+          },
+          "minItems": 1,
+          "title": "When",
+          "type": "array"
+        }
+      },
+      "required": [
+        "when",
+        "then"
+      ],
+      "title": "RequireSpec",
+      "type": "object"
+    },
+    "RunsConfig": {
+      "additionalProperties": false,
+      "properties": {
+        "allow": {
+          "default": false,
+          "title": "Allow",
+          "type": "boolean"
+        },
+        "approval": {
+          "default": "always",
+          "enum": [
+            "auto",
+            "always"
+          ],
+          "title": "Approval",
+          "type": "string"
+        },
+        "cap_deadline_to_window_end": {
+          "default": false,
+          "title": "Cap Deadline To Window End",
+          "type": "boolean"
+        },
+        "max_duration": {
+          "examples": [
+            "250ms",
+            "2s",
+            "1h30m"
+          ],
+          "pattern": "^(?:(\\d+)h)?(?:(\\d+)m(?!s))?(?:(\\d+)s)?(?:(\\d+)ms)?$",
+          "title": "Max Duration",
+          "type": "string"
+        },
+        "on_infrastructure_error": {
+          "default": "abort",
+          "enum": [
+            "abort",
+            "continue"
+          ],
+          "title": "On Infrastructure Error",
+          "type": "string"
+        },
+        "unattended": {
+          "default": "deny",
+          "enum": [
+            "allow",
+            "deny"
+          ],
+          "title": "Unattended",
+          "type": "string"
+        },
+        "windows": {
+          "items": {
+            "pattern": "^[A-Za-z][A-Za-z0-9_-]{0,31}$",
+            "type": "string"
+          },
+          "title": "Windows",
+          "type": "array"
+        }
+      },
+      "title": "RunsConfig",
+      "type": "object"
+    },
+    "SerialReadRule": {
+      "additionalProperties": false,
+      "properties": {
+        "allow": {
+          "default": false,
+          "title": "Allow",
+          "type": "boolean"
+        },
+        "approval": {
+          "default": "never",
+          "enum": [
+            "never",
+            "always"
+          ],
+          "title": "Approval",
+          "type": "string"
+        },
+        "limits": {
+          "additionalProperties": {
+            "$ref": "#/$defs/LimitRange"
+          },
+          "title": "Limits",
+          "type": "object"
+        },
+        "rate_limit": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/RateLimit"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null
+        },
+        "unattended": {
+          "default": "allow",
+          "enum": [
+            "allow",
+            "deny"
+          ],
+          "title": "Unattended",
+          "type": "string"
+        },
+        "windows": {
+          "items": {
+            "pattern": "^[A-Za-z][A-Za-z0-9_-]{0,31}$",
+            "type": "string"
+          },
+          "title": "Windows",
+          "type": "array"
+        }
+      },
+      "title": "SerialReadRule",
+      "type": "object"
+    },
+    "SerialWriteRule": {
+      "additionalProperties": false,
+      "properties": {
+        "allow": {
+          "default": false,
+          "title": "Allow",
+          "type": "boolean"
+        },
+        "approval": {
+          "default": "never",
+          "enum": [
+            "never",
+            "always"
+          ],
+          "title": "Approval",
+          "type": "string"
+        },
+        "limits": {
+          "additionalProperties": {
+            "$ref": "#/$defs/LimitRange"
+          },
+          "title": "Limits",
+          "type": "object"
+        },
+        "rate_limit": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/RateLimit"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null
+        },
+        "unattended": {
+          "default": "allow",
+          "enum": [
+            "allow",
+            "deny"
+          ],
+          "title": "Unattended",
+          "type": "string"
+        },
+        "windows": {
+          "items": {
+            "pattern": "^[A-Za-z][A-Za-z0-9_-]{0,31}$",
+            "type": "string"
+          },
+          "title": "Windows",
+          "type": "array"
+        }
+      },
+      "title": "SerialWriteRule",
+      "type": "object"
+    },
+    "SessionConfig": {
+      "additionalProperties": false,
+      "properties": {
+        "latch_on": {
+          "items": {
+            "enum": [
+              "boot",
+              "manual_admin",
+              "manual_agent",
+              "session_end",
+              "lease_expired_energized",
+              "run_deadline",
+              "run_end",
+              "driver_fault",
+              "audit_unavailable",
+              "monitor_violation"
+            ],
+            "type": "string"
+          },
+          "title": "Latch On",
+          "type": "array"
+        },
+        "lease_ttl": {
+          "examples": [
+            "250ms",
+            "2s",
+            "1h30m"
+          ],
+          "pattern": "^(?:(\\d+)h)?(?:(\\d+)m(?!s))?(?:(\\d+)s)?(?:(\\d+)ms)?$",
+          "title": "Lease Ttl",
+          "type": "string"
+        }
+      },
+      "title": "SessionConfig",
+      "type": "object"
+    },
+    "SubRule": {
+      "additionalProperties": false,
+      "description": "Per-relay / per-action rule.",
+      "properties": {
+        "allow": {
+          "default": false,
+          "title": "Allow",
+          "type": "boolean"
+        },
+        "approval": {
+          "default": "never",
+          "enum": [
+            "never",
+            "always"
+          ],
+          "title": "Approval",
+          "type": "string"
+        },
+        "unattended": {
+          "default": "allow",
+          "enum": [
+            "allow",
+            "deny"
+          ],
+          "title": "Unattended",
+          "type": "string"
+        }
+      },
+      "title": "SubRule",
+      "type": "object"
+    },
+    "TimeWindows": {
+      "additionalProperties": false,
+      "properties": {
+        "timezone": {
+          "anyOf": [
+            {
+              "examples": [
+                "Europe/Berlin",
+                "UTC"
+              ],
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Timezone"
+        },
+        "windows": {
+          "patternProperties": {
+            "^[A-Za-z][A-Za-z0-9_-]{0,31}$": {
+              "items": {
+                "$ref": "#/$defs/WindowEntry"
+              },
+              "type": "array"
+            }
+          },
+          "title": "Windows",
+          "type": "object"
+        }
+      },
+      "title": "TimeWindows",
+      "type": "object"
+    },
+    "WindowEntry": {
+      "additionalProperties": false,
+      "properties": {
+        "days": {
+          "items": {
+            "enum": [
+              "mon",
+              "tue",
+              "wed",
+              "thu",
+              "fri",
+              "sat",
+              "sun"
+            ],
+            "type": "string"
+          },
+          "minItems": 1,
+          "title": "Days",
+          "type": "array"
+        },
+        "from": {
+          "title": "From",
+          "type": "string"
+        },
+        "to": {
+          "title": "To",
+          "type": "string"
+        }
+      },
+      "required": [
+        "days",
+        "from",
+        "to"
+      ],
+      "title": "WindowEntry",
+      "type": "object"
+    }
+  },
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "additionalProperties": false,
+  "description": "BenchWarden Policy document (format version 1). Generated from the pydantic models; do not edit by hand. See docs/POLICY_SPEC.md.",
+  "properties": {
+    "approvals": {
+      "$ref": "#/$defs/ApprovalsConfig"
+    },
+    "devices": {
+      "patternProperties": {
+        "^[A-Za-z][A-Za-z0-9_-]{0,31}$": {
+          "$ref": "#/$defs/DeviceRules"
+        }
+      },
+      "title": "Devices",
+      "type": "object"
+    },
+    "interlocks": {
+      "items": {
+        "$ref": "#/$defs/Interlock"
+      },
+      "title": "Interlocks",
+      "type": "array"
+    },
+    "kind": {
+      "const": "Policy",
+      "title": "Kind",
+      "type": "string"
+    },
+    "limits": {
+      "$ref": "#/$defs/LimitsConfig"
+    },
+    "mode": {
+      "enum": [
+        "observe",
+        "assisted",
+        "autonomous"
+      ],
+      "title": "Mode",
+      "type": "string"
+    },
+    "monitor": {
+      "$ref": "#/$defs/MonitorConfig"
+    },
+    "name": {
+      "pattern": "^[A-Za-z][A-Za-z0-9_-]{0,31}$",
+      "title": "Name",
+      "type": "string"
+    },
+    "principals": {
+      "minProperties": 1,
+      "patternProperties": {
+        "^[A-Za-z][A-Za-z0-9_-]{0,31}$": {
+          "$ref": "#/$defs/Principal"
+        }
+      },
+      "title": "Principals",
+      "type": "object"
+    },
+    "runs": {
+      "$ref": "#/$defs/RunsConfig"
+    },
+    "session": {
+      "$ref": "#/$defs/SessionConfig"
+    },
+    "time_windows": {
+      "$ref": "#/$defs/TimeWindows"
+    },
+    "version": {
+      "const": 1,
+      "title": "Version",
+      "type": "integer"
+    }
+  },
+  "required": [
+    "kind",
+    "version",
+    "name",
+    "mode",
+    "principals"
+  ],
+  "title": "Policy",
+  "type": "object"
+}

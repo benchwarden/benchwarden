@@ -1,0 +1,511 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'; img-src data:">
+<title>Release diff: pass.blf vs fail.asc</title><style>/* BenchWarden design tokens, v0.1 (2026-10)
+ * Source of truth for every UI surface: admin console, morning report,
+ * website + free tools, docs. Never hard-code a hex value in components.
+ *
+ * Themes
+ *   :root                → light (website, tools, report, print)
+ *   [data-theme="dark"]  → dark (admin console default, terminal, social)
+ *   OS preference is honoured unless a data-theme attribute is set.
+ *
+ * Fonts are SELF-HOSTED (no Google Fonts CDN): the tools promise
+ * "Your files never leave your machine" and the console runs on localhost
+ * with no telemetry. See DESIGN.md §6.
+ */
+
+:root {
+  /* ---------- Type ---------- */
+  --bw-font-sans: "Barlow", system-ui, -apple-system, "Segoe UI", sans-serif;
+  --bw-font-condensed: "Barlow Condensed", "Arial Narrow", sans-serif;
+  --bw-font-mono: "JetBrains Mono", ui-monospace, "SF Mono", Menlo, Consolas, monospace;
+
+  /* size / line-height pairs */
+  --bw-text-display-xl: 600 72px/72px var(--bw-font-condensed);
+  --bw-text-display:    600 48px/52px var(--bw-font-condensed);
+  --bw-text-h1:         600 32px/40px var(--bw-font-sans);
+  --bw-text-h2:         600 24px/32px var(--bw-font-sans);
+  --bw-text-h3:         600 18px/26px var(--bw-font-sans);
+  --bw-text-body-lg:    400 18px/28px var(--bw-font-sans);
+  --bw-text-body:       400 15px/24px var(--bw-font-sans);
+  --bw-text-body-web:   400 16px/26px var(--bw-font-sans);
+  --bw-text-body-sm:    400 13px/20px var(--bw-font-sans);
+  --bw-text-label:      600 12px/16px var(--bw-font-condensed); /* + uppercase + tracking */
+  --bw-text-readout:    500 32px/36px var(--bw-font-mono);
+  --bw-text-mono:       400 13px/20px var(--bw-font-mono);
+  --bw-text-mono-sm:    400 12px/18px var(--bw-font-mono);
+  --bw-tracking-label: 0.08em;
+  --bw-tracking-tight: -0.01em;
+
+  /* ---------- Space (4 px base) ---------- */
+  --bw-space-1: 4px;
+  --bw-space-2: 8px;
+  --bw-space-3: 12px;
+  --bw-space-4: 16px;
+  --bw-space-5: 20px;
+  --bw-space-6: 24px;
+  --bw-space-8: 32px;
+  --bw-space-10: 40px;
+  --bw-space-12: 48px;
+  --bw-space-16: 64px;
+  --bw-space-20: 80px;
+
+  /* ---------- Shape ---------- */
+  --bw-radius-0: 0;      /* tables */
+  --bw-radius-1: 2px;    /* badges, annunciators */
+  --bw-radius-2: 4px;    /* buttons, inputs, code */
+  --bw-radius-3: 6px;    /* panels, cards */
+  --bw-radius-4: 8px;    /* dialogs: maximum */
+  --bw-border-width: 1px;
+  --bw-focus-width: 2px;
+  --bw-focus-offset: 2px;
+
+  /* ---------- Control sizes ---------- */
+  --bw-control-sm: 32px; /* dense tables, desktop only */
+  --bw-control-md: 40px; /* default */
+  --bw-control-lg: 44px; /* touch, website CTAs */
+
+  /* ---------- Layout ---------- */
+  --bw-container: 1200px;   /* website */
+  --bw-report-max: 960px;   /* morning report */
+  --bw-sidebar: 240px;      /* console */
+  --bw-topbar: 56px;        /* console */
+  --bw-gutter: 24px;
+
+  /* ---------- Motion ---------- */
+  --bw-ease-out: cubic-bezier(0.2, 0, 0, 1);
+  --bw-dur-fast: 120ms;  /* hover, press, focus */
+  --bw-dur-base: 200ms;  /* menus, drawers, toasts */
+  --bw-dur-pulse: 1.6s;  /* RUNNING dot only */
+
+  /* ---------- Brand signal: Probe (theme-independent) ---------- */
+  --bw-probe: #D4F53C;
+  --bw-probe-hover: #E3FF70;
+  --bw-probe-on: #0B0D0E;     /* text/icons on a probe fill */
+  --bw-probe-ink: #4B5E00;    /* probe as text/link on light grounds */
+  --bw-probe-line: #9BB91C;   /* 1px edge for probe fills on light grounds */
+
+  /* ---------- Latch (identical in both themes) ---------- */
+  --bw-latch: #D12E19;
+  --bw-latch-hover: #B02412;
+  --bw-latch-on: #FFFFFF;
+
+  /* ---------- LIGHT theme (default) ---------- */
+  --bw-bg: #F3F4F2;
+  --bw-surface-1: #FFFFFF;
+  --bw-surface-2: #F8F9F7;
+  --bw-surface-3: #ECEEEB;
+  --bw-border-subtle: #E3E6E3;
+  --bw-border: #D2D7D5;
+  --bw-border-strong: #A9B1AF;
+  --bw-text-1: #111416;
+  --bw-text-2: #434C51;
+  --bw-text-3: #636D72;
+  --bw-text-disabled: #A9B1AF;
+  --bw-code-bg: #F8F9F7;
+  --bw-terminal-bg: #0B0D0E;   /* terminals stay dark on light pages */
+
+  --bw-accent: var(--bw-probe);        /* fills */
+  --bw-accent-edge: var(--bw-probe-line);
+  --bw-accent-text: var(--bw-probe-ink);
+  --bw-link: var(--bw-probe-ink);
+  --bw-focus: #111416;                 /* probe ring is too faint on white; ring is ink on light */
+
+  --bw-allow: #16794B;   --bw-allow-tint: #E2F3E9;
+  --bw-deny: #BE381C;    --bw-deny-tint: #FBE5DF;
+  --bw-pending: #1C5DBD; --bw-pending-tint: #E2ECFA;
+  --bw-warn: #855600;    --bw-warn-tint: #FAEFD6;
+  --bw-unknown: #6B757B; --bw-unknown-tint: #F8F9F7;
+  --bw-running: var(--bw-probe-ink); --bw-running-tint: #F1F9CF;
+
+  --bw-shadow-overlay: 0 8px 24px rgb(17 20 22 / 0.14);
+
+  color-scheme: light;
+}
+
+/* ---------- DARK theme ---------- */
+[data-theme="dark"] {
+  --bw-bg: #0B0D0E;
+  --bw-surface-1: #111416;
+  --bw-surface-2: #171B1E;
+  --bw-surface-3: #1E2327;
+  --bw-border-subtle: #23292D;
+  --bw-border: #2F363B;
+  --bw-border-strong: #444D53;
+  --bw-text-1: #E9EDEF;
+  --bw-text-2: #A9B3B9;
+  --bw-text-3: #7D878D;
+  --bw-text-disabled: #444D53;
+  --bw-code-bg: #07090A;
+  --bw-terminal-bg: #07090A;
+
+  --bw-accent: var(--bw-probe);
+  --bw-accent-edge: var(--bw-probe);
+  --bw-accent-text: var(--bw-probe);
+  --bw-link: var(--bw-probe);
+  --bw-focus: var(--bw-probe);
+
+  --bw-allow: #4CC38A;   --bw-allow-tint: #11281D;
+  --bw-deny: #FF6A4D;    --bw-deny-tint: #2D1511;
+  --bw-pending: #6AAEFF; --bw-pending-tint: #10213A;
+  --bw-warn: #F4B740;    --bw-warn-tint: #2C220E;
+  --bw-unknown: #8A949A; --bw-unknown-tint: #171B1E;
+  --bw-running: var(--bw-probe); --bw-running-tint: #1E2327;
+
+  --bw-shadow-overlay: 0 8px 24px rgb(0 0 0 / 0.45);
+
+  color-scheme: dark;
+}
+
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) {
+    --bw-bg: #0B0D0E;
+    --bw-surface-1: #111416;
+    --bw-surface-2: #171B1E;
+    --bw-surface-3: #1E2327;
+    --bw-border-subtle: #23292D;
+    --bw-border: #2F363B;
+    --bw-border-strong: #444D53;
+    --bw-text-1: #E9EDEF;
+    --bw-text-2: #A9B3B9;
+    --bw-text-3: #7D878D;
+    --bw-text-disabled: #444D53;
+    --bw-code-bg: #07090A;
+    --bw-terminal-bg: #07090A;
+    --bw-accent: var(--bw-probe);
+    --bw-accent-edge: var(--bw-probe);
+    --bw-accent-text: var(--bw-probe);
+    --bw-link: var(--bw-probe);
+    --bw-focus: var(--bw-probe);
+    --bw-allow: #4CC38A;   --bw-allow-tint: #11281D;
+    --bw-deny: #FF6A4D;    --bw-deny-tint: #2D1511;
+    --bw-pending: #6AAEFF; --bw-pending-tint: #10213A;
+    --bw-warn: #F4B740;    --bw-warn-tint: #2C220E;
+    --bw-unknown: #8A949A; --bw-unknown-tint: #171B1E;
+    --bw-running: var(--bw-probe); --bw-running-tint: #1E2327;
+    --bw-shadow-overlay: 0 8px 24px rgb(0 0 0 / 0.45);
+    color-scheme: dark;
+  }
+}
+
+/* ---------- Light paper (scoped) ----------
+ * A document that is light only (DESIGN.md §2), shown inside a page of either theme: the report
+ * paper in the admin console. The class sets the light surface, ink, accent and state tokens on
+ * its element, so everything inside it reads as on a light page. */
+.bw-paper-light {
+  --bw-bg: #F3F4F2;
+  --bw-surface-1: #FFFFFF;
+  --bw-surface-2: #F8F9F7;
+  --bw-surface-3: #ECEEEB;
+  --bw-border-subtle: #E3E6E3;
+  --bw-border: #D2D7D5;
+  --bw-border-strong: #A9B1AF;
+  --bw-text-1: #111416;
+  --bw-text-2: #434C51;
+  --bw-text-3: #636D72;
+  --bw-text-disabled: #A9B1AF;
+  --bw-code-bg: #F8F9F7;
+  --bw-terminal-bg: #0B0D0E;
+  --bw-accent: var(--bw-probe);
+  --bw-accent-edge: var(--bw-probe-line);
+  --bw-accent-text: var(--bw-probe-ink);
+  --bw-link: var(--bw-probe-ink);
+  --bw-focus: #111416;
+  --bw-allow: #16794B;   --bw-allow-tint: #E2F3E9;
+  --bw-deny: #BE381C;    --bw-deny-tint: #FBE5DF;
+  --bw-pending: #1C5DBD; --bw-pending-tint: #E2ECFA;
+  --bw-warn: #855600;    --bw-warn-tint: #FAEFD6;
+  --bw-unknown: #6B757B; --bw-unknown-tint: #F8F9F7;
+  --bw-running: var(--bw-probe-ink); --bw-running-tint: #F1F9CF;
+  --bw-shadow-overlay: 0 8px 24px rgb(17 20 22 / 0.14);
+  color-scheme: light;
+}
+
+/* Print is always light, regardless of theme. */
+@media print {
+  :root, [data-theme="dark"] {
+    --bw-bg: #FFFFFF;
+    --bw-surface-1: #FFFFFF;
+    --bw-surface-2: #F8F9F7;
+    --bw-border-subtle: #E3E6E3;
+    --bw-border: #D2D7D5;
+    --bw-text-1: #111416;
+    --bw-text-2: #434C51;
+    --bw-text-3: #636D72;
+    --bw-allow: #16794B;   --bw-allow-tint: #E2F3E9;
+    --bw-deny: #BE381C;    --bw-deny-tint: #FBE5DF;
+    --bw-pending: #1C5DBD; --bw-pending-tint: #E2ECFA;
+    --bw-warn: #855600;    --bw-warn-tint: #FAEFD6;
+    --bw-unknown: #6B757B; --bw-unknown-tint: #F8F9F7;
+    color-scheme: light;
+  }
+}
+
+/* BenchWarden reference components, v0.1
+ * Framework-agnostic. Port these to whatever the surface uses
+ * (server-rendered HTML, React, etc.), keeping the token names.
+ * Requires tokens.css.
+ */
+
+*, *::before, *::after { box-sizing: border-box; }
+
+body {
+  margin: 0;
+  background: var(--bw-bg);
+  color: var(--bw-text-1);
+  font: var(--bw-text-body);
+  -webkit-font-smoothing: antialiased;
+  text-rendering: optimizeLegibility;
+}
+
+h1, h2, h3 { margin: 0; text-wrap: balance; }
+h1 { font: var(--bw-text-h1); letter-spacing: var(--bw-tracking-tight); }
+h2 { font: var(--bw-text-h2); }
+h3 { font: var(--bw-text-h3); }
+p { margin: 0; text-wrap: pretty; }
+
+a { color: var(--bw-link); text-underline-offset: 3px; }
+a:hover { color: var(--bw-text-1); }
+[data-theme="dark"] a:hover { color: var(--bw-probe-hover); }
+.bw-paper-light a:hover, [data-theme="dark"] .bw-paper-light a:hover { color: var(--bw-text-1); }
+
+:focus-visible {
+  outline: var(--bw-focus-width) solid var(--bw-focus);
+  outline-offset: var(--bw-focus-offset);
+}
+
+code, kbd, samp, pre, .bw-mono {
+  font-family: var(--bw-font-mono);
+  font-variant-numeric: tabular-nums slashed-zero;
+}
+
+.bw-num { font-family: var(--bw-font-mono); font-variant-numeric: tabular-nums; }
+
+.bw-label {
+  font: var(--bw-text-label);
+  letter-spacing: var(--bw-tracking-label);
+  text-transform: uppercase;
+  color: var(--bw-text-3);
+}
+
+/* ---------- Button ---------- */
+.bw-btn {
+  display: inline-flex; align-items: center; justify-content: center; gap: var(--bw-space-2);
+  height: var(--bw-control-md);
+  padding: 0 var(--bw-space-4);
+  border-radius: var(--bw-radius-2);
+  border: var(--bw-border-width) solid var(--bw-border-strong);
+  background: transparent;
+  color: var(--bw-text-1);
+  font: 500 15px/1 var(--bw-font-sans);
+  cursor: pointer;
+  transition: background-color var(--bw-dur-fast) var(--bw-ease-out),
+              border-color var(--bw-dur-fast) var(--bw-ease-out);
+}
+.bw-btn:hover { background: var(--bw-surface-3); border-color: var(--bw-text-3); }
+.bw-btn:disabled { cursor: not-allowed; color: var(--bw-text-disabled); border-color: var(--bw-border-subtle); background: transparent; }
+
+.bw-btn--primary {
+  background: var(--bw-probe); border-color: var(--bw-accent-edge);
+  color: var(--bw-probe-on); font-weight: 600;
+}
+.bw-btn--primary:hover { background: var(--bw-probe-hover); border-color: var(--bw-probe-hover); }
+.bw-btn--primary:disabled { background: var(--bw-surface-2); border-color: var(--bw-border-subtle); color: var(--bw-text-3); }
+
+.bw-btn--ghost { border-color: transparent; color: var(--bw-text-2); padding: 0 var(--bw-space-3); }
+.bw-btn--ghost:hover { border-color: transparent; color: var(--bw-text-1); }
+
+.bw-btn--latch { background: var(--bw-latch); border-color: var(--bw-latch); color: var(--bw-latch-on); font-weight: 600; }
+.bw-btn--latch:hover { background: var(--bw-latch-hover); border-color: var(--bw-latch-hover); }
+
+.bw-btn--sm { height: var(--bw-control-sm); padding: 0 var(--bw-space-3); font-size: 14px; }
+.bw-btn--lg { height: var(--bw-control-lg); padding: 0 18px; font-size: 16px; }
+.bw-btn--icon { width: var(--bw-control-md); padding: 0; } /* must have aria-label */
+
+/* ---------- Badge / annunciator ---------- */
+.bw-badge {
+  display: inline-flex; align-items: center; gap: 6px;
+  height: 24px; padding: 0 var(--bw-space-2);
+  border-radius: var(--bw-radius-1);
+  border: var(--bw-border-width) solid var(--bw-border-strong);
+  background: var(--bw-surface-2);
+  color: var(--bw-text-2);
+  font: var(--bw-text-label); letter-spacing: var(--bw-tracking-label); text-transform: uppercase;
+  white-space: nowrap;
+}
+.bw-badge svg { width: 12px; height: 12px; flex: none; }
+.bw-badge--sm { height: 22px; padding: 0 7px; font-size: 11px; }
+.bw-badge--allow   { color: var(--bw-allow);   border-color: var(--bw-allow);   background: var(--bw-allow-tint); }
+.bw-badge--deny    { color: var(--bw-deny);    border-color: var(--bw-deny);    background: var(--bw-deny-tint); }
+.bw-badge--pending { color: var(--bw-pending); border-color: var(--bw-pending); background: var(--bw-pending-tint); }
+.bw-badge--warn    { color: var(--bw-warn);    border-color: var(--bw-warn);    background: var(--bw-warn-tint); }
+.bw-badge--unknown { color: var(--bw-text-2);  border: var(--bw-border-width) dashed var(--bw-unknown); background: var(--bw-unknown-tint); }
+.bw-badge--latch   { color: var(--bw-latch-on); border-color: var(--bw-latch); background: var(--bw-latch); }
+.bw-badge--running { color: var(--bw-running); border-color: var(--bw-border-strong); background: var(--bw-running-tint); }
+.bw-badge--running::before {
+  content: ""; width: 7px; height: 7px; border-radius: 50%; background: currentColor;
+  animation: bw-pulse var(--bw-dur-pulse) ease-in-out infinite;
+}
+@keyframes bw-pulse { 50% { opacity: 0.35; } }
+
+/* ---------- Field ---------- */
+.bw-field { display: flex; flex-direction: column; gap: var(--bw-space-2); }
+.bw-field > label { font: var(--bw-text-label); letter-spacing: var(--bw-tracking-label); text-transform: uppercase; color: var(--bw-text-2); }
+.bw-input {
+  display: flex; align-items: center;
+  height: var(--bw-control-md);
+  border: var(--bw-border-width) solid var(--bw-border-strong);
+  border-radius: var(--bw-radius-2);
+  background: var(--bw-surface-2);
+  color: var(--bw-text-1);
+}
+.bw-input:focus-within { outline: var(--bw-focus-width) solid var(--bw-focus); outline-offset: var(--bw-focus-offset); }
+.bw-input input, .bw-input select {
+  flex: 1; min-width: 0; height: 100%;
+  border: 0; outline: 0; background: transparent; color: inherit;
+  padding: 0 var(--bw-space-3);
+  font: 400 14px/1 var(--bw-font-mono);
+}
+.bw-input .bw-unit { padding: 0 var(--bw-space-3); font: 400 14px/1 var(--bw-font-mono); color: var(--bw-text-3); }
+.bw-input[aria-invalid="true"], .bw-input:has(input[aria-invalid="true"]) { border-color: var(--bw-deny); }
+.bw-field__hint { font: var(--bw-text-body-sm); color: var(--bw-text-3); }
+.bw-field__error { font: var(--bw-text-body-sm); color: var(--bw-deny); }
+
+/* ---------- Panel / card ---------- */
+.bw-panel {
+  background: var(--bw-surface-1);
+  border: var(--bw-border-width) solid var(--bw-border);
+  border-radius: var(--bw-radius-3);
+  padding: var(--bw-space-6);
+}
+.bw-panel--unknown { border-style: dashed; border-color: var(--bw-unknown); }
+
+/* ---------- Channel readout ---------- */
+.bw-readout__value { font: var(--bw-text-readout); letter-spacing: var(--bw-tracking-tight); font-variant-numeric: tabular-nums; }
+.bw-readout__unit { font-size: 18px; color: var(--bw-text-3); }
+.bw-limitbar { position: relative; height: 8px; border-radius: 1px; background: var(--bw-surface-3); }
+.bw-limitbar__fill { height: 100%; border-radius: 1px; background: var(--bw-text-2); max-width: 100%; }
+.bw-limitbar__fill[data-near="true"] { background: var(--bw-warn); } /* ≥ 90 % of limit */
+.bw-limitbar__rail { position: absolute; right: 0; top: -4px; width: 2px; height: 16px; background: var(--bw-text-1); }
+
+/* ---------- Latch banner (non-dismissable) ---------- */
+.bw-latch-banner {
+  display: flex; align-items: center; flex-wrap: wrap; gap: var(--bw-space-4);
+  padding: 14px var(--bw-space-5);
+  background: var(--bw-latch); color: var(--bw-latch-on);
+  border-radius: var(--bw-radius-2);
+}
+.bw-latch-banner .bw-btn { color: var(--bw-latch-on); border-color: var(--bw-latch-on); }
+.bw-latch-banner .bw-btn:hover { background: rgb(255 255 255 / 0.12); }
+
+/* ---------- Table ---------- */
+/* position: relative makes the wrapper the containing block of screen-reader text (.sr-only,
+   position: absolute) in a scrolled table, so it scrolls with it and never widens the page. */
+.bw-table-wrap { position: relative; border: var(--bw-border-width) solid var(--bw-border-subtle); border-radius: var(--bw-radius-3); overflow-x: auto; }
+.bw-table { width: 100%; border-collapse: collapse; font: var(--bw-text-body); font-size: 14px; }
+.bw-table th {
+  text-align: left; padding: 10px var(--bw-space-4);
+  background: var(--bw-surface-2);
+  font: var(--bw-text-label); letter-spacing: var(--bw-tracking-label); text-transform: uppercase; color: var(--bw-text-3);
+}
+[data-theme="dark"] .bw-table th { background: var(--bw-surface-1); }
+.bw-paper-light .bw-table th, [data-theme="dark"] .bw-paper-light .bw-table th { background: var(--bw-surface-2); }
+.bw-table td { padding: 10px var(--bw-space-4); border-top: var(--bw-border-width) solid var(--bw-border-subtle); vertical-align: top; }
+.bw-table td.bw-mono, .bw-table td.bw-num { font: var(--bw-text-mono); }
+.bw-table td.bw-num { text-align: right; }
+.bw-table--dense td { padding-top: 6px; padding-bottom: 6px; }
+
+/* ---------- Code + terminal ---------- */
+.bw-code {
+  margin: 0; padding: var(--bw-space-4);
+  background: var(--bw-code-bg);
+  border: var(--bw-border-width) solid var(--bw-border-subtle);
+  border-radius: var(--bw-radius-2);
+  font: var(--bw-text-mono); white-space: pre-wrap; overflow-x: auto;
+}
+.bw-terminal {
+  margin: 0; padding: var(--bw-space-5);
+  background: var(--bw-terminal-bg); color: #E9EDEF;
+  border-radius: var(--bw-radius-3);
+  font: 400 14px/24px var(--bw-font-mono); white-space: pre-wrap; overflow-x: auto;
+}
+/* Verdict words inside logs/terminals: only the verdict is coloured */
+.bw-v-allow { color: var(--bw-allow); }
+.bw-v-deny  { color: var(--bw-deny); font-weight: 600; }
+.bw-v-pending { color: var(--bw-pending); }
+.bw-v-warn  { color: var(--bw-warn); }
+.bw-v-latch { color: var(--bw-latch); font-weight: 600; }
+.bw-terminal .bw-v-allow { color: #4CC38A; }
+.bw-terminal .bw-v-deny  { color: #FF6A4D; }
+.bw-terminal .bw-v-pending { color: #6AAEFF; }
+.bw-terminal .bw-v-warn  { color: #F4B740; }
+.bw-terminal .bw-prompt  { color: var(--bw-probe); }
+.bw-terminal .bw-dim     { color: #7D878D; }
+
+/* ---------- Console nav + tabs ---------- */
+.bw-nav { display: flex; flex-direction: column; gap: 2px; }
+.bw-nav a {
+  display: flex; align-items: center; justify-content: space-between;
+  height: var(--bw-control-md); padding: 0 var(--bw-space-3);
+  border-radius: var(--bw-radius-2);
+  color: var(--bw-text-2); text-decoration: none; font-size: 15px;
+}
+.bw-nav a:hover { background: var(--bw-surface-2); color: var(--bw-text-1); }
+.bw-nav a[aria-current="page"] { background: var(--bw-surface-3); color: var(--bw-text-1); font-weight: 500; }
+
+.bw-tabs { display: flex; gap: var(--bw-space-6); border-bottom: var(--bw-border-width) solid var(--bw-border); }
+.bw-tabs [role="tab"] {
+  height: var(--bw-control-lg); padding: 0; border: 0; background: transparent;
+  border-bottom: 2px solid transparent; color: var(--bw-text-2); font: 500 15px/1 var(--bw-font-sans); cursor: pointer;
+}
+.bw-tabs [role="tab"][aria-selected="true"] { color: var(--bw-text-1); border-bottom-color: var(--bw-text-1); } /* ink on light: probe fails 3:1 on white */
+[data-theme="dark"] .bw-tabs [role="tab"][aria-selected="true"] { border-bottom-color: var(--bw-probe); }
+
+/* ---------- Motion safety ---------- */
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after { animation: none !important; transition: none !important; }
+}
+
+body{margin:0;background:var(--bw-surface-0);color:var(--bw-text-1);font:var(--bw-text-body)}
+main{max-width:var(--bw-report-max);margin:0 auto;padding:var(--bw-space-8) var(--bw-space-4)}
+h1{font:var(--bw-text-h1);margin:0 0 var(--bw-space-2)}
+h2{font:var(--bw-text-h2);margin:var(--bw-space-10) 0 var(--bw-space-4)}
+h3{font:var(--bw-text-h3);margin:var(--bw-space-6) 0 var(--bw-space-2)}
+.rd-meta{color:var(--bw-text-2);font:var(--bw-text-body-sm)}
+.rd-card{border:var(--bw-border-width) solid var(--bw-border-subtle);border-radius:var(--bw-radius-3);padding:var(--bw-space-6);margin:var(--bw-space-4) 0;background:var(--bw-surface-1)}
+.rd-cause{border-left:3px solid var(--bw-accent-edge)}
+.rd-mono{font:var(--bw-text-mono);overflow-wrap:anywhere}
+.bw-table td.rd-time{white-space:nowrap}
+.rd-story{list-style:none;margin:0;padding:0}
+.rd-story li{display:grid;grid-template-columns:7em 8em 1fr;gap:var(--bw-space-3);padding:var(--bw-space-2) 0;border-top:var(--bw-border-width) solid var(--bw-border-subtle)}
+.rd-story li.rd-div{font-weight:600}
+.rd-plot{margin:var(--bw-space-4) 0}
+.rd-plot svg{width:100%;height:auto;display:block}
+.rd-legend{display:flex;gap:var(--bw-space-4);font:var(--bw-text-body-sm);color:var(--bw-text-2)}
+.rd-pass{stroke:var(--bw-text-3);stroke-dasharray:4 3}
+.rd-fail{stroke:var(--bw-accent-text)}
+.rd-mark{stroke:var(--bw-deny)}
+.rd-axis{stroke:var(--bw-border-strong)}
+.rd-tick{fill:var(--bw-text-2);font:var(--bw-text-mono-sm);font-size:10px}
+footer{margin-top:var(--bw-space-12);padding-top:var(--bw-space-4);border-top:var(--bw-border-width) solid var(--bw-border-subtle);color:var(--bw-text-2);font:var(--bw-text-body-sm)}
+details summary{cursor:pointer;margin:var(--bw-space-4) 0}
+@media (max-width:600px){.rd-story li{grid-template-columns:1fr}}
+</style></head><body><main>
+<p class="bw-label">BenchWarden · Release diff</p>
+<h1>pass.blf → fail.asc</h1>
+<section aria-labelledby="s-summary"><h2 id="s-summary">Summary</h2>
+<p><span class="bw-badge bw-badge--deny"><svg viewBox="0 0 12 12" aria-hidden="true"><path d="M3 3l6 6M9 3l-6 6" stroke="currentColor" stroke-width="1.6"/></svg>Differences found</span> <span class="rd-meta">2 errors, 0 warnings, 0 info</span></p>
+<p><strong>First divergence</strong> at <span class="rd-mono">1.000 s</span>: EngineData (0x100) stopped in the failing run: the frame due at 1.000 s did not come, and none until 1.400 s; the passing run kept sending it every 10.0 ms.</p>
+<div class="rd-card rd-cause"><p><span class="bw-label">Likely cause</span></p><p><strong>Likely cause:</strong> EngineData (0x100) stopped in the failing run: the frame due at 1.000 s did not come, and none until 1.400 s; the passing run kept sending it every 10.0 ms. The other messages of EngineECU stopped too, so the whole node EngineECU likely went silent.</p><h3>Evidence</h3><ul><li>dropouts: <span class="rd-mono">1</span></li><li>gap: <span class="rd-mono">410.0 ms</span></li><li>last frame: <span class="rd-mono">990.0 ms</span></li><li>period pass: <span class="rd-mono">10.0 ms</span></li><li>to end: <span class="rd-mono">no</span></li><li>messages of EngineECU that stopped: <span class="rd-mono">2</span></li></ul><h3>Follows within 1 s</h3><ul><li>1.007 s: FdData (0x300) stopped in the failing run: the frame due at 1.007 s did not come, and none until 1.407 s; the passing run kept sending it every 200.0 ms.</li></ul></div>
+</section>
+<section aria-labelledby="s-first"><h2 id="s-first">First divergence</h2><h3>What happened before</h3><p class="rd-meta">Times are aligned: seconds from each run&#x27;s origin.</p><ol class="rd-story"><li><span class="rd-mono">0.100 s</span><span>both · state change</span><span>EngineData.EngineState → Run</span></li><li><span class="rd-mono">0.250 s</span><span>both · first frame</span><span>0x7E0</span></li><li><span class="rd-mono">0.805 s</span><span>both · state change</span><span>BodyStatus.DoorState → Open</span></li><li><span class="rd-mono">0.807 s</span><span>fail · gap</span><span>FdData (0x300)</span></li><li><span class="rd-mono">0.990 s</span><span>fail · gap</span><span>EngineData (0x100)</span></li><li class="rd-div"><span class="rd-mono">1.000 s</span><span>fail · divergence</span><span>EngineData (0x100)</span></li></ol></section>
+<section aria-labelledby="s-findings"><h2 id="s-findings">Findings</h2>
+<p class="rd-meta">Top 2 of 2</p>
+<div class="bw-table-wrap"><table class="bw-table"><thead><tr><th>Time</th><th>Severity</th><th>Subject</th><th>What changed</th></tr></thead><tbody><tr><td class="bw-mono rd-time">1.000 s</td><td><span class="bw-badge bw-badge--sm bw-badge--deny"><svg viewBox="0 0 12 12" aria-hidden="true"><path d="M3 3l6 6M9 3l-6 6" stroke="currentColor" stroke-width="1.6"/></svg>Error</span></td><td class="bw-mono">EngineData (0x100)</td><td>EngineData (0x100) stopped in the failing run: the frame due at 1.000 s did not come, and none until 1.400 s; the passing run kept sending it every 10.0 ms.</td></tr><tr><td class="bw-mono rd-time">1.007 s</td><td><span class="bw-badge bw-badge--sm bw-badge--deny"><svg viewBox="0 0 12 12" aria-hidden="true"><path d="M3 3l6 6M9 3l-6 6" stroke="currentColor" stroke-width="1.6"/></svg>Error</span></td><td class="bw-mono">FdData (0x300)</td><td>FdData (0x300) stopped in the failing run: the frame due at 1.007 s did not come, and none until 1.407 s; the passing run kept sending it every 200.0 ms.</td></tr></tbody></table></div>
+
+</section>
+<section aria-labelledby="s-signals"><h2 id="s-signals">Signals around the divergence</h2><figure class="rd-plot"><figcaption class="rd-mono">EngineData.Speed [km/h]</figcaption><svg viewBox="0 0 640 180" role="img" aria-label="EngineData.Speed"><line class="rd-axis" x1="56" y1="158" x2="636" y2="158"/><line class="rd-axis" x1="56" y1="8" x2="56" y2="158"/><text class="rd-tick" x="52" y="18" text-anchor="end">69.8</text><text class="rd-tick" x="52" y="158" text-anchor="end">50</text><text class="rd-tick" x="56" y="176">0.000 s</text><text class="rd-tick" x="636" y="176" text-anchor="end">1.990 s</text><line class="rd-mark" x1="347.5" y1="8" x2="347.5" y2="158"/><path class="rd-pass" fill="none" stroke-width="1.5" d="M56.0,158.0 L58.9,156.5 L61.8,155.0 L64.7,153.5 L67.7,151.9 L70.6,150.4 L73.5,148.9 L76.4,147.4 L79.3,145.9 L82.2,144.4 L85.1,142.8 L88.1,141.3 L91.0,139.8 L93.9,138.3 L96.8,136.8 L99.7,135.3 L102.6,133.8 L105.5,132.2 L108.5,130.7 L111.4,129.2 L114.3,127.7 L117.2,126.2 L120.1,124.7 L123.0,123.2 L125.9,121.6 L128.9,120.1 L131.8,118.6 L134.7,117.1 L137.6,115.6 L140.5,114.1 L143.4,112.5 L146.4,111.0 L149.3,109.5 L152.2,108.0 L155.1,106.5 L158.0,105.0 L160.9,103.5 L163.8,101.9 L166.8,100.4 L169.7,98.9 L172.6,97.4 L175.5,95.9 L178.4,94.4 L181.3,92.8 L184.2,91.3 L187.2,89.8 L190.1,88.3 L193.0,86.8 L195.9,85.3 L198.8,83.8 L201.7,82.2 L204.6,80.7 L207.6,79.2 L210.5,77.7 L213.4,76.2 L216.3,74.7 L219.2,73.2 L222.1,71.6 L225.0,70.1 L228.0,68.6 L230.9,67.1 L233.8,65.6 L236.7,64.1 L239.6,62.5 L242.5,61.0 L245.4,59.5 L248.4,58.0 L251.3,56.5 L254.2,55.0 L257.1,53.5 L260.0,51.9 L262.9,50.4 L265.8,48.9 L268.8,47.4 L271.7,45.9 L274.6,44.4 L277.5,42.8 L280.4,41.3 L283.3,39.8 L286.3,38.3 L289.2,36.8 L292.1,35.3 L295.0,33.8 L297.9,32.2 L300.8,30.7 L303.7,29.2 L306.7,27.7 L309.6,26.2 L312.5,24.7 L315.4,23.2 L318.3,21.6 L321.2,20.1 L324.1,18.6 L327.1,17.1 L330.0,15.6 L332.9,14.1 L335.8,12.5 L338.7,11.0 L341.6,9.5 L344.5,8.0 L347.5,158.0 L350.4,156.5 L353.3,155.0 L356.2,153.5 L359.1,151.9 L362.0,150.4 L364.9,148.9 L367.9,147.4 L370.8,145.9 L373.7,144.4 L376.6,142.8 L379.5,141.3 L382.4,139.8 L385.3,138.3 L388.3,136.8 L391.2,135.3 L394.1,133.8 L397.0,132.2 L399.9,130.7 L402.8,129.2 L405.8,127.7 L408.7,126.2 L411.6,124.7 L414.5,123.2 L417.4,121.6 L420.3,120.1 L423.2,118.6 L426.1,117.1 L429.1,115.6 L432.0,114.1 L434.9,112.5 L437.8,111.0 L440.7,109.5 L443.6,108.0 L446.6,106.5 L449.5,105.0 L452.4,103.5 L455.3,101.9 L458.2,100.4 L461.1,98.9 L464.0,97.4 L467.0,95.9 L469.9,94.4 L472.8,92.8 L475.7,91.3 L478.6,89.8 L481.5,88.3 L484.4,86.8 L487.3,85.3 L490.3,83.8 L493.2,82.2 L496.1,80.7 L499.0,79.2 L501.9,77.7 L504.8,76.2 L507.8,74.7 L510.7,73.2 L513.6,71.6 L516.5,70.1 L519.4,68.6 L522.3,67.1 L525.2,65.6 L528.2,64.1 L531.1,62.5 L534.0,61.0 L536.9,59.5 L539.8,58.0 L542.7,56.5 L545.6,55.0 L548.6,53.5 L551.5,51.9 L554.4,50.4 L557.3,48.9 L560.2,47.4 L563.1,45.9 L566.0,44.4 L569.0,42.8 L571.9,41.3 L574.8,39.8 L577.7,38.3 L580.6,36.8 L583.5,35.3 L586.5,33.8 L589.4,32.2 L592.3,30.7 L595.2,29.2 L598.1,27.7 L601.0,26.2 L603.9,24.7 L606.9,23.2 L609.8,21.6 L612.7,20.1 L615.6,18.6 L618.5,17.1 L621.4,15.6 L624.3,14.1 L627.3,12.5 L630.2,11.0 L633.1,9.5 L636.0,8.0"/><path class="rd-fail" fill="none" stroke-width="1.5" d="M56.0,158.0 L58.9,156.5 L61.8,155.0 L64.7,153.5 L67.7,151.9 L70.6,150.4 L73.5,148.9 L76.4,147.4 L79.3,145.9 L82.2,144.4 L85.2,142.8 L88.1,141.3 L91.0,139.8 L93.9,138.3 L96.8,136.8 L99.7,135.3 L102.6,133.8 L105.6,132.2 L108.5,130.7 L111.4,129.2 L114.3,127.7 L117.2,126.2 L120.1,124.7 L123.0,123.2 L125.9,121.6 L128.9,120.1 L131.8,118.6 L134.7,117.1 L137.6,115.6 L140.5,114.1 L143.4,112.5 L146.3,111.0 L149.3,109.5 L152.2,108.0 L155.1,106.5 L158.0,105.0 L160.9,103.5 L163.8,101.9 L166.8,100.4 L169.7,98.9 L172.6,97.4 L175.5,95.9 L178.4,94.4 L181.3,92.8 L184.2,91.3 L187.2,89.8 L190.1,88.3 L193.0,86.8 L195.9,85.3 L198.8,83.8 L201.7,82.2 L204.6,80.7 L207.6,79.2 L210.5,77.7 L213.4,76.2 L216.3,74.7 L219.2,73.2 L222.1,71.6 L225.0,70.1 L228.0,68.6 L230.9,67.1 L233.8,65.6 L236.7,64.1 L239.6,62.5 L242.5,61.0 L245.4,59.5 L248.4,58.0 L251.3,56.5 L254.2,55.0 L257.1,53.5 L260.0,51.9 L262.9,50.4 L265.9,48.9 L268.8,47.4 L271.7,45.9 L274.6,44.4 L277.5,42.8 L280.4,41.3 L283.3,39.8 L286.2,38.3 L289.2,36.8 L292.1,35.3 L295.0,33.8 L297.9,32.2 L300.8,30.7 L303.7,29.2 L306.7,27.7 L309.6,26.2 L312.5,24.7 L315.4,23.2 L318.3,21.6 L321.2,20.1 L324.1,18.6 L327.1,17.1 L330.0,15.6 L332.9,14.1 L335.8,12.5 L338.7,11.0 L341.6,9.5 L344.5,8.0 M464.0,97.4 L466.9,95.9 L469.9,94.4 L472.8,92.8 L475.7,91.3 L478.6,89.8 L481.5,88.3 L484.4,86.8 L487.4,85.3 L490.3,83.8 L493.2,82.2 L496.1,80.7 L499.0,79.2 L501.9,77.7 L504.8,76.2 L507.8,74.7 L510.7,73.2 L513.6,71.6 L516.5,70.1 L519.4,68.6 L522.3,67.1 L525.2,65.6 L528.2,64.1 L531.1,62.5 L534.0,61.0 L536.9,59.5 L539.8,58.0 L542.7,56.5 L545.6,55.0 L548.6,53.5 L551.5,51.9 L554.4,50.4 L557.3,48.9 L560.2,47.4 L563.1,45.9 L566.0,44.4 L569.0,42.8 L571.9,41.3 L574.8,39.8 L577.7,38.3 L580.6,36.8 L583.5,35.3 L586.5,33.8 L589.4,32.2 L592.3,30.7 L595.2,29.2 L598.1,27.7 L601.0,26.2 L603.9,24.7 L606.9,23.2 L609.8,21.6 L612.7,20.1 L615.6,18.6 L618.5,17.1 L621.4,15.6 L624.3,14.1 L627.2,12.5 L630.2,11.0 L633.1,9.5 L636.0,8.0"/></svg><div class="rd-legend"><span>- - - Passing run</span><span>—— Failing run</span><span>| First divergence</span></div></figure><figure class="rd-plot"><figcaption class="rd-mono">EngineData.EngineState</figcaption><svg viewBox="0 0 640 180" role="img" aria-label="EngineData.EngineState"><line class="rd-axis" x1="56" y1="158" x2="636" y2="158"/><line class="rd-axis" x1="56" y1="8" x2="56" y2="158"/><text class="rd-tick" x="52" y="18" text-anchor="end">2</text><text class="rd-tick" x="52" y="158" text-anchor="end">1</text><text class="rd-tick" x="56" y="176">0.000 s</text><text class="rd-tick" x="636" y="176" text-anchor="end">1.990 s</text><line class="rd-mark" x1="347.5" y1="8" x2="347.5" y2="158"/><path class="rd-pass" fill="none" stroke-width="1.5" d="M56.0,158.0 L58.9,158.0 L61.8,158.0 L64.7,158.0 L67.7,158.0 L70.6,158.0 L73.5,158.0 L76.4,158.0 L79.3,158.0 L82.2,158.0 L85.1,8.0 L88.1,8.0 L91.0,8.0 L93.9,8.0 L96.8,8.0 L99.7,8.0 L102.6,8.0 L105.5,8.0 L108.5,8.0 L111.4,8.0 L114.3,8.0 L117.2,8.0 L120.1,8.0 L123.0,8.0 L125.9,8.0 L128.9,8.0 L131.8,8.0 L134.7,8.0 L137.6,8.0 L140.5,8.0 L143.4,8.0 L146.4,8.0 L149.3,8.0 L152.2,8.0 L155.1,8.0 L158.0,8.0 L160.9,8.0 L163.8,8.0 L166.8,8.0 L169.7,8.0 L172.6,8.0 L175.5,8.0 L178.4,8.0 L181.3,8.0 L184.2,8.0 L187.2,8.0 L190.1,8.0 L193.0,8.0 L195.9,8.0 L198.8,8.0 L201.7,8.0 L204.6,8.0 L207.6,8.0 L210.5,8.0 L213.4,8.0 L216.3,8.0 L219.2,8.0 L222.1,8.0 L225.0,8.0 L228.0,8.0 L230.9,8.0 L233.8,8.0 L236.7,8.0 L239.6,8.0 L242.5,8.0 L245.4,8.0 L248.4,8.0 L251.3,8.0 L254.2,8.0 L257.1,8.0 L260.0,8.0 L262.9,8.0 L265.8,8.0 L268.8,8.0 L271.7,8.0 L274.6,8.0 L277.5,8.0 L280.4,8.0 L283.3,8.0 L286.3,8.0 L289.2,8.0 L292.1,8.0 L295.0,8.0 L297.9,8.0 L300.8,8.0 L303.7,8.0 L306.7,8.0 L309.6,8.0 L312.5,8.0 L315.4,8.0 L318.3,8.0 L321.2,8.0 L324.1,8.0 L327.1,8.0 L330.0,8.0 L332.9,8.0 L335.8,8.0 L338.7,8.0 L341.6,8.0 L344.5,8.0 L347.5,8.0 L350.4,8.0 L353.3,8.0 L356.2,8.0 L359.1,8.0 L362.0,8.0 L364.9,8.0 L367.9,8.0 L370.8,8.0 L373.7,8.0 L376.6,8.0 L379.5,8.0 L382.4,8.0 L385.3,8.0 L388.3,8.0 L391.2,8.0 L394.1,8.0 L397.0,8.0 L399.9,8.0 L402.8,8.0 L405.8,8.0 L408.7,8.0 L411.6,8.0 L414.5,8.0 L417.4,8.0 L420.3,8.0 L423.2,8.0 L426.1,8.0 L429.1,8.0 L432.0,8.0 L434.9,8.0 L437.8,8.0 L440.7,8.0 L443.6,8.0 L446.6,8.0 L449.5,8.0 L452.4,8.0 L455.3,8.0 L458.2,8.0 L461.1,8.0 L464.0,8.0 L467.0,8.0 L469.9,8.0 L472.8,8.0 L475.7,8.0 L478.6,8.0 L481.5,8.0 L484.4,8.0 L487.3,8.0 L490.3,8.0 L493.2,8.0 L496.1,8.0 L499.0,8.0 L501.9,8.0 L504.8,8.0 L507.8,8.0 L510.7,8.0 L513.6,8.0 L516.5,8.0 L519.4,8.0 L522.3,8.0 L525.2,8.0 L528.2,8.0 L531.1,8.0 L534.0,8.0 L536.9,8.0 L539.8,8.0 L542.7,8.0 L545.6,8.0 L548.6,8.0 L551.5,8.0 L554.4,8.0 L557.3,8.0 L560.2,8.0 L563.1,8.0 L566.0,8.0 L569.0,8.0 L571.9,8.0 L574.8,8.0 L577.7,8.0 L580.6,8.0 L583.5,8.0 L586.5,8.0 L589.4,8.0 L592.3,8.0 L595.2,8.0 L598.1,8.0 L601.0,8.0 L603.9,8.0 L606.9,8.0 L609.8,8.0 L612.7,8.0 L615.6,8.0 L618.5,8.0 L621.4,8.0 L624.3,8.0 L627.3,8.0 L630.2,8.0 L633.1,8.0 L636.0,8.0"/><path class="rd-fail" fill="none" stroke-width="1.5" d="M56.0,158.0 L58.9,158.0 L61.8,158.0 L64.7,158.0 L67.7,158.0 L70.6,158.0 L73.5,158.0 L76.4,158.0 L79.3,158.0 L82.2,158.0 L85.2,8.0 L88.1,8.0 L91.0,8.0 L93.9,8.0 L96.8,8.0 L99.7,8.0 L102.6,8.0 L105.6,8.0 L108.5,8.0 L111.4,8.0 L114.3,8.0 L117.2,8.0 L120.1,8.0 L123.0,8.0 L125.9,8.0 L128.9,8.0 L131.8,8.0 L134.7,8.0 L137.6,8.0 L140.5,8.0 L143.4,8.0 L146.3,8.0 L149.3,8.0 L152.2,8.0 L155.1,8.0 L158.0,8.0 L160.9,8.0 L163.8,8.0 L166.8,8.0 L169.7,8.0 L172.6,8.0 L175.5,8.0 L178.4,8.0 L181.3,8.0 L184.2,8.0 L187.2,8.0 L190.1,8.0 L193.0,8.0 L195.9,8.0 L198.8,8.0 L201.7,8.0 L204.6,8.0 L207.6,8.0 L210.5,8.0 L213.4,8.0 L216.3,8.0 L219.2,8.0 L222.1,8.0 L225.0,8.0 L228.0,8.0 L230.9,8.0 L233.8,8.0 L236.7,8.0 L239.6,8.0 L242.5,8.0 L245.4,8.0 L248.4,8.0 L251.3,8.0 L254.2,8.0 L257.1,8.0 L260.0,8.0 L262.9,8.0 L265.9,8.0 L268.8,8.0 L271.7,8.0 L274.6,8.0 L277.5,8.0 L280.4,8.0 L283.3,8.0 L286.2,8.0 L289.2,8.0 L292.1,8.0 L295.0,8.0 L297.9,8.0 L300.8,8.0 L303.7,8.0 L306.7,8.0 L309.6,8.0 L312.5,8.0 L315.4,8.0 L318.3,8.0 L321.2,8.0 L324.1,8.0 L327.1,8.0 L330.0,8.0 L332.9,8.0 L335.8,8.0 L338.7,8.0 L341.6,8.0 L344.5,8.0 M464.0,8.0 L466.9,8.0 L469.9,8.0 L472.8,8.0 L475.7,8.0 L478.6,8.0 L481.5,8.0 L484.4,8.0 L487.4,8.0 L490.3,8.0 L493.2,8.0 L496.1,8.0 L499.0,8.0 L501.9,8.0 L504.8,8.0 L507.8,8.0 L510.7,8.0 L513.6,8.0 L516.5,8.0 L519.4,8.0 L522.3,8.0 L525.2,8.0 L528.2,8.0 L531.1,8.0 L534.0,8.0 L536.9,8.0 L539.8,8.0 L542.7,8.0 L545.6,8.0 L548.6,8.0 L551.5,8.0 L554.4,8.0 L557.3,8.0 L560.2,8.0 L563.1,8.0 L566.0,8.0 L569.0,8.0 L571.9,8.0 L574.8,8.0 L577.7,8.0 L580.6,8.0 L583.5,8.0 L586.5,8.0 L589.4,8.0 L592.3,8.0 L595.2,8.0 L598.1,8.0 L601.0,8.0 L603.9,8.0 L606.9,8.0 L609.8,8.0 L612.7,8.0 L615.6,8.0 L618.5,8.0 L621.4,8.0 L624.3,8.0 L627.2,8.0 L630.2,8.0 L633.1,8.0 L636.0,8.0"/></svg><div class="rd-legend"><span>- - - Passing run</span><span>—— Failing run</span><span>| First divergence</span></div></figure></section>
+<section aria-labelledby="s-inputs"><h2 id="s-inputs">Inputs</h2><div class="bw-table-wrap"><table class="bw-table bw-table--dense"><thead><tr><th></th><th>File</th><th>Format</th><th>Frames</th><th>Channels</th><th>sha256</th></tr></thead><tbody><tr><td>Passing run</td><td class="bw-mono">pass.blf</td><td>blf</td><td class="bw-num">254</td><td>1, 2</td><td class="bw-mono">a1325c134c2914c48c9092af11338295db9583ce5cc5ab6a8ed48c510fce266d</td></tr><tr><td>Failing run</td><td class="bw-mono">fail.asc</td><td>asc</td><td class="bw-num">212</td><td>1, 2</td><td class="bw-mono">c6de9647f5870c704baa63bae16885686bbf82ddaf3b9cfc0c27966ff1c91742</td></tr><tr><td>DBC</td><td class="bw-mono">bus.dbc</td><td>DBC</td><td class="bw-num">3 messages</td><td></td><td class="bw-mono">baf12cef3364b9340339720b39152c7efe44a9989ae436eb6aaf34f89b66eb2b</td></tr><tr><td>DBC</td><td class="bw-mono">j1939.dbc</td><td>DBC</td><td class="bw-num">1 messages</td><td></td><td class="bw-mono">dad70ce629abc001eacb1d7a14bd3846db9f29da5f91be1db0e19129b511e218</td></tr></tbody></table></div><p>Alignment: first frame of each run; offset (fail - pass): <span class="rd-mono">0.000 s</span></p><p>Options: <span class="rd-mono">{&#x27;cycle_tolerance&#x27;: 0.25, &#x27;timeout_cycles&#x27;: 3.0, &#x27;burst_gap_ms&#x27;: 100.0, &#x27;burst_min_frames&#x27;: 2, &#x27;burst_error_frames&#x27;: 16, &#x27;stuck_frames&#x27;: 5, &#x27;stuck_signals&#x27;: [], &#x27;stuck_for_s&#x27;: 2.0, &#x27;max_runs_per_signal&#x27;: 50}</span></p><p>Tool: BenchWarden 0.1.0rc2. Trace slices (±10 s) are in <span class="rd-mono">evidence/</span>.</p></section>
+<footer><p>Generated with BenchWarden 0.1.0rc2.</p><p>BenchWarden is a software tool that applies operational limits, approvals and audit to commands sent to laboratory equipment. It is not a safety function, not a safety component, and not certified to any functional-safety standard. Always keep the hardwired safety chain of your bench (fuses, emergency stops, interlocks, current-limited supplies) in place.</p></footer>
+</main></body></html>

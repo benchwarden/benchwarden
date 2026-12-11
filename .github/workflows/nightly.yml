@@ -1,0 +1,106 @@
+# Nightly jobs (TEST_PLAN §8). Informational, never blocking.
+name: Nightly
+
+on:
+  schedule:
+    - cron: "17 2 * * *"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+env:
+  PYTHONUTF8: "1"
+  BW_HYPOTHESIS_PROFILE: nightly
+
+jobs:
+  full-tests:
+    name: full test suite incl. slow (ubuntu, py3.12)
+    runs-on: ubuntu-latest
+    continue-on-error: true
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4.4.0
+      - uses: astral-sh/setup-uv@d0cc045d04ccac9d8b7881df0226f9e82c39688e # v6.8.0
+        with:
+          python-version: "3.12"
+          enable-cache: true
+      - run: uv sync --locked --all-extras
+      - run: uv run pytest
+
+  chaos:
+    name: chaos machine (5k examples)
+    runs-on: ubuntu-latest
+    continue-on-error: true
+    timeout-minutes: 240
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4.4.0
+      - uses: astral-sh/setup-uv@d0cc045d04ccac9d8b7881df0226f9e82c39688e # v6.8.0
+        with:
+          python-version: "3.12"
+          enable-cache: true
+      - run: uv sync --locked --all-extras
+      - run: uv run pytest tests/property/test_chaos.py -p no:cacheprovider
+
+  soak:
+    name: soak (1 hour)
+    runs-on: ubuntu-latest
+    continue-on-error: true
+    timeout-minutes: 90
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4.4.0
+      - uses: astral-sh/setup-uv@d0cc045d04ccac9d8b7881df0226f9e82c39688e # v6.8.0
+        with:
+          python-version: "3.12"
+          enable-cache: true
+      - run: uv sync --locked --all-extras
+      - name: 1-hour soak (the release needs a 12-hour run, see TEST_PLAN §8)
+        env:
+          BW_SOAK_HOURS: "1"
+          BW_SOAK_RESULT: soak-result.json
+        run: uv run pytest -m soak tests/soak -p no:cacheprovider -s
+      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4.6.2
+        if: always()
+        with:
+          name: soak-result
+          path: soak-result.json
+          if-no-files-found: ignore
+
+  mutation:
+    name: mutation testing (core/policy)
+    runs-on: ubuntu-latest
+    continue-on-error: true
+    timeout-minutes: 240
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4.4.0
+      - uses: astral-sh/setup-uv@d0cc045d04ccac9d8b7881df0226f9e82c39688e # v6.8.0
+        with:
+          python-version: "3.12"
+          enable-cache: true
+      - run: uv sync --locked --all-extras
+      # mutmut is not in the lock file (its libcst dependency has no wheel on every dev platform);
+      # the job installs it on demand. Configuration: [tool.mutmut] in pyproject.toml.
+      - name: mutmut on core/policy (POL-16, target >= 85 % killed)
+        run: |
+          uv run --with "mutmut>=3.3,<4" mutmut run --max-children 2 || true
+          uv run --with "mutmut>=3.3,<4" mutmut export-cicd-stats
+          uv run python scripts/mutation_score.py mutants/mutmut-cicd-stats.json
+
+  pyodide:
+    name: analysis wheel under Pyodide (golden + hostile corpus)
+    runs-on: ubuntu-latest
+    continue-on-error: true
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4.4.0
+      - uses: astral-sh/setup-uv@d0cc045d04ccac9d8b7881df0226f9e82c39688e # v6.8.0
+        with:
+          python-version: "3.12"
+          enable-cache: true
+      - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020 # v4.4.0
+        with:
+          node-version: "22"
+      # The standalone wheel holds only benchwarden.analysis (stdlib only, ADR-0020).
+      - run: uv run --no-project python scripts/build_analysis_wheel.py --out dist-analysis
+      # Pyodide comes from npm, pinned; nothing is saved to the repo (no package.json).
+      - run: npm install --no-save --no-package-lock pyodide@314.0.7
+      - run: node scripts/pyodide_check.mjs dist-analysis/benchwarden_analysis-*-py3-none-any.whl

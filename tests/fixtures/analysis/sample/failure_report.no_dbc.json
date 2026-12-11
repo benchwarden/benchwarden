@@ -1,0 +1,310 @@
+{
+  "bug_report": {
+    "body_markdown": "## Summary\n\nThe ECU sending 0x100 reset (a guess: no DBC), 310 ms before check_engine_running failed. Confidence: medium.\n\n## Test\n\n- Test log: junit.xml (3 steps, 1 failed)\n- Failed step: check_engine_running at 12.60 s: EngineState != RUN\n- Failure time: 12.60 s (from the test log)\n- Trace: failing_run.asc (4352 frames, 19.99 s)\n\n## What happened\n\n- 12.29 s: The ECU sending 0x100 reset\n- 12.50 s: crank_engine passed\n- 12.60 s: check_engine_running failed: EngineState != RUN\n\n## Evidence\n\n### 1. The ECU sending 0x100 reset (a guess: no DBC)\n\n310 ms before the failure. The ECU sending 0x100 sent its last frame at 12.29 s and nothing from 0x100 until 12.80 s (510 ms). 0x100 byte 0 (low 4 bits) restarted at 0 (it was 13). 0x6A0, a message sent only at start-up, appeared at 12.80 s.\n\n- Silent: 12.29 s to 12.80 s (510 ms)\n- Counter: 0x100 byte 0 (low 4 bits) restarted at 0 (was 13)\n- Boot message: 0x6A0 at 12.80 s\n- Messages: 0x100\n\n## Compared with the passing run\n\n- Bus load: 4.0 % here, 4.1 % in the passing run.\n\n## Attachments\n\n- failing_run.asc (failing trace)\n- passing_run.asc (passing run)\n- junit.xml (test log)\n",
+    "title": "The ECU sending 0x100 resets during crank_engine (check_engine_running failed at 12.60 s)"
+  },
+  "causes": [
+    {
+      "at_s": 12.29,
+      "detail": "The ECU sending 0x100 sent its last frame at 12.29 s and nothing from 0x100 until 12.80 s (510 ms). 0x100 byte 0 (low 4 bits) restarted at 0 (it was 13). 0x6A0, a message sent only at start-up, appeared at 12.80 s.",
+      "evidence": [
+        {
+          "label": "Silent",
+          "value": "12.29 s to 12.80 s (510 ms)"
+        },
+        {
+          "label": "Counter",
+          "value": "0x100 byte 0 (low 4 bits) restarted at 0 (was 13)"
+        },
+        {
+          "label": "Boot message",
+          "value": "0x6A0 at 12.80 s"
+        },
+        {
+          "label": "Messages",
+          "value": "0x100"
+        }
+      ],
+      "heuristic": true,
+      "kind": "ecu_reset",
+      "message": {
+        "channel": "1",
+        "extended": false,
+        "id": 256,
+        "name": null
+      },
+      "node": null,
+      "rank": 1,
+      "relation_to_failure": "310 ms before the failure",
+      "score": 0.917,
+      "signal": null,
+      "timeline_refs": [
+        "e2"
+      ],
+      "title": "The ECU sending 0x100 reset (a guess: no DBC)",
+      "until_s": 12.8
+    }
+  ],
+  "comparison": {
+    "bus_load": {
+      "failing_pct": 4.02,
+      "reference_pct": 4.08
+    },
+    "cycle_changes": [],
+    "missing_ids": [],
+    "new_ids": [],
+    "reference_name": "passing_run.asc",
+    "signal_range_changes": []
+  },
+  "failure": {
+    "message": "EngineState != RUN",
+    "source": "test_log",
+    "step": "check_engine_running",
+    "time_s": 12.6
+  },
+  "inputs": {
+    "dbc": null,
+    "reference": {
+      "duration_s": 19.99,
+      "format": "asc",
+      "frames": 4401,
+      "name": "passing_run.asc"
+    },
+    "test_log": {
+      "failed_steps": 1,
+      "format": "junit",
+      "name": "junit.xml",
+      "steps": 3
+    },
+    "trace": {
+      "channels": [
+        "1"
+      ],
+      "duration_s": 19.99,
+      "format": "asc",
+      "frames": 4352,
+      "name": "failing_run.asc",
+      "truncated": false
+    }
+  },
+  "kind": "failure_report",
+  "notes": [
+    "No DBC: resets are guessed from timing and counter-like bytes, and the supply, range, stuck and reference-signal checks need a DBC."
+  ],
+  "omitted": {
+    "causes": 0,
+    "signals": 0,
+    "steps": 0,
+    "timeline_events": 0
+  },
+  "schema_version": 1,
+  "signals": [],
+  "steps": [
+    {
+      "message": null,
+      "name": "power_on",
+      "status": "passed",
+      "t_s": 1.0
+    },
+    {
+      "message": null,
+      "name": "crank_engine",
+      "status": "passed",
+      "t_s": 12.5
+    },
+    {
+      "message": "EngineState != RUN",
+      "name": "check_engine_running",
+      "status": "failed",
+      "t_s": 12.6
+    }
+  ],
+  "summary": {
+    "duration_s": 19.99,
+    "error_frames": 0,
+    "frames": 4352,
+    "gaps": [
+      {
+        "at": 12.8,
+        "channel": "1",
+        "cycle_ms": 10.0,
+        "extended": false,
+        "gap_ms": 510.0,
+        "id": 256,
+        "missing_frames": 50
+      }
+    ],
+    "omitted": {
+      "gaps": 0,
+      "id_frames": 0,
+      "ids": 0
+    },
+    "per_id": [
+      {
+        "channel": "1",
+        "count": 1950,
+        "extended": false,
+        "first_ts": 0.0,
+        "id": 256,
+        "last_ts": 19.99,
+        "max_gap_ms": 510.0,
+        "min_gap_ms": 10.0,
+        "name": null,
+        "rate_hz": 97.499
+      },
+      {
+        "channel": "1",
+        "count": 1000,
+        "extended": false,
+        "first_ts": 0.01,
+        "id": 416,
+        "last_ts": 19.99,
+        "max_gap_ms": 20.0,
+        "min_gap_ms": 20.0,
+        "name": null,
+        "rate_hz": 50.0
+      },
+      {
+        "channel": "1",
+        "count": 1000,
+        "extended": false,
+        "first_ts": 0.0,
+        "id": 512,
+        "last_ts": 19.98,
+        "max_gap_ms": 20.0,
+        "min_gap_ms": 20.0,
+        "name": null,
+        "rate_hz": 50.0
+      },
+      {
+        "channel": "1",
+        "count": 400,
+        "extended": false,
+        "first_ts": 0.03,
+        "id": 928,
+        "last_ts": 19.98,
+        "max_gap_ms": 50.0,
+        "min_gap_ms": 50.0,
+        "name": null,
+        "rate_hz": 20.0
+      },
+      {
+        "channel": "1",
+        "count": 2,
+        "extended": false,
+        "first_ts": 0.0,
+        "id": 1696,
+        "last_ts": 12.8,
+        "max_gap_ms": 12800.0,
+        "min_gap_ms": 12800.0,
+        "name": null,
+        "rate_hz": 0.078
+      }
+    ],
+    "schema_version": 1,
+    "truncated": false
+  },
+  "timeline": [
+    {
+      "id": "e1",
+      "kind": "test_step",
+      "label": "power_on passed",
+      "message": null,
+      "severity": "info",
+      "signal": null,
+      "t_s": 1.0,
+      "until_s": null
+    },
+    {
+      "id": "e2",
+      "kind": "ecu_reset",
+      "label": "The ECU sending 0x100 reset",
+      "message": {
+        "channel": "1",
+        "extended": false,
+        "id": 256,
+        "name": null
+      },
+      "severity": "fail",
+      "signal": null,
+      "t_s": 12.29,
+      "until_s": 12.8
+    },
+    {
+      "id": "e3",
+      "kind": "test_step",
+      "label": "crank_engine passed",
+      "message": null,
+      "severity": "info",
+      "signal": null,
+      "t_s": 12.5,
+      "until_s": null
+    },
+    {
+      "id": "e4",
+      "kind": "test_step",
+      "label": "check_engine_running failed: EngineState != RUN",
+      "message": null,
+      "severity": "fail",
+      "signal": null,
+      "t_s": 12.6,
+      "until_s": null
+    }
+  ],
+  "triage": {
+    "bus_load": [
+      {
+        "bitrate": 500000,
+        "channel": "1",
+        "estimate_pct": 4.02,
+        "fd_frames": 0,
+        "frames": 4352,
+        "max_pct": 4.4,
+        "min_pct": 3.65,
+        "peak_pct": 4.1
+      }
+    ],
+    "dbc_used": false,
+    "duration_s": 19.99,
+    "findings": [
+      {
+        "channel": "1",
+        "count": 1,
+        "details": {
+          "cycle_ms": 10.0,
+          "cycle_source": "observed",
+          "missing_frames": 50,
+          "worst_gap_ms": 510.0
+        },
+        "extended": false,
+        "frame_indices": [
+          2768
+        ],
+        "heuristic": false,
+        "id": 256,
+        "kind": "missing",
+        "message": "0x100 missed about 50 frame(s) in 1 gap(s) (cycle 10 ms).",
+        "signal": null,
+        "timestamps": [
+          12.8
+        ]
+      }
+    ],
+    "frames": 4352,
+    "notes": [
+      "No DBC: cycle times are the observed medians; the DLC, unknown-id, counter and checksum checks need a DBC."
+    ],
+    "omitted": {
+      "findings": {},
+      "id_frames": 0,
+      "ids": 0
+    },
+    "schema_version": 1,
+    "truncated": false
+  },
+  "verdict": {
+    "cause_kind": "ecu_reset",
+    "confidence": "medium",
+    "headline": "The ECU sending 0x100 reset (a guess: no DBC), 310 ms before check_engine_running failed."
+  }
+}

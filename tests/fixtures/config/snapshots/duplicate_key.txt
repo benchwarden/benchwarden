@@ -1,0 +1,1 @@
+policy.yaml:8:1: mode: Duplicate key 'mode' (first defined on line 7). Hint: Remove one of them; YAML would otherwise silently keep the last one.

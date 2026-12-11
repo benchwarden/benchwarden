@@ -1,0 +1,240 @@
+/* BenchWarden design tokens, v0.1 (2026-10)
+ * Source of truth for every UI surface: admin console, morning report,
+ * website + free tools, docs. Never hard-code a hex value in components.
+ *
+ * Themes
+ *   :root                → light (website, tools, report, print)
+ *   [data-theme="dark"]  → dark (admin console default, terminal, social)
+ *   OS preference is honoured unless a data-theme attribute is set.
+ *
+ * Fonts are SELF-HOSTED (no Google Fonts CDN): the tools promise
+ * "Your files never leave your machine" and the console runs on localhost
+ * with no telemetry. See DESIGN.md §6.
+ */
+
+:root {
+  /* ---------- Type ---------- */
+  --bw-font-sans: "Barlow", system-ui, -apple-system, "Segoe UI", sans-serif;
+  --bw-font-condensed: "Barlow Condensed", "Arial Narrow", sans-serif;
+  --bw-font-mono: "JetBrains Mono", ui-monospace, "SF Mono", Menlo, Consolas, monospace;
+
+  /* size / line-height pairs */
+  --bw-text-display-xl: 600 72px/72px var(--bw-font-condensed);
+  --bw-text-display:    600 48px/52px var(--bw-font-condensed);
+  --bw-text-h1:         600 32px/40px var(--bw-font-sans);
+  --bw-text-h2:         600 24px/32px var(--bw-font-sans);
+  --bw-text-h3:         600 18px/26px var(--bw-font-sans);
+  --bw-text-body-lg:    400 18px/28px var(--bw-font-sans);
+  --bw-text-body:       400 15px/24px var(--bw-font-sans);
+  --bw-text-body-web:   400 16px/26px var(--bw-font-sans);
+  --bw-text-body-sm:    400 13px/20px var(--bw-font-sans);
+  --bw-text-label:      600 12px/16px var(--bw-font-condensed); /* + uppercase + tracking */
+  --bw-text-readout:    500 32px/36px var(--bw-font-mono);
+  --bw-text-mono:       400 13px/20px var(--bw-font-mono);
+  --bw-text-mono-sm:    400 12px/18px var(--bw-font-mono);
+  --bw-tracking-label: 0.08em;
+  --bw-tracking-tight: -0.01em;
+
+  /* ---------- Space (4 px base) ---------- */
+  --bw-space-1: 4px;
+  --bw-space-2: 8px;
+  --bw-space-3: 12px;
+  --bw-space-4: 16px;
+  --bw-space-5: 20px;
+  --bw-space-6: 24px;
+  --bw-space-8: 32px;
+  --bw-space-10: 40px;
+  --bw-space-12: 48px;
+  --bw-space-16: 64px;
+  --bw-space-20: 80px;
+
+  /* ---------- Shape ---------- */
+  --bw-radius-0: 0;      /* tables */
+  --bw-radius-1: 2px;    /* badges, annunciators */
+  --bw-radius-2: 4px;    /* buttons, inputs, code */
+  --bw-radius-3: 6px;    /* panels, cards */
+  --bw-radius-4: 8px;    /* dialogs: maximum */
+  --bw-border-width: 1px;
+  --bw-focus-width: 2px;
+  --bw-focus-offset: 2px;
+
+  /* ---------- Control sizes ---------- */
+  --bw-control-sm: 32px; /* dense tables, desktop only */
+  --bw-control-md: 40px; /* default */
+  --bw-control-lg: 44px; /* touch, website CTAs */
+
+  /* ---------- Layout ---------- */
+  --bw-container: 1200px;   /* website */
+  --bw-report-max: 960px;   /* morning report */
+  --bw-sidebar: 240px;      /* console */
+  --bw-topbar: 56px;        /* console */
+  --bw-gutter: 24px;
+
+  /* ---------- Motion ---------- */
+  --bw-ease-out: cubic-bezier(0.2, 0, 0, 1);
+  --bw-dur-fast: 120ms;  /* hover, press, focus */
+  --bw-dur-base: 200ms;  /* menus, drawers, toasts */
+  --bw-dur-pulse: 1.6s;  /* RUNNING dot only */
+
+  /* ---------- Brand signal: Probe (theme-independent) ---------- */
+  --bw-probe: #D4F53C;
+  --bw-probe-hover: #E3FF70;
+  --bw-probe-on: #0B0D0E;     /* text/icons on a probe fill */
+  --bw-probe-ink: #4B5E00;    /* probe as text/link on light grounds */
+  --bw-probe-line: #9BB91C;   /* 1px edge for probe fills on light grounds */
+
+  /* ---------- Latch (identical in both themes) ---------- */
+  --bw-latch: #D12E19;
+  --bw-latch-hover: #B02412;
+  --bw-latch-on: #FFFFFF;
+
+  /* ---------- LIGHT theme (default) ---------- */
+  --bw-bg: #F3F4F2;
+  --bw-surface-1: #FFFFFF;
+  --bw-surface-2: #F8F9F7;
+  --bw-surface-3: #ECEEEB;
+  --bw-border-subtle: #E3E6E3;
+  --bw-border: #D2D7D5;
+  --bw-border-strong: #A9B1AF;
+  --bw-text-1: #111416;
+  --bw-text-2: #434C51;
+  --bw-text-3: #636D72;
+  --bw-text-disabled: #A9B1AF;
+  --bw-code-bg: #F8F9F7;
+  --bw-terminal-bg: #0B0D0E;   /* terminals stay dark on light pages */
+
+  --bw-accent: var(--bw-probe);        /* fills */
+  --bw-accent-edge: var(--bw-probe-line);
+  --bw-accent-text: var(--bw-probe-ink);
+  --bw-link: var(--bw-probe-ink);
+  --bw-focus: #111416;                 /* probe ring is too faint on white; ring is ink on light */
+
+  --bw-allow: #16794B;   --bw-allow-tint: #E2F3E9;
+  --bw-deny: #BE381C;    --bw-deny-tint: #FBE5DF;
+  --bw-pending: #1C5DBD; --bw-pending-tint: #E2ECFA;
+  --bw-warn: #855600;    --bw-warn-tint: #FAEFD6;
+  --bw-unknown: #6B757B; --bw-unknown-tint: #F8F9F7;
+  --bw-running: var(--bw-probe-ink); --bw-running-tint: #F1F9CF;
+
+  --bw-shadow-overlay: 0 8px 24px rgb(17 20 22 / 0.14);
+
+  color-scheme: light;
+}
+
+/* ---------- DARK theme ---------- */
+[data-theme="dark"] {
+  --bw-bg: #0B0D0E;
+  --bw-surface-1: #111416;
+  --bw-surface-2: #171B1E;
+  --bw-surface-3: #1E2327;
+  --bw-border-subtle: #23292D;
+  --bw-border: #2F363B;
+  --bw-border-strong: #444D53;
+  --bw-text-1: #E9EDEF;
+  --bw-text-2: #A9B3B9;
+  --bw-text-3: #7D878D;
+  --bw-text-disabled: #444D53;
+  --bw-code-bg: #07090A;
+  --bw-terminal-bg: #07090A;
+
+  --bw-accent: var(--bw-probe);
+  --bw-accent-edge: var(--bw-probe);
+  --bw-accent-text: var(--bw-probe);
+  --bw-link: var(--bw-probe);
+  --bw-focus: var(--bw-probe);
+
+  --bw-allow: #4CC38A;   --bw-allow-tint: #11281D;
+  --bw-deny: #FF6A4D;    --bw-deny-tint: #2D1511;
+  --bw-pending: #6AAEFF; --bw-pending-tint: #10213A;
+  --bw-warn: #F4B740;    --bw-warn-tint: #2C220E;
+  --bw-unknown: #8A949A; --bw-unknown-tint: #171B1E;
+  --bw-running: var(--bw-probe); --bw-running-tint: #1E2327;
+
+  --bw-shadow-overlay: 0 8px 24px rgb(0 0 0 / 0.45);
+
+  color-scheme: dark;
+}
+
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) {
+    --bw-bg: #0B0D0E;
+    --bw-surface-1: #111416;
+    --bw-surface-2: #171B1E;
+    --bw-surface-3: #1E2327;
+    --bw-border-subtle: #23292D;
+    --bw-border: #2F363B;
+    --bw-border-strong: #444D53;
+    --bw-text-1: #E9EDEF;
+    --bw-text-2: #A9B3B9;
+    --bw-text-3: #7D878D;
+    --bw-text-disabled: #444D53;
+    --bw-code-bg: #07090A;
+    --bw-terminal-bg: #07090A;
+    --bw-accent: var(--bw-probe);
+    --bw-accent-edge: var(--bw-probe);
+    --bw-accent-text: var(--bw-probe);
+    --bw-link: var(--bw-probe);
+    --bw-focus: var(--bw-probe);
+    --bw-allow: #4CC38A;   --bw-allow-tint: #11281D;
+    --bw-deny: #FF6A4D;    --bw-deny-tint: #2D1511;
+    --bw-pending: #6AAEFF; --bw-pending-tint: #10213A;
+    --bw-warn: #F4B740;    --bw-warn-tint: #2C220E;
+    --bw-unknown: #8A949A; --bw-unknown-tint: #171B1E;
+    --bw-running: var(--bw-probe); --bw-running-tint: #1E2327;
+    --bw-shadow-overlay: 0 8px 24px rgb(0 0 0 / 0.45);
+    color-scheme: dark;
+  }
+}
+
+/* ---------- Light paper (scoped) ----------
+ * A document that is light only (DESIGN.md §2), shown inside a page of either theme: the report
+ * paper in the admin console. The class sets the light surface, ink, accent and state tokens on
+ * its element, so everything inside it reads as on a light page. */
+.bw-paper-light {
+  --bw-bg: #F3F4F2;
+  --bw-surface-1: #FFFFFF;
+  --bw-surface-2: #F8F9F7;
+  --bw-surface-3: #ECEEEB;
+  --bw-border-subtle: #E3E6E3;
+  --bw-border: #D2D7D5;
+  --bw-border-strong: #A9B1AF;
+  --bw-text-1: #111416;
+  --bw-text-2: #434C51;
+  --bw-text-3: #636D72;
+  --bw-text-disabled: #A9B1AF;
+  --bw-code-bg: #F8F9F7;
+  --bw-terminal-bg: #0B0D0E;
+  --bw-accent: var(--bw-probe);
+  --bw-accent-edge: var(--bw-probe-line);
+  --bw-accent-text: var(--bw-probe-ink);
+  --bw-link: var(--bw-probe-ink);
+  --bw-focus: #111416;
+  --bw-allow: #16794B;   --bw-allow-tint: #E2F3E9;
+  --bw-deny: #BE381C;    --bw-deny-tint: #FBE5DF;
+  --bw-pending: #1C5DBD; --bw-pending-tint: #E2ECFA;
+  --bw-warn: #855600;    --bw-warn-tint: #FAEFD6;
+  --bw-unknown: #6B757B; --bw-unknown-tint: #F8F9F7;
+  --bw-running: var(--bw-probe-ink); --bw-running-tint: #F1F9CF;
+  --bw-shadow-overlay: 0 8px 24px rgb(17 20 22 / 0.14);
+  color-scheme: light;
+}
+
+/* Print is always light, regardless of theme. */
+@media print {
+  :root, [data-theme="dark"] {
+    --bw-bg: #FFFFFF;
+    --bw-surface-1: #FFFFFF;
+    --bw-surface-2: #F8F9F7;
+    --bw-border-subtle: #E3E6E3;
+    --bw-border: #D2D7D5;
+    --bw-text-1: #111416;
+    --bw-text-2: #434C51;
+    --bw-text-3: #636D72;
+    --bw-allow: #16794B;   --bw-allow-tint: #E2F3E9;
+    --bw-deny: #BE381C;    --bw-deny-tint: #FBE5DF;
+    --bw-pending: #1C5DBD; --bw-pending-tint: #E2ECFA;
+    --bw-warn: #855600;    --bw-warn-tint: #FAEFD6;
+    --bw-unknown: #6B757B; --bw-unknown-tint: #F8F9F7;
+    color-scheme: light;
+  }
+}

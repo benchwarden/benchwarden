@@ -1,0 +1,16 @@
+kind: DeviceProfile
+version: 1
+id: sim_psu_30v5a
+type: psu
+vendor: BenchWarden
+model: SimPSU 30 V / 5 A (simulated)
+verified: true                 # the simulator is the reference implementation
+ratings: {voltage_max: 30.0, current_max: 5.0}
+channels: [ch1]
+identity: {query: "*IDN?"}     # the simulator answers "BenchWarden,SimPSU,SIM0001,0.1"
+scpi: null                     # sim.psu does not use SCPI templates
+native_protection:
+  ovp: false
+  ocp: true
+  readback_tolerance_v: 0.01
+  readback_tolerance_a: 0.01

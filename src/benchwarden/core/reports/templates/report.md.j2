@@ -1,0 +1,103 @@
+# Run report: {{ r.plan.name }} ({{ r.run.run_id }})
+
+| | |
+|---|---|
+| Bench | {{ r.bench.name | cell }} |
+| Plan | {{ r.plan.name }} (`{{ r.plan.hash }}`) |
+| Status | **{{ r.run.status }}**{% if r.run.error_code %} ({{ r.run.error_code }}){% endif %} |
+| Started | {{ r.run.started_at }} |
+| Finished | {{ r.run.finished_at }} |
+| Duration | {{ r.run.duration_s }} s |
+| Unattended | {{ r.run.unattended }} |
+| Started by | {{ r.run.started_by }} |
+{% for k, v in r.dut.items() %}
+| DUT {{ k | cell }} | {{ v | cell }} |
+{% endfor %}
+
+## Counts
+
+| Total | Passed | Failed | Flaky | Error | Skipped | Aborted |
+|---|---|---|---|---|---|---|
+| {{ r.counts.cases_total }} | {{ r.counts.passed }} | {{ r.counts.failed }} | {{ r.counts.flaky }} | {{ r.counts.error }} | {{ r.counts.skipped }} | {{ r.counts.aborted }} |
+
+## Cases
+
+| # | Case | Status | Classification | Attempts | Signature |
+|---|---|---|---|---|---|
+{% for c in r.cases %}
+| {{ c.idx }} | {{ c.name | cell }} | {{ c.status }} | {{ c.classification or "" }} | {{ c.attempts }} | {{ (c.signature or "")[:12] }} |
+{% endfor %}
+
+## Failure groups
+
+{% for g in r.failure_groups %}
+### {{ g.signature[:12] }}: {{ g.count }} case(s), {{ g.classification }}
+
+- Cases: {{ g.cases | join(", ") }}
+- First failing step: `{{ g.first_failing_step.id }}` ({{ g.first_failing_step.op }}), {{ g.first_failing_step.error_code }}: {{ g.first_failing_step.message }}
+- Observed: {{ g.first_failing_step.observed }}
+{% for a in g.artifacts %}
+- Artifact: `{{ a }}`
+{% endfor %}
+
+{% else %}
+No failures.
+
+{% endfor %}
+## Flaky cases
+
+{% for c in r.cases if c.status == "flaky" %}
+- {{ c.name }}: passed on attempt {{ c.attempts }}{% for f in c.attempt_failures %}; attempt {{ f.attempt }} failed at `{{ f.step_id }}` ({{ f.code }}: {{ f.message }}){% endfor +%}
+{% else %}
+None.
+{% endfor %}
+
+## Safety
+
+| Commands requested | Allowed | Denied | Approvals | Limit violations reaching hardware |
+|---|---|---|---|---|
+| {{ r.safety.commands_requested }} | {{ r.safety.commands_allowed }} | {{ r.safety.commands_denied }} | {{ r.safety.approvals }} | **{{ r.safety.limit_violations_reaching_hardware }}** |
+
+{% for code, n in r.safety.denied_by_code.items() %}
+- Denied {{ code }}: {{ n }}
+{% endfor %}
+{% for trigger, n in r.safety.safe_states.items() %}
+- Safe-state {{ trigger }}: {{ n }}
+{% endfor %}
+
+### Timeline
+
+{% for e in r.timeline %}
+- {{ e.ts }} {{ e.event }}{% if e.detail %} {{ e.detail }}{% endif +%}
+{% endfor %}
+
+## Artifacts
+
+| Path | Size | sha256 |
+|---|---|---|
+{% for a in r.artifacts %}
+| `{{ a.path | cell }}` | {{ a.size }} | `{{ a.sha256 }}` |
+{% endfor %}
+
+## CAN traces
+
+{% for path, t in r.can_traces.items() %}
+{% if t.error is defined %}
+- `{{ path }}`: not readable ({{ t.error }})
+{% else %}
+- `{{ path }}`: {{ t.frames }} frames in {{ t.duration_s }} s, {{ t.error_frames }} error frames, {{ t.gaps | length }} gaps{% if t.truncated %} (truncated){% endif +%}
+{% for i in t.per_id %}
+  - `{{ "0x%X" | format(i.id) }}`{% if i.get("channel") %} (channel {{ i.channel }}){% endif %}: {{ i.count }} frames, {{ i.rate_hz }} Hz, gap {{ i.min_gap_ms }} to {{ i.max_gap_ms }} ms
+{% endfor %}
+{% endif %}
+{% else %}
+None.
+{% endfor %}
+
+## Integrity
+
+- Bench hash: `{{ r.hashes.bench }}`
+- Policy hash: `{{ r.hashes.policy }}`
+- Audit records: {{ r.audit.seq_first }} to {{ r.audit.seq_last }}, chain head `{{ r.audit.chain_head }}`
+
+{{ disclaimer }}

@@ -1,0 +1,6 @@
+description: Interlock compares a boolean output with a relay word.
+rule: crossval.7
+file: policy.yaml
+path: interlocks[0].forbid.all[1].eq
+message: does not match that type
+severity: error

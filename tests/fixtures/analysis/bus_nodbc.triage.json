@@ -1,0 +1,81 @@
+{
+  "bus_load": [],
+  "dbc_used": false,
+  "duration_s": 1.99,
+  "findings": [
+    {
+      "channel": "1",
+      "count": 2,
+      "details": {},
+      "extended": null,
+      "frame_indices": [
+        87,
+        152
+      ],
+      "heuristic": false,
+      "id": null,
+      "kind": "error_frames",
+      "message": "2 error frame(s) on the bus.",
+      "signal": null,
+      "timestamps": [
+        0.777,
+        1.333
+      ]
+    },
+    {
+      "channel": "1",
+      "count": 1,
+      "details": {
+        "cycle_ms": 10.0,
+        "cycle_source": "observed",
+        "missing_frames": 2,
+        "worst_gap_ms": 30.0
+      },
+      "extended": false,
+      "frame_indices": [
+        58
+      ],
+      "heuristic": false,
+      "id": 256,
+      "kind": "missing",
+      "message": "0x100 missed about 2 frame(s) in 1 gap(s) (cycle 10 ms).",
+      "signal": null,
+      "timestamps": [
+        0.52
+      ]
+    },
+    {
+      "channel": "1",
+      "count": 1,
+      "details": {
+        "cycle_ms": 10.0,
+        "cycle_source": "observed",
+        "worst_gap_ms": 16.0
+      },
+      "extended": false,
+      "frame_indices": [
+        137
+      ],
+      "heuristic": false,
+      "id": 256,
+      "kind": "late",
+      "message": "0x100 arrived late 1 time(s) (a gap of 1.5 cycles or more, made up by the next frame; cycle 10 ms).",
+      "signal": null,
+      "timestamps": [
+        1.206
+      ]
+    }
+  ],
+  "frames": 228,
+  "notes": [
+    "No DBC: cycle times are the observed medians; the DLC, unknown-id, counter and checksum checks need a DBC.",
+    "No bitrate given: the bus load is not estimated."
+  ],
+  "omitted": {
+    "findings": {},
+    "id_frames": 0,
+    "ids": 0
+  },
+  "schema_version": 1,
+  "truncated": false
+}

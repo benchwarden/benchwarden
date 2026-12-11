@@ -1,0 +1,221 @@
+{
+  "$defs": {
+    "Gap": {
+      "additionalProperties": false,
+      "description": "A gap in which frames went missing.",
+      "properties": {
+        "at": {
+          "description": "Timestamp of the frame that ends the gap, s.",
+          "type": "number"
+        },
+        "channel": {
+          "description": "The trace's own channel name (Vector channels are 1-based: \"1\" is CAN 1); null when the format has none (CSV without a channel column).",
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "cycle_ms": {
+          "description": "The cycle the gap is judged against (GenMsgCycleTime, else the median gap), ms.",
+          "exclusiveMinimum": 0,
+          "type": "number"
+        },
+        "extended": {
+          "description": "True for a 29-bit (extended) identifier.",
+          "type": "boolean"
+        },
+        "gap_ms": {
+          "description": "Length of the gap, ms.",
+          "minimum": 0,
+          "type": "number"
+        },
+        "id": {
+          "description": "CAN identifier (0 to 0x7FF standard, 0 to 0x1FFFFFFF extended).",
+          "maximum": 536870911,
+          "minimum": 0,
+          "type": "integer"
+        },
+        "missing_frames": {
+          "description": "Frames missing in this gap.",
+          "minimum": 1,
+          "type": "integer"
+        }
+      },
+      "required": [
+        "id",
+        "extended",
+        "channel",
+        "at",
+        "gap_ms",
+        "cycle_ms",
+        "missing_frames"
+      ],
+      "type": "object"
+    },
+    "IdStats": {
+      "additionalProperties": false,
+      "description": "Statistics of one (channel, id, id type).",
+      "properties": {
+        "channel": {
+          "description": "The trace's own channel name (Vector channels are 1-based: \"1\" is CAN 1); null when the format has none (CSV without a channel column).",
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "count": {
+          "description": "Frames of this id.",
+          "minimum": 1,
+          "type": "integer"
+        },
+        "extended": {
+          "description": "True for a 29-bit (extended) identifier.",
+          "type": "boolean"
+        },
+        "first_ts": {
+          "description": "Timestamp of the first frame, s.",
+          "type": "number"
+        },
+        "id": {
+          "description": "CAN identifier (0 to 0x7FF standard, 0 to 0x1FFFFFFF extended).",
+          "maximum": 536870911,
+          "minimum": 0,
+          "type": "integer"
+        },
+        "last_ts": {
+          "description": "Timestamp of the last frame, s.",
+          "type": "number"
+        },
+        "max_gap_ms": {
+          "description": "Largest gap between two frames, ms; null with one frame.",
+          "minimum": 0,
+          "type": [
+            "number",
+            "null"
+          ]
+        },
+        "min_gap_ms": {
+          "description": "Smallest gap between two frames, ms; null with one frame.",
+          "minimum": 0,
+          "type": [
+            "number",
+            "null"
+          ]
+        },
+        "name": {
+          "description": "The DBC message name; null without a DBC or when the DBC does not know the id.",
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "rate_hz": {
+          "description": "(count - 1) / (last_ts - first_ts), Hz; null with one frame or a span under 1 ns.",
+          "minimum": 0,
+          "type": [
+            "number",
+            "null"
+          ]
+        }
+      },
+      "required": [
+        "id",
+        "extended",
+        "channel",
+        "count",
+        "rate_hz",
+        "min_gap_ms",
+        "max_gap_ms",
+        "first_ts",
+        "last_ts",
+        "name"
+      ],
+      "type": "object"
+    },
+    "SummaryOmitted": {
+      "additionalProperties": false,
+      "description": "What the output limits left out.",
+      "properties": {
+        "gaps": {
+          "description": "Gaps beyond Limits.max_gaps, not in gaps.",
+          "minimum": 0,
+          "type": "integer"
+        },
+        "id_frames": {
+          "description": "Frames of those keys (counted in frames).",
+          "minimum": 0,
+          "type": "integer"
+        },
+        "ids": {
+          "description": "(channel, id, id type) keys beyond Limits.max_ids, not in per_id.",
+          "minimum": 0,
+          "type": "integer"
+        }
+      },
+      "required": [
+        "ids",
+        "id_frames",
+        "gaps"
+      ],
+      "type": "object"
+    }
+  },
+  "$id": "https://benchwarden.dev/schemas/analysis/summary.schema.json",
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "additionalProperties": false,
+  "description": "Output of benchwarden.analysis summarize_trace(...).to_dict() and the data of the MCP tool can_trace_summary. Timestamps and durations in seconds rounded to 6 decimals, gaps and cycles in milliseconds rounded to 3, rates in Hz rounded to 3. Statistics are kept per (channel, id, id type).",
+  "properties": {
+    "duration_s": {
+      "description": "Seconds from the first to the last frame (error frames included).",
+      "minimum": 0,
+      "type": "number"
+    },
+    "error_frames": {
+      "description": "Error frames (not attributed to an id).",
+      "minimum": 0,
+      "type": "integer"
+    },
+    "frames": {
+      "description": "Frames read, error frames included (at most Limits.max_frames).",
+      "minimum": 0,
+      "type": "integer"
+    },
+    "gaps": {
+      "description": "Gaps in which frames went missing, by the same rule as the triage finding missing. At most Limits.max_gaps, in id order.",
+      "items": {
+        "$ref": "#/$defs/Gap"
+      },
+      "type": "array"
+    },
+    "omitted": {
+      "$ref": "#/$defs/SummaryOmitted"
+    },
+    "per_id": {
+      "description": "One entry per (channel, id, id type), ordered by id, id type, channel; at most Limits.max_ids.",
+      "items": {
+        "$ref": "#/$defs/IdStats"
+      },
+      "type": "array"
+    },
+    "schema_version": {
+      "const": 1,
+      "description": "Version of this output format; it changes when a field is removed or changes meaning."
+    },
+    "truncated": {
+      "description": "True when the trace had more than Limits.max_frames frames; the rest was not read.",
+      "type": "boolean"
+    }
+  },
+  "required": [
+    "schema_version",
+    "duration_s",
+    "frames",
+    "per_id",
+    "error_frames",
+    "gaps",
+    "truncated",
+    "omitted"
+  ],
+  "title": "CAN trace summary",
+  "type": "object"
+}

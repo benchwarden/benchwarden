@@ -1,0 +1,580 @@
+kind: Plan
+version: 1
+name: snb-revB-validation
+description: Validation plan for the SN-B Sensor Node, revision B, against SN-B-REQ version 3. It covers
+  every testable requirement except REQ-CLK-01, which is untestable because the bench has no frequency
+  counter or oscilloscope on TP_CLK. Each case starts from a cold board. The supply current limit is 0.25
+  A in every case, per the docs/requirements.md note 'Limit the supply current to 250 mA during validation.'
+  Input voltages stay within 9.0 V to 16.0 V. That is below the 16.5 V bench policy limit and the 20.0
+  V absolute maximum of U1 (BK5-1A). Where a requirement does not state an input voltage, the case uses
+  the nominal input of 12.0 V defined in docs/requirements.md.
+dut:
+  board: SN-B Sensor Node
+  revision: B
+  planned_by: benchwarden board
+unattended: true
+deadline: 30m
+defaults:
+  step_timeout: 5s
+setup:
+- psu.output:
+    device: psu1
+    channel: ch1
+    enabled: false
+cases:
+- id: REQ-PWR-01
+  description: The board operates from 9.0 V to 16.0 V input. At each end of the range, power up cold,
+    wait for the boot line, send selftest on J2 and expect SELFTEST PASS within 1000 ms.
+  steps:
+  - psu.output:
+      device: psu1
+      channel: ch1
+      enabled: false
+  - wait:
+      duration: 500ms
+  - serial.read:
+      port: console
+      duration_ms: 200
+      max_bytes: 65536
+  - psu.set:
+      device: psu1
+      channel: ch1
+      voltage: 9.0
+      current_limit: 0.25
+  - psu.output:
+      device: psu1
+      channel: ch1
+      enabled: true
+  - id: boot9
+    serial.expect:
+      port: console
+      pattern: SN-B boot ok
+      within: 1000ms
+  - serial.write:
+      port: console
+      data: selftest
+  - id: st9
+    serial.expect:
+      port: console
+      pattern: SELFTEST PASS
+      within: 1000ms
+  - psu.output:
+      device: psu1
+      channel: ch1
+      enabled: false
+  - wait:
+      duration: 500ms
+  - serial.read:
+      port: console
+      duration_ms: 200
+      max_bytes: 65536
+  - psu.set:
+      device: psu1
+      channel: ch1
+      voltage: 16.0
+      current_limit: 0.25
+  - psu.output:
+      device: psu1
+      channel: ch1
+      enabled: true
+  - id: boot16
+    serial.expect:
+      port: console
+      pattern: SN-B boot ok
+      within: 1000ms
+  - serial.write:
+      port: console
+      data: selftest
+  - id: st16
+    serial.expect:
+      port: console
+      pattern: SELFTEST PASS
+      within: 1000ms
+  - psu.output:
+      device: psu1
+      channel: ch1
+      enabled: false
+- id: REQ-PWR-02
+  description: At nominal input (12.0 V), TP_5V0 is 4.85 V to 5.15 V.
+  steps:
+  - psu.output:
+      device: psu1
+      channel: ch1
+      enabled: false
+  - wait:
+      duration: 500ms
+  - serial.read:
+      port: console
+      duration_ms: 200
+      max_bytes: 65536
+  - psu.set:
+      device: psu1
+      channel: ch1
+      voltage: 12.0
+      current_limit: 0.25
+  - psu.output:
+      device: psu1
+      channel: ch1
+      enabled: true
+  - wait:
+      duration: 1000ms
+  - id: v5v0
+    dmm.measure:
+      device: dmm1
+      point: TP_5V0
+      quantity: dc_voltage
+  - id: v5v0_min
+    assert:
+      var: v5v0.value
+      ge: 4.85
+      message: TP_5V0 below 4.85 V at 12.0 V input
+  - id: v5v0_max
+    assert:
+      var: v5v0.value
+      le: 5.15
+      message: TP_5V0 above 5.15 V at 12.0 V input
+  - psu.output:
+      device: psu1
+      channel: ch1
+      enabled: false
+- id: REQ-PWR-03
+  description: At nominal input (12.0 V), TP_3V3 is 3.20 V to 3.40 V.
+  steps:
+  - psu.output:
+      device: psu1
+      channel: ch1
+      enabled: false
+  - wait:
+      duration: 500ms
+  - serial.read:
+      port: console
+      duration_ms: 200
+      max_bytes: 65536
+  - psu.set:
+      device: psu1
+      channel: ch1
+      voltage: 12.0
+      current_limit: 0.25
+  - psu.output:
+      device: psu1
+      channel: ch1
+      enabled: true
+  - wait:
+      duration: 1000ms
+  - id: v3v3
+    dmm.measure:
+      device: dmm1
+      point: TP_3V3
+      quantity: dc_voltage
+  - id: v3v3_min
+    assert:
+      var: v3v3.value
+      ge: 3.2
+      message: TP_3V3 below 3.20 V at 12.0 V input
+  - id: v3v3_max
+    assert:
+      var: v3v3.value
+      le: 3.4
+      message: TP_3V3 above 3.40 V at 12.0 V input
+  - psu.output:
+      device: psu1
+      channel: ch1
+      enabled: false
+- id: REQ-PWR-04
+  description: At nominal input (12.0 V), in idle mode, the input current is at most 0.040 A. The board
+    is put in idle with `mode idle`, then the current is read from the PSU.
+  steps:
+  - psu.output:
+      device: psu1
+      channel: ch1
+      enabled: false
+  - wait:
+      duration: 500ms
+  - serial.read:
+      port: console
+      duration_ms: 200
+      max_bytes: 65536
+  - psu.set:
+      device: psu1
+      channel: ch1
+      voltage: 12.0
+      current_limit: 0.25
+  - psu.output:
+      device: psu1
+      channel: ch1
+      enabled: true
+  - id: boot
+    serial.expect:
+      port: console
+      pattern: SN-B boot ok
+      within: 1000ms
+  - serial.write:
+      port: console
+      data: mode idle
+  - id: idle
+    serial.expect:
+      port: console
+      pattern: MODE IDLE
+      within: 1000ms
+  - wait:
+      duration: 500ms
+  - id: i_idle
+    psu.measure:
+      device: psu1
+      channel: ch1
+      save_as: i_idle
+  - id: i_idle_max
+    assert:
+      var: i_idle.current
+      le: 0.04
+      message: Idle input current above 0.040 A at 12.0 V
+  - psu.output:
+      device: psu1
+      channel: ch1
+      enabled: false
+- id: REQ-PWR-05
+  description: At nominal input (12.0 V), in active mode, the input current is at most 0.090 A. The board
+    is put in active mode with `mode active`, then the current is read from the PSU.
+  steps:
+  - psu.output:
+      device: psu1
+      channel: ch1
+      enabled: false
+  - wait:
+      duration: 500ms
+  - serial.read:
+      port: console
+      duration_ms: 200
+      max_bytes: 65536
+  - psu.set:
+      device: psu1
+      channel: ch1
+      voltage: 12.0
+      current_limit: 0.25
+  - psu.output:
+      device: psu1
+      channel: ch1
+      enabled: true
+  - id: boot
+    serial.expect:
+      port: console
+      pattern: SN-B boot ok
+      within: 1000ms
+  - serial.write:
+      port: console
+      data: mode active
+  - id: active
+    serial.expect:
+      port: console
+      pattern: MODE ACTIVE
+      within: 1000ms
+  - wait:
+      duration: 500ms
+  - id: i_active
+    psu.measure:
+      device: psu1
+      channel: ch1
+      save_as: i_active
+  - id: i_active_max
+    assert:
+      var: i_active.current
+      le: 0.09
+      message: Active input current above 0.090 A at 12.0 V
+  - psu.output:
+      device: psu1
+      channel: ch1
+      enabled: false
+- id: REQ-PWR-06
+  description: 'At the minimum input of 9.0 V, TP_5V0 is 4.85 V to 5.15 V and TP_3V3 is 3.20 V to 3.40
+    V. At the end of the condition the board has not reset: it still answers SELFTEST PASS within 1000
+    ms.'
+  steps:
+  - psu.output:
+      device: psu1
+      channel: ch1
+      enabled: false
+  - wait:
+      duration: 500ms
+  - serial.read:
+      port: console
+      duration_ms: 200
+      max_bytes: 65536
+  - psu.set:
+      device: psu1
+      channel: ch1
+      voltage: 9.0
+      current_limit: 0.25
+  - psu.output:
+      device: psu1
+      channel: ch1
+      enabled: true
+  - wait:
+      duration: 1000ms
+  - id: v5v0
+    dmm.measure:
+      device: dmm1
+      point: TP_5V0
+      quantity: dc_voltage
+  - id: v5v0_min
+    assert:
+      var: v5v0.value
+      ge: 4.85
+      message: TP_5V0 below 4.85 V at 9.0 V input
+  - id: v5v0_max
+    assert:
+      var: v5v0.value
+      le: 5.15
+      message: TP_5V0 above 5.15 V at 9.0 V input
+  - id: v3v3
+    dmm.measure:
+      device: dmm1
+      point: TP_3V3
+      quantity: dc_voltage
+  - id: v3v3_min
+    assert:
+      var: v3v3.value
+      ge: 3.2
+      message: TP_3V3 below 3.20 V at 9.0 V input
+  - id: v3v3_max
+    assert:
+      var: v3v3.value
+      le: 3.4
+      message: TP_3V3 above 3.40 V at 9.0 V input
+  - serial.write:
+      port: console
+      data: selftest
+  - id: st
+    serial.expect:
+      port: console
+      pattern: SELFTEST PASS
+      within: 1000ms
+  - psu.output:
+      device: psu1
+      channel: ch1
+      enabled: false
+- id: REQ-PWR-07
+  description: At the maximum input of 16.0 V, TP_5V0 is 4.85 V to 5.15 V and TP_3V3 is 3.20 V to 3.40
+    V.
+  steps:
+  - psu.output:
+      device: psu1
+      channel: ch1
+      enabled: false
+  - wait:
+      duration: 500ms
+  - serial.read:
+      port: console
+      duration_ms: 200
+      max_bytes: 65536
+  - psu.set:
+      device: psu1
+      channel: ch1
+      voltage: 16.0
+      current_limit: 0.25
+  - psu.output:
+      device: psu1
+      channel: ch1
+      enabled: true
+  - wait:
+      duration: 1000ms
+  - id: v5v0
+    dmm.measure:
+      device: dmm1
+      point: TP_5V0
+      quantity: dc_voltage
+  - id: v5v0_min
+    assert:
+      var: v5v0.value
+      ge: 4.85
+      message: TP_5V0 below 4.85 V at 16.0 V input
+  - id: v5v0_max
+    assert:
+      var: v5v0.value
+      le: 5.15
+      message: TP_5V0 above 5.15 V at 16.0 V input
+  - id: v3v3
+    dmm.measure:
+      device: dmm1
+      point: TP_3V3
+      quantity: dc_voltage
+  - id: v3v3_min
+    assert:
+      var: v3v3.value
+      ge: 3.2
+      message: TP_3V3 below 3.20 V at 16.0 V input
+  - id: v3v3_max
+    assert:
+      var: v3v3.value
+      le: 3.4
+      message: TP_3V3 above 3.40 V at 16.0 V input
+  - psu.output:
+      device: psu1
+      channel: ch1
+      enabled: false
+- id: REQ-BOOT-01
+  description: Within 500 ms of power-up, the board prints `SN-B boot ok` on J2. The requirement states
+    no input voltage, so the case uses the nominal 12.0 V.
+  steps:
+  - psu.output:
+      device: psu1
+      channel: ch1
+      enabled: false
+  - wait:
+      duration: 500ms
+  - serial.read:
+      port: console
+      duration_ms: 200
+      max_bytes: 65536
+  - psu.set:
+      device: psu1
+      channel: ch1
+      voltage: 12.0
+      current_limit: 0.25
+  - psu.output:
+      device: psu1
+      channel: ch1
+      enabled: true
+  - id: boot
+    serial.expect:
+      port: console
+      pattern: SN-B boot ok
+      within: 500ms
+  - psu.output:
+      device: psu1
+      channel: ch1
+      enabled: false
+- id: REQ-SNS-01
+  description: After `selftest` on J2, the board answers `SELFTEST PASS` within 1000 ms. The requirement
+    states no input voltage, so the case uses the nominal 12.0 V.
+  steps:
+  - psu.output:
+      device: psu1
+      channel: ch1
+      enabled: false
+  - wait:
+      duration: 500ms
+  - serial.read:
+      port: console
+      duration_ms: 200
+      max_bytes: 65536
+  - psu.set:
+      device: psu1
+      channel: ch1
+      voltage: 12.0
+      current_limit: 0.25
+  - psu.output:
+      device: psu1
+      channel: ch1
+      enabled: true
+  - id: boot
+    serial.expect:
+      port: console
+      pattern: SN-B boot ok
+      within: 1000ms
+  - serial.write:
+      port: console
+      data: selftest
+  - id: st
+    serial.expect:
+      port: console
+      pattern: SELFTEST PASS
+      within: 1000ms
+  - psu.output:
+      device: psu1
+      channel: ch1
+      enabled: false
+- id: REQ-SNS-02
+  description: '`mode active` gets the answer `MODE ACTIVE` and `mode idle` gets `MODE IDLE`. The requirement
+    states no time limit, so each answer is allowed 1000 ms. It states no input voltage, so the case uses
+    the nominal 12.0 V.'
+  steps:
+  - psu.output:
+      device: psu1
+      channel: ch1
+      enabled: false
+  - wait:
+      duration: 500ms
+  - serial.read:
+      port: console
+      duration_ms: 200
+      max_bytes: 65536
+  - psu.set:
+      device: psu1
+      channel: ch1
+      voltage: 12.0
+      current_limit: 0.25
+  - psu.output:
+      device: psu1
+      channel: ch1
+      enabled: true
+  - id: boot
+    serial.expect:
+      port: console
+      pattern: SN-B boot ok
+      within: 1000ms
+  - serial.write:
+      port: console
+      data: mode active
+  - id: active
+    serial.expect:
+      port: console
+      pattern: MODE ACTIVE
+      within: 1000ms
+  - serial.write:
+      port: console
+      data: mode idle
+  - id: idle
+    serial.expect:
+      port: console
+      pattern: MODE IDLE
+      within: 1000ms
+  - psu.output:
+      device: psu1
+      channel: ch1
+      enabled: false
+- id: REQ-FW-01
+  description: After `version` on J2, the board answers `SN-B fw 2.1.0`. The requirement states no time
+    limit, so the answer is allowed 1000 ms. It states no input voltage, so the case uses the nominal
+    12.0 V.
+  steps:
+  - psu.output:
+      device: psu1
+      channel: ch1
+      enabled: false
+  - wait:
+      duration: 500ms
+  - serial.read:
+      port: console
+      duration_ms: 200
+      max_bytes: 65536
+  - psu.set:
+      device: psu1
+      channel: ch1
+      voltage: 12.0
+      current_limit: 0.25
+  - psu.output:
+      device: psu1
+      channel: ch1
+      enabled: true
+  - id: boot
+    serial.expect:
+      port: console
+      pattern: SN-B boot ok
+      within: 1000ms
+  - serial.write:
+      port: console
+      data: version
+  - id: fw
+    serial.expect:
+      port: console
+      pattern: SN-B fw 2\.1\.0
+      within: 1000ms
+  - psu.output:
+      device: psu1
+      channel: ch1
+      enabled: false
+teardown:
+- psu.output:
+    device: psu1
+    channel: ch1
+    enabled: false

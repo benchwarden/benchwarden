@@ -1,0 +1,6 @@
+description: assert refers to a variable no earlier step saved.
+rule: crossval.10
+file: plan.yaml
+path: cases[0].steps[5].assert.var
+message: no earlier step in this scope saved
+severity: error

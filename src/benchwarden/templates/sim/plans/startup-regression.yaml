@@ -1,0 +1,55 @@
+kind: Plan
+version: 1
+name: ecu-startup-regression
+description: >
+  Flash firmware 4.2.1, then power-cycle the ECU at 9, 12 and 14 V (3 times each).
+  Each cycle must produce the heartbeat frame within 500 ms and an idle current below 0.5 A.
+dut: {firmware: "4.2.1", serial_number: "SIM-0001"}
+unattended: true
+deadline: 2h
+defaults: {step_timeout: 5s}
+
+capture:
+  can: [can0]
+  psu: [{device: psu1, channel: ch1, interval: 200ms}]
+
+on_infrastructure_error: abort
+
+setup:
+  - id: flash
+    action.run: {name: flash_ecu, params: {image: firmware/fw-4.2.1.hex}}
+    timeout: 120s
+  - id: connect_kl30
+    relay.set: {device: relays, relay: K1, state: closed}
+
+cases:
+  - id: startup
+    description: Power on, expect heartbeat within 500 ms, check idle current
+    matrix: {voltage: [9.0, 12.0, 14.0]}
+    repeat: 3
+    steps:
+      - id: set_supply
+        psu.set: {device: psu1, channel: ch1, voltage: "{voltage}", current_limit: 2.0}
+      - id: power_on
+        psu.output: {device: psu1, channel: ch1, enabled: true}
+      - id: heartbeat
+        can.expect: {bus: can0, id: 0x100, within: 500ms, save_as: hb}
+      - id: settle
+        wait: {duration: 1s}
+      - id: measure_idle
+        psu.measure: {device: psu1, channel: ch1, save_as: idle}
+      - id: idle_current_ok
+        assert: {var: idle.current, lt: 0.5, message: "Idle current too high"}
+      - id: power_off
+        psu.output: {device: psu1, channel: ch1, enabled: false}
+      - id: discharge
+        wait: {duration: 500ms}
+    on_failure:
+      retry: 1
+      recover:
+        - psu.output: {device: psu1, channel: ch1, enabled: false}
+        - wait: {duration: 2s}
+
+teardown:
+  - psu.output: {device: psu1, channel: ch1, enabled: false}
+  - relay.set: {device: relays, relay: K1, state: open}

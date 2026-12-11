@@ -1,0 +1,51 @@
+# BenchWarden data directories (audit, state.db, secrets, run artifacts)
+.benchwarden/
+
+# Python
+__pycache__/
+*.py[cod]
+*.egg-info/
+build/
+dist/
+.venv/
+venv/
+
+# Tooling caches and reports
+.mypy_cache/
+.ruff_cache/
+.pytest_cache/
+.hypothesis/
+.import_linter_cache/
+.coverage
+.coverage.*
+coverage.json
+coverage.xml
+htmlcov/
+sbom*.json
+
+# Editors / OS
+.idea/
+.vscode/
+*.swp
+.DS_Store
+Thumbs.db
+mutants/
+
+# local tool binaries (emulators), see docs/EMULATION.md
+.tools/
+
+# Console (Vite): the built output under src/benchwarden/admin/ui/dist/ is committed
+console/node_modules/
+console/coverage/
+!src/benchwarden/admin/ui/dist/
+
+# Secrets and local agent state
+.env
+.env.*
+.superpowers/
+.claude/
+
+# CI and soak by-products
+.venv-*/
+requirements-runtime.txt
+soak-*.json

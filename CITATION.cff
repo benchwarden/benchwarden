@@ -1,0 +1,14 @@
+cff-version: 1.2.0
+message: If you use BenchWarden in your work, please cite it as below.
+title: "BenchWarden: an MCP server and safety runtime for AI agents operating engineering test benches"
+type: software
+authors:
+  - name: The BenchWarden Authors
+license: Apache-2.0
+version: 0.1.0rc2
+keywords:
+  - model context protocol
+  - test automation
+  - hardware-in-the-loop
+  - lab automation
+  - AI agents

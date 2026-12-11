@@ -1,0 +1,6 @@
+description: A relay without a declared safe position.
+rule: schema
+file: bench.yaml
+path: devices.relays.relays.K2.safe
+message: Missing required field 'safe'
+severity: error

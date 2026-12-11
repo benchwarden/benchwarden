@@ -1,0 +1,6 @@
+description: Interlock on a relay that does not exist.
+rule: crossval.7
+file: policy.yaml
+path: interlocks[0].forbid.all[0].state
+message: unknown state key 'relays.K9'
+severity: error

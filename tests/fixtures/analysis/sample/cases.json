@@ -1,0 +1,10 @@
+[
+  {"name": "failure_report", "trace": "trace", "drop": [], "set": {}},
+  {"name": "failure_report.no_dbc", "trace": "trace", "drop": ["dbc", "dbc_name"], "set": {}},
+  {"name": "failure_report.no_reference", "trace": "trace", "drop": ["reference", "reference_fmt", "reference_name"], "set": {}},
+  {"name": "failure_report.no_test_log", "trace": "trace", "drop": ["test_log", "test_log_fmt", "test_log_name"], "set": {}},
+  {"name": "failure_report.manual_time", "trace": "trace", "drop": ["test_log", "test_log_fmt", "test_log_name"], "set": {"failure_time_s": 12.6}},
+  {"name": "failure_report.passing", "trace": "reference", "drop": ["reference", "reference_fmt", "reference_name", "test_log", "test_log_fmt", "test_log_name"], "set": {"trace_name": "passing_run.asc"}},
+  {"name": "failure_report.busoff", "sample": "busoff", "trace": "trace", "drop": [], "set": {}},
+  {"name": "failure_report.flash", "sample": "flash", "trace": "trace", "drop": [], "set": {}}
+]

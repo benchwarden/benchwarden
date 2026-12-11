@@ -1,0 +1,6 @@
+description: expect_identity on a driver that cannot report an identity (ADR-0016).
+rule: crossval.bench
+file: bench.yaml
+path: devices.relays.expect_identity
+message: cannot report an identity
+severity: error

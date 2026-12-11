@@ -1,0 +1,6 @@
+description: allowed_executables is empty.
+rule: crossval.9
+file: bench.yaml
+path: actions.flash_ecu.allowed_executables
+message: must not be empty
+severity: error

@@ -1,0 +1,192 @@
+{
+  "bus_load": [
+    {
+      "bitrate": 500000,
+      "channel": "1",
+      "estimate_pct": 2.75,
+      "fd_frames": 0,
+      "frames": 226,
+      "max_pct": 3.02,
+      "min_pct": 2.48,
+      "peak_pct": 2.78
+    }
+  ],
+  "dbc_used": true,
+  "duration_s": 1.99,
+  "findings": [
+    {
+      "channel": "1",
+      "count": 2,
+      "details": {},
+      "extended": null,
+      "frame_indices": [
+        87,
+        152
+      ],
+      "heuristic": false,
+      "id": null,
+      "kind": "error_frames",
+      "message": "2 error frame(s) on the bus.",
+      "signal": null,
+      "timestamps": [
+        0.777,
+        1.333
+      ]
+    },
+    {
+      "channel": "1",
+      "count": 1,
+      "details": {
+        "cycle_ms": 10.0,
+        "cycle_source": "dbc",
+        "missing_frames": 2,
+        "worst_gap_ms": 30.0
+      },
+      "extended": false,
+      "frame_indices": [
+        58
+      ],
+      "heuristic": false,
+      "id": 256,
+      "kind": "missing",
+      "message": "0x100 (Heartbeat) missed about 2 frame(s) in 1 gap(s) (cycle 10 ms).",
+      "signal": null,
+      "timestamps": [
+        0.52
+      ]
+    },
+    {
+      "channel": "1",
+      "count": 1,
+      "details": {
+        "cycle_ms": 10.0,
+        "cycle_source": "dbc",
+        "worst_gap_ms": 16.0
+      },
+      "extended": false,
+      "frame_indices": [
+        137
+      ],
+      "heuristic": false,
+      "id": 256,
+      "kind": "late",
+      "message": "0x100 (Heartbeat) arrived late 1 time(s) (a gap of 1.5 cycles or more, made up by the next frame; cycle 10 ms).",
+      "signal": null,
+      "timestamps": [
+        1.206
+      ]
+    },
+    {
+      "channel": null,
+      "count": 1,
+      "details": {
+        "cycle_ms": 50.0
+      },
+      "extended": false,
+      "frame_indices": [],
+      "heuristic": false,
+      "id": 768,
+      "kind": "absent",
+      "message": "0x300 (Diag) never appeared; the DBC gives it a 50 ms cycle.",
+      "signal": null,
+      "timestamps": []
+    },
+    {
+      "channel": "1",
+      "count": 1,
+      "details": {
+        "expected": 8,
+        "observed": [
+          4
+        ]
+      },
+      "extended": false,
+      "frame_indices": [
+        79
+      ],
+      "heuristic": false,
+      "id": 512,
+      "kind": "dlc_mismatch",
+      "message": "0x200 (Status) had 1 frame(s) with a length other than the DBC's 8 bytes.",
+      "signal": null,
+      "timestamps": [
+        0.705
+      ]
+    },
+    {
+      "channel": "1",
+      "count": 3,
+      "details": {},
+      "extended": false,
+      "frame_indices": [
+        35,
+        102,
+        172
+      ],
+      "heuristic": false,
+      "id": 2024,
+      "kind": "unknown_id",
+      "message": "0x7E8 is not in the DBC (3 frame(s)).",
+      "signal": null,
+      "timestamps": [
+        0.3,
+        0.9,
+        1.5
+      ]
+    },
+    {
+      "channel": "1",
+      "count": 2,
+      "details": {
+        "bits": 4
+      },
+      "extended": false,
+      "frame_indices": [
+        58,
+        171
+      ],
+      "heuristic": true,
+      "id": 256,
+      "kind": "counter_break",
+      "message": "Heartbeat.AliveCounter skipped or repeated 2 time(s) (expected +1 per frame).",
+      "signal": "AliveCounter",
+      "timestamps": [
+        0.52,
+        1.5
+      ]
+    },
+    {
+      "channel": "1",
+      "count": 1,
+      "details": {
+        "bits": 8,
+        "longest_run": 5,
+        "min_run": 4,
+        "stuck_frames": 5
+      },
+      "extended": false,
+      "frame_indices": [
+        194
+      ],
+      "heuristic": true,
+      "id": 256,
+      "kind": "checksum_stuck",
+      "message": "Heartbeat.Checksum kept its value over 4 or more consecutive changed payloads (1 time(s)).",
+      "signal": "Checksum",
+      "timestamps": [
+        1.7
+      ]
+    }
+  ],
+  "frames": 228,
+  "notes": [
+    "Error frames are not included in the bus load."
+  ],
+  "omitted": {
+    "findings": {},
+    "id_frames": 0,
+    "ids": 0
+  },
+  "schema_version": 1,
+  "truncated": false
+}

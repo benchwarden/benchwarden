@@ -1,0 +1,2582 @@
+{
+  "$defs": {
+    "ActionRunArgs": {
+      "additionalProperties": false,
+      "properties": {
+        "name": {
+          "pattern": "^[A-Za-z][A-Za-z0-9_-]{0,31}$",
+          "title": "Name",
+          "type": "string"
+        },
+        "params": {
+          "patternProperties": {
+            "^[A-Za-z][A-Za-z0-9_-]{0,31}$": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "integer"
+                },
+                {
+                  "type": "number"
+                },
+                {
+                  "type": "boolean"
+                }
+              ]
+            }
+          },
+          "title": "Params",
+          "type": "object"
+        }
+      },
+      "required": [
+        "name"
+      ],
+      "title": "ActionRunArgs",
+      "type": "object"
+    },
+    "ActionRunStep": {
+      "additionalProperties": false,
+      "properties": {
+        "action.run": {
+          "$ref": "#/$defs/ActionRunArgs"
+        },
+        "id": {
+          "anyOf": [
+            {
+              "pattern": "^[A-Za-z][A-Za-z0-9_-]{0,31}$",
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Id"
+        },
+        "name": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Name"
+        },
+        "timeout": {
+          "anyOf": [
+            {
+              "examples": [
+                "250ms",
+                "2s",
+                "1h30m"
+              ],
+              "pattern": "^(?:(\\d+)h)?(?:(\\d+)m(?!s))?(?:(\\d+)s)?(?:(\\d+)ms)?$",
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Timeout"
+        }
+      },
+      "required": [
+        "action.run"
+      ],
+      "title": "ActionRunStep",
+      "type": "object"
+    },
+    "AssertArgs": {
+      "additionalProperties": false,
+      "properties": {
+        "eq": {
+          "anyOf": [
+            {
+              "type": "boolean"
+            },
+            {
+              "type": "integer"
+            },
+            {
+              "type": "number"
+            },
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Eq"
+        },
+        "ge": {
+          "anyOf": [
+            {
+              "type": "number"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Ge"
+        },
+        "gt": {
+          "anyOf": [
+            {
+              "type": "number"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Gt"
+        },
+        "in": {
+          "anyOf": [
+            {
+              "items": {
+                "anyOf": [
+                  {
+                    "type": "boolean"
+                  },
+                  {
+                    "type": "integer"
+                  },
+                  {
+                    "type": "number"
+                  },
+                  {
+                    "type": "string"
+                  }
+                ]
+              },
+              "type": "array"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "In"
+        },
+        "le": {
+          "anyOf": [
+            {
+              "type": "number"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Le"
+        },
+        "lt": {
+          "anyOf": [
+            {
+              "type": "number"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Lt"
+        },
+        "message": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Message"
+        },
+        "ne": {
+          "anyOf": [
+            {
+              "type": "boolean"
+            },
+            {
+              "type": "integer"
+            },
+            {
+              "type": "number"
+            },
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Ne"
+        },
+        "var": {
+          "pattern": "^[A-Za-z][A-Za-z0-9_-]{0,31}\\.[a-z_]+$",
+          "title": "Var",
+          "type": "string"
+        }
+      },
+      "required": [
+        "var"
+      ],
+      "title": "AssertArgs",
+      "type": "object"
+    },
+    "AssertStep": {
+      "additionalProperties": false,
+      "properties": {
+        "assert": {
+          "$ref": "#/$defs/AssertArgs"
+        },
+        "id": {
+          "anyOf": [
+            {
+              "pattern": "^[A-Za-z][A-Za-z0-9_-]{0,31}$",
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Id"
+        },
+        "name": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Name"
+        },
+        "timeout": {
+          "anyOf": [
+            {
+              "examples": [
+                "250ms",
+                "2s",
+                "1h30m"
+              ],
+              "pattern": "^(?:(\\d+)h)?(?:(\\d+)m(?!s))?(?:(\\d+)s)?(?:(\\d+)ms)?$",
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Timeout"
+        }
+      },
+      "required": [
+        "assert"
+      ],
+      "title": "AssertStep",
+      "type": "object"
+    },
+    "CanExpectAbsentArgs": {
+      "additionalProperties": false,
+      "oneOf": [
+        {
+          "required": [
+            "device"
+          ]
+        },
+        {
+          "required": [
+            "bus"
+          ]
+        }
+      ],
+      "properties": {
+        "bus": {
+          "pattern": "^[A-Za-z][A-Za-z0-9_-]{0,31}$",
+          "title": "Device",
+          "type": "string"
+        },
+        "device": {
+          "pattern": "^[A-Za-z][A-Za-z0-9_-]{0,31}$",
+          "title": "Device",
+          "type": "string"
+        },
+        "during": {
+          "anyOf": [
+            {
+              "pattern": "^(?:(\\d+)h)?(?:(\\d+)m(?!s))?(?:(\\d+)s)?(?:(\\d+)ms)?$",
+              "type": "string"
+            },
+            {
+              "pattern": "^\\{([A-Za-z][A-Za-z0-9_-]{0,31})\\}$",
+              "type": "string"
+            }
+          ],
+          "title": "During"
+        },
+        "id": {
+          "anyOf": [
+            {
+              "maximum": 536870911,
+              "minimum": 0,
+              "type": "integer"
+            },
+            {
+              "pattern": "^\\{([A-Za-z][A-Za-z0-9_-]{0,31})\\}$",
+              "type": "string"
+            }
+          ],
+          "title": "Id"
+        }
+      },
+      "required": [
+        "id",
+        "during"
+      ],
+      "title": "CanExpectAbsentArgs",
+      "type": "object"
+    },
+    "CanExpectAbsentStep": {
+      "additionalProperties": false,
+      "properties": {
+        "can.expect_absent": {
+          "$ref": "#/$defs/CanExpectAbsentArgs"
+        },
+        "id": {
+          "anyOf": [
+            {
+              "pattern": "^[A-Za-z][A-Za-z0-9_-]{0,31}$",
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Id"
+        },
+        "name": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Name"
+        },
+        "timeout": {
+          "anyOf": [
+            {
+              "examples": [
+                "250ms",
+                "2s",
+                "1h30m"
+              ],
+              "pattern": "^(?:(\\d+)h)?(?:(\\d+)m(?!s))?(?:(\\d+)s)?(?:(\\d+)ms)?$",
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Timeout"
+        }
+      },
+      "required": [
+        "can.expect_absent"
+      ],
+      "title": "CanExpectAbsentStep",
+      "type": "object"
+    },
+    "CanExpectArgs": {
+      "additionalProperties": false,
+      "oneOf": [
+        {
+          "required": [
+            "device"
+          ]
+        },
+        {
+          "required": [
+            "bus"
+          ]
+        }
+      ],
+      "properties": {
+        "bus": {
+          "pattern": "^[A-Za-z][A-Za-z0-9_-]{0,31}$",
+          "title": "Device",
+          "type": "string"
+        },
+        "data": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "pattern": "^\\{([A-Za-z][A-Za-z0-9_-]{0,31})\\}$",
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Data"
+        },
+        "device": {
+          "pattern": "^[A-Za-z][A-Za-z0-9_-]{0,31}$",
+          "title": "Device",
+          "type": "string"
+        },
+        "id": {
+          "anyOf": [
+            {
+              "maximum": 536870911,
+              "minimum": 0,
+              "type": "integer"
+            },
+            {
+              "pattern": "^\\{([A-Za-z][A-Za-z0-9_-]{0,31})\\}$",
+              "type": "string"
+            }
+          ],
+          "title": "Id"
+        },
+        "min_count": {
+          "anyOf": [
+            {
+              "type": "integer"
+            },
+            {
+              "pattern": "^\\{([A-Za-z][A-Za-z0-9_-]{0,31})\\}$",
+              "type": "string"
+            }
+          ],
+          "default": 1,
+          "title": "Min Count"
+        },
+        "save_as": {
+          "anyOf": [
+            {
+              "pattern": "^[A-Za-z][A-Za-z0-9_-]{0,31}$",
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Save As"
+        },
+        "within": {
+          "anyOf": [
+            {
+              "pattern": "^(?:(\\d+)h)?(?:(\\d+)m(?!s))?(?:(\\d+)s)?(?:(\\d+)ms)?$",
+              "type": "string"
+            },
+            {
+              "pattern": "^\\{([A-Za-z][A-Za-z0-9_-]{0,31})\\}$",
+              "type": "string"
+            }
+          ],
+          "title": "Within"
+        }
+      },
+      "required": [
+        "id",
+        "within"
+      ],
+      "title": "CanExpectArgs",
+      "type": "object"
+    },
+    "CanExpectStep": {
+      "additionalProperties": false,
+      "properties": {
+        "can.expect": {
+          "$ref": "#/$defs/CanExpectArgs"
+        },
+        "id": {
+          "anyOf": [
+            {
+              "pattern": "^[A-Za-z][A-Za-z0-9_-]{0,31}$",
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Id"
+        },
+        "name": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Name"
+        },
+        "timeout": {
+          "anyOf": [
+            {
+              "examples": [
+                "250ms",
+                "2s",
+                "1h30m"
+              ],
+              "pattern": "^(?:(\\d+)h)?(?:(\\d+)m(?!s))?(?:(\\d+)s)?(?:(\\d+)ms)?$",
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Timeout"
+        }
+      },
+      "required": [
+        "can.expect"
+      ],
+      "title": "CanExpectStep",
+      "type": "object"
+    },
+    "CanIdRange": {
+      "additionalProperties": false,
+      "description": "An inclusive range of CAN arbitration ids.",
+      "properties": {
+        "from": {
+          "anyOf": [
+            {
+              "maximum": 536870911,
+              "minimum": 0,
+              "type": "integer"
+            },
+            {
+              "pattern": "^0[xX][0-9A-Fa-f]+$",
+              "type": "string"
+            }
+          ],
+          "title": "From"
+        },
+        "to": {
+          "anyOf": [
+            {
+              "maximum": 536870911,
+              "minimum": 0,
+              "type": "integer"
+            },
+            {
+              "pattern": "^0[xX][0-9A-Fa-f]+$",
+              "type": "string"
+            }
+          ],
+          "title": "To"
+        }
+      },
+      "required": [
+        "from",
+        "to"
+      ],
+      "title": "CanIdRange",
+      "type": "object"
+    },
+    "CanPeriodicStartArgs": {
+      "additionalProperties": false,
+      "oneOf": [
+        {
+          "required": [
+            "device"
+          ]
+        },
+        {
+          "required": [
+            "bus"
+          ]
+        }
+      ],
+      "properties": {
+        "bus": {
+          "pattern": "^[A-Za-z][A-Za-z0-9_-]{0,31}$",
+          "title": "Device",
+          "type": "string"
+        },
+        "data": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "pattern": "^\\{([A-Za-z][A-Za-z0-9_-]{0,31})\\}$",
+              "type": "string"
+            }
+          ],
+          "title": "Data"
+        },
+        "device": {
+          "pattern": "^[A-Za-z][A-Za-z0-9_-]{0,31}$",
+          "title": "Device",
+          "type": "string"
+        },
+        "duration": {
+          "anyOf": [
+            {
+              "pattern": "^(?:(\\d+)h)?(?:(\\d+)m(?!s))?(?:(\\d+)s)?(?:(\\d+)ms)?$",
+              "type": "string"
+            },
+            {
+              "pattern": "^\\{([A-Za-z][A-Za-z0-9_-]{0,31})\\}$",
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Duration"
+        },
+        "extended": {
+          "anyOf": [
+            {
+              "type": "boolean"
+            },
+            {
+              "pattern": "^\\{([A-Za-z][A-Za-z0-9_-]{0,31})\\}$",
+              "type": "string"
+            }
+          ],
+          "default": false,
+          "title": "Extended"
+        },
+        "fd": {
+          "anyOf": [
+            {
+              "type": "boolean"
+            },
+            {
+              "pattern": "^\\{([A-Za-z][A-Za-z0-9_-]{0,31})\\}$",
+              "type": "string"
+            }
+          ],
+          "default": false,
+          "title": "Fd"
+        },
+        "id": {
+          "anyOf": [
+            {
+              "maximum": 536870911,
+              "minimum": 0,
+              "type": "integer"
+            },
+            {
+              "pattern": "^\\{([A-Za-z][A-Za-z0-9_-]{0,31})\\}$",
+              "type": "string"
+            }
+          ],
+          "title": "Id"
+        },
+        "period_ms": {
+          "anyOf": [
+            {
+              "type": "integer"
+            },
+            {
+              "pattern": "^\\{([A-Za-z][A-Za-z0-9_-]{0,31})\\}$",
+              "type": "string"
+            }
+          ],
+          "title": "Period Ms"
+        }
+      },
+      "required": [
+        "id",
+        "data",
+        "period_ms"
+      ],
+      "title": "CanPeriodicStartArgs",
+      "type": "object"
+    },
+    "CanPeriodicStartStep": {
+      "additionalProperties": false,
+      "properties": {
+        "can.periodic_start": {
+          "$ref": "#/$defs/CanPeriodicStartArgs"
+        },
+        "id": {
+          "anyOf": [
+            {
+              "pattern": "^[A-Za-z][A-Za-z0-9_-]{0,31}$",
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Id"
+        },
+        "name": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Name"
+        },
+        "timeout": {
+          "anyOf": [
+            {
+              "examples": [
+                "250ms",
+                "2s",
+                "1h30m"
+              ],
+              "pattern": "^(?:(\\d+)h)?(?:(\\d+)m(?!s))?(?:(\\d+)s)?(?:(\\d+)ms)?$",
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Timeout"
+        }
+      },
+      "required": [
+        "can.periodic_start"
+      ],
+      "title": "CanPeriodicStartStep",
+      "type": "object"
+    },
+    "CanPeriodicStopArgs": {
+      "additionalProperties": false,
+      "oneOf": [
+        {
+          "required": [
+            "device"
+          ]
+        },
+        {
+          "required": [
+            "bus"
+          ]
+        }
+      ],
+      "properties": {
+        "bus": {
+          "pattern": "^[A-Za-z][A-Za-z0-9_-]{0,31}$",
+          "title": "Device",
+          "type": "string"
+        },
+        "device": {
+          "pattern": "^[A-Za-z][A-Za-z0-9_-]{0,31}$",
+          "title": "Device",
+          "type": "string"
+        },
+        "task_id": {
+          "pattern": "^[A-Za-z][A-Za-z0-9_-]{0,31}$",
+          "title": "Task Id",
+          "type": "string"
+        }
+      },
+      "required": [
+        "task_id"
+      ],
+      "title": "CanPeriodicStopArgs",
+      "type": "object"
+    },
+    "CanPeriodicStopStep": {
+      "additionalProperties": false,
+      "properties": {
+        "can.periodic_stop": {
+          "$ref": "#/$defs/CanPeriodicStopArgs"
+        },
+        "id": {
+          "anyOf": [
+            {
+              "pattern": "^[A-Za-z][A-Za-z0-9_-]{0,31}$",
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Id"
+        },
+        "name": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Name"
+        },
+        "timeout": {
+          "anyOf": [
+            {
+              "examples": [
+                "250ms",
+                "2s",
+                "1h30m"
+              ],
+              "pattern": "^(?:(\\d+)h)?(?:(\\d+)m(?!s))?(?:(\\d+)s)?(?:(\\d+)ms)?$",
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Timeout"
+        }
+      },
+      "required": [
+        "can.periodic_stop"
+      ],
+      "title": "CanPeriodicStopStep",
+      "type": "object"
+    },
+    "CanReadArgs": {
+      "additionalProperties": false,
+      "oneOf": [
+        {
+          "required": [
+            "device"
+          ]
+        },
+        {
+          "required": [
+            "bus"
+          ]
+        }
+      ],
+      "properties": {
+        "bus": {
+          "pattern": "^[A-Za-z][A-Za-z0-9_-]{0,31}$",
+          "title": "Device",
+          "type": "string"
+        },
+        "device": {
+          "pattern": "^[A-Za-z][A-Za-z0-9_-]{0,31}$",
+          "title": "Device",
+          "type": "string"
+        },
+        "duration_ms": {
+          "anyOf": [
+            {
+              "type": "integer"
+            },
+            {
+              "pattern": "^\\{([A-Za-z][A-Za-z0-9_-]{0,31})\\}$",
+              "type": "string"
+            }
+          ],
+          "default": 1000,
+          "title": "Duration Ms"
+        },
+        "ids": {
+          "anyOf": [
+            {
+              "items": {
+                "oneOf": [
+                  {
+                    "anyOf": [
+                      {
+                        "maximum": 536870911,
+                        "minimum": 0,
+                        "type": "integer"
+                      },
+                      {
+                        "pattern": "^0[xX][0-9A-Fa-f]+$",
+                        "type": "string"
+                      }
+                    ]
+                  },
+                  {
+                    "$ref": "#/$defs/CanIdRange"
+                  }
+                ]
+              },
+              "type": "array"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Ids"
+        },
+        "max_frames": {
+          "anyOf": [
+            {
+              "type": "integer"
+            },
+            {
+              "pattern": "^\\{([A-Za-z][A-Za-z0-9_-]{0,31})\\}$",
+              "type": "string"
+            }
+          ],
+          "default": 50,
+          "title": "Max Frames"
+        },
+        "save_artifact": {
+          "default": false,
+          "title": "Save Artifact",
+          "type": "boolean"
+        }
+      },
+      "required": [],
+      "title": "CanReadArgs",
+      "type": "object"
+    },
+    "CanReadStep": {
+      "additionalProperties": false,
+      "properties": {
+        "can.read": {
+          "$ref": "#/$defs/CanReadArgs"
+        },
+        "id": {
+          "anyOf": [
+            {
+              "pattern": "^[A-Za-z][A-Za-z0-9_-]{0,31}$",
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Id"
+        },
+        "name": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Name"
+        },
+        "timeout": {
+          "anyOf": [
+            {
+              "examples": [
+                "250ms",
+                "2s",
+                "1h30m"
+              ],
+              "pattern": "^(?:(\\d+)h)?(?:(\\d+)m(?!s))?(?:(\\d+)s)?(?:(\\d+)ms)?$",
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Timeout"
+        }
+      },
+      "required": [
+        "can.read"
+      ],
+      "title": "CanReadStep",
+      "type": "object"
+    },
+    "CanSendArgs": {
+      "additionalProperties": false,
+      "oneOf": [
+        {
+          "required": [
+            "device"
+          ]
+        },
+        {
+          "required": [
+            "bus"
+          ]
+        }
+      ],
+      "properties": {
+        "brs": {
+          "anyOf": [
+            {
+              "type": "boolean"
+            },
+            {
+              "pattern": "^\\{([A-Za-z][A-Za-z0-9_-]{0,31})\\}$",
+              "type": "string"
+            }
+          ],
+          "default": false,
+          "title": "Brs"
+        },
+        "bus": {
+          "pattern": "^[A-Za-z][A-Za-z0-9_-]{0,31}$",
+          "title": "Device",
+          "type": "string"
+        },
+        "data": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "pattern": "^\\{([A-Za-z][A-Za-z0-9_-]{0,31})\\}$",
+              "type": "string"
+            }
+          ],
+          "title": "Data"
+        },
+        "device": {
+          "pattern": "^[A-Za-z][A-Za-z0-9_-]{0,31}$",
+          "title": "Device",
+          "type": "string"
+        },
+        "extended": {
+          "anyOf": [
+            {
+              "type": "boolean"
+            },
+            {
+              "pattern": "^\\{([A-Za-z][A-Za-z0-9_-]{0,31})\\}$",
+              "type": "string"
+            }
+          ],
+          "default": false,
+          "title": "Extended"
+        },
+        "fd": {
+          "anyOf": [
+            {
+              "type": "boolean"
+            },
+            {
+              "pattern": "^\\{([A-Za-z][A-Za-z0-9_-]{0,31})\\}$",
+              "type": "string"
+            }
+          ],
+          "default": false,
+          "title": "Fd"
+        },
+        "id": {
+          "anyOf": [
+            {
+              "maximum": 536870911,
+              "minimum": 0,
+              "type": "integer"
+            },
+            {
+              "pattern": "^\\{([A-Za-z][A-Za-z0-9_-]{0,31})\\}$",
+              "type": "string"
+            }
+          ],
+          "title": "Id"
+        }
+      },
+      "required": [
+        "id",
+        "data"
+      ],
+      "title": "CanSendArgs",
+      "type": "object"
+    },
+    "CanSendStep": {
+      "additionalProperties": false,
+      "properties": {
+        "can.send": {
+          "$ref": "#/$defs/CanSendArgs"
+        },
+        "id": {
+          "anyOf": [
+            {
+              "pattern": "^[A-Za-z][A-Za-z0-9_-]{0,31}$",
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Id"
+        },
+        "name": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Name"
+        },
+        "timeout": {
+          "anyOf": [
+            {
+              "examples": [
+                "250ms",
+                "2s",
+                "1h30m"
+              ],
+              "pattern": "^(?:(\\d+)h)?(?:(\\d+)m(?!s))?(?:(\\d+)s)?(?:(\\d+)ms)?$",
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Timeout"
+        }
+      },
+      "required": [
+        "can.send"
+      ],
+      "title": "CanSendStep",
+      "type": "object"
+    },
+    "Capture": {
+      "additionalProperties": false,
+      "properties": {
+        "can": {
+          "items": {
+            "pattern": "^[A-Za-z][A-Za-z0-9_-]{0,31}$",
+            "type": "string"
+          },
+          "title": "Can",
+          "type": "array"
+        },
+        "psu": {
+          "items": {
+            "$ref": "#/$defs/CapturePsu"
+          },
+          "title": "Psu",
+          "type": "array"
+        }
+      },
+      "title": "Capture",
+      "type": "object"
+    },
+    "CapturePsu": {
+      "additionalProperties": false,
+      "properties": {
+        "channel": {
+          "pattern": "^[A-Za-z][A-Za-z0-9_-]{0,31}$",
+          "title": "Channel",
+          "type": "string"
+        },
+        "device": {
+          "pattern": "^[A-Za-z][A-Za-z0-9_-]{0,31}$",
+          "title": "Device",
+          "type": "string"
+        },
+        "interval": {
+          "examples": [
+            "250ms",
+            "2s",
+            "1h30m"
+          ],
+          "pattern": "^(?:(\\d+)h)?(?:(\\d+)m(?!s))?(?:(\\d+)s)?(?:(\\d+)ms)?$",
+          "title": "Interval",
+          "type": "string"
+        }
+      },
+      "required": [
+        "device",
+        "channel",
+        "interval"
+      ],
+      "title": "CapturePsu",
+      "type": "object"
+    },
+    "Case": {
+      "additionalProperties": false,
+      "properties": {
+        "description": {
+          "default": "",
+          "title": "Description",
+          "type": "string"
+        },
+        "id": {
+          "pattern": "^[A-Za-z][A-Za-z0-9_-]{0,31}$",
+          "title": "Id",
+          "type": "string"
+        },
+        "matrix": {
+          "patternProperties": {
+            "^[A-Za-z][A-Za-z0-9_-]{0,31}$": {
+              "items": {
+                "anyOf": [
+                  {
+                    "type": "boolean"
+                  },
+                  {
+                    "type": "integer"
+                  },
+                  {
+                    "type": "number"
+                  },
+                  {
+                    "type": "string"
+                  }
+                ]
+              },
+              "minItems": 1,
+              "type": "array"
+            }
+          },
+          "title": "Matrix",
+          "type": "object"
+        },
+        "on_failure": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/OnFailure"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null
+        },
+        "repeat": {
+          "default": 1,
+          "minimum": 1,
+          "title": "Repeat",
+          "type": "integer"
+        },
+        "steps": {
+          "items": {
+            "oneOf": [
+              {
+                "$ref": "#/$defs/PsuSetStep"
+              },
+              {
+                "$ref": "#/$defs/PsuOutputStep"
+              },
+              {
+                "$ref": "#/$defs/PsuMeasureStep"
+              },
+              {
+                "$ref": "#/$defs/RelaySetStep"
+              },
+              {
+                "$ref": "#/$defs/CanSendStep"
+              },
+              {
+                "$ref": "#/$defs/CanPeriodicStartStep"
+              },
+              {
+                "$ref": "#/$defs/CanPeriodicStopStep"
+              },
+              {
+                "$ref": "#/$defs/CanReadStep"
+              },
+              {
+                "$ref": "#/$defs/SerialWriteStep"
+              },
+              {
+                "$ref": "#/$defs/SerialReadStep"
+              },
+              {
+                "$ref": "#/$defs/DmmMeasureStep"
+              },
+              {
+                "$ref": "#/$defs/ActionRunStep"
+              },
+              {
+                "$ref": "#/$defs/WaitStep"
+              },
+              {
+                "$ref": "#/$defs/CanExpectStep"
+              },
+              {
+                "$ref": "#/$defs/CanExpectAbsentStep"
+              },
+              {
+                "$ref": "#/$defs/SerialExpectStep"
+              },
+              {
+                "$ref": "#/$defs/AssertStep"
+              }
+            ]
+          },
+          "minItems": 1,
+          "title": "Steps",
+          "type": "array"
+        }
+      },
+      "required": [
+        "id",
+        "steps"
+      ],
+      "title": "Case",
+      "type": "object"
+    },
+    "DmmMeasureArgs": {
+      "additionalProperties": false,
+      "properties": {
+        "device": {
+          "pattern": "^[A-Za-z][A-Za-z0-9_-]{0,31}$",
+          "title": "Device",
+          "type": "string"
+        },
+        "point": {
+          "pattern": "^[A-Za-z][A-Za-z0-9_-]{0,31}$",
+          "title": "Point",
+          "type": "string"
+        },
+        "quantity": {
+          "const": "dc_voltage",
+          "title": "Quantity",
+          "type": "string"
+        },
+        "save_as": {
+          "anyOf": [
+            {
+              "pattern": "^[A-Za-z][A-Za-z0-9_-]{0,31}$",
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Save As"
+        }
+      },
+      "required": [
+        "device",
+        "point",
+        "quantity"
+      ],
+      "title": "DmmMeasureArgs",
+      "type": "object"
+    },
+    "DmmMeasureStep": {
+      "additionalProperties": false,
+      "properties": {
+        "dmm.measure": {
+          "$ref": "#/$defs/DmmMeasureArgs"
+        },
+        "id": {
+          "anyOf": [
+            {
+              "pattern": "^[A-Za-z][A-Za-z0-9_-]{0,31}$",
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Id"
+        },
+        "name": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Name"
+        },
+        "timeout": {
+          "anyOf": [
+            {
+              "examples": [
+                "250ms",
+                "2s",
+                "1h30m"
+              ],
+              "pattern": "^(?:(\\d+)h)?(?:(\\d+)m(?!s))?(?:(\\d+)s)?(?:(\\d+)ms)?$",
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Timeout"
+        }
+      },
+      "required": [
+        "dmm.measure"
+      ],
+      "title": "DmmMeasureStep",
+      "type": "object"
+    },
+    "OnFailure": {
+      "additionalProperties": false,
+      "properties": {
+        "recover": {
+          "items": {
+            "oneOf": [
+              {
+                "$ref": "#/$defs/PsuSetStep"
+              },
+              {
+                "$ref": "#/$defs/PsuOutputStep"
+              },
+              {
+                "$ref": "#/$defs/PsuMeasureStep"
+              },
+              {
+                "$ref": "#/$defs/RelaySetStep"
+              },
+              {
+                "$ref": "#/$defs/CanSendStep"
+              },
+              {
+                "$ref": "#/$defs/CanPeriodicStartStep"
+              },
+              {
+                "$ref": "#/$defs/CanPeriodicStopStep"
+              },
+              {
+                "$ref": "#/$defs/CanReadStep"
+              },
+              {
+                "$ref": "#/$defs/SerialWriteStep"
+              },
+              {
+                "$ref": "#/$defs/SerialReadStep"
+              },
+              {
+                "$ref": "#/$defs/DmmMeasureStep"
+              },
+              {
+                "$ref": "#/$defs/ActionRunStep"
+              },
+              {
+                "$ref": "#/$defs/WaitStep"
+              },
+              {
+                "$ref": "#/$defs/CanExpectStep"
+              },
+              {
+                "$ref": "#/$defs/CanExpectAbsentStep"
+              },
+              {
+                "$ref": "#/$defs/SerialExpectStep"
+              },
+              {
+                "$ref": "#/$defs/AssertStep"
+              }
+            ]
+          },
+          "title": "Recover",
+          "type": "array"
+        },
+        "retry": {
+          "default": 0,
+          "minimum": 0,
+          "title": "Retry",
+          "type": "integer"
+        }
+      },
+      "title": "OnFailure",
+      "type": "object"
+    },
+    "PlanDefaults": {
+      "additionalProperties": false,
+      "properties": {
+        "step_timeout": {
+          "examples": [
+            "250ms",
+            "2s",
+            "1h30m"
+          ],
+          "pattern": "^(?:(\\d+)h)?(?:(\\d+)m(?!s))?(?:(\\d+)s)?(?:(\\d+)ms)?$",
+          "title": "Step Timeout",
+          "type": "string"
+        }
+      },
+      "title": "PlanDefaults",
+      "type": "object"
+    },
+    "PsuMeasureArgs": {
+      "additionalProperties": false,
+      "properties": {
+        "channel": {
+          "pattern": "^[A-Za-z][A-Za-z0-9_-]{0,31}$",
+          "title": "Channel",
+          "type": "string"
+        },
+        "device": {
+          "pattern": "^[A-Za-z][A-Za-z0-9_-]{0,31}$",
+          "title": "Device",
+          "type": "string"
+        },
+        "save_as": {
+          "anyOf": [
+            {
+              "pattern": "^[A-Za-z][A-Za-z0-9_-]{0,31}$",
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Save As"
+        }
+      },
+      "required": [
+        "device",
+        "channel"
+      ],
+      "title": "PsuMeasureArgs",
+      "type": "object"
+    },
+    "PsuMeasureStep": {
+      "additionalProperties": false,
+      "properties": {
+        "id": {
+          "anyOf": [
+            {
+              "pattern": "^[A-Za-z][A-Za-z0-9_-]{0,31}$",
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Id"
+        },
+        "name": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Name"
+        },
+        "psu.measure": {
+          "$ref": "#/$defs/PsuMeasureArgs"
+        },
+        "timeout": {
+          "anyOf": [
+            {
+              "examples": [
+                "250ms",
+                "2s",
+                "1h30m"
+              ],
+              "pattern": "^(?:(\\d+)h)?(?:(\\d+)m(?!s))?(?:(\\d+)s)?(?:(\\d+)ms)?$",
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Timeout"
+        }
+      },
+      "required": [
+        "psu.measure"
+      ],
+      "title": "PsuMeasureStep",
+      "type": "object"
+    },
+    "PsuOutputArgs": {
+      "additionalProperties": false,
+      "properties": {
+        "channel": {
+          "pattern": "^[A-Za-z][A-Za-z0-9_-]{0,31}$",
+          "title": "Channel",
+          "type": "string"
+        },
+        "device": {
+          "pattern": "^[A-Za-z][A-Za-z0-9_-]{0,31}$",
+          "title": "Device",
+          "type": "string"
+        },
+        "enabled": {
+          "anyOf": [
+            {
+              "type": "boolean"
+            },
+            {
+              "pattern": "^\\{([A-Za-z][A-Za-z0-9_-]{0,31})\\}$",
+              "type": "string"
+            }
+          ],
+          "title": "Enabled"
+        }
+      },
+      "required": [
+        "device",
+        "channel",
+        "enabled"
+      ],
+      "title": "PsuOutputArgs",
+      "type": "object"
+    },
+    "PsuOutputStep": {
+      "additionalProperties": false,
+      "properties": {
+        "id": {
+          "anyOf": [
+            {
+              "pattern": "^[A-Za-z][A-Za-z0-9_-]{0,31}$",
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Id"
+        },
+        "name": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Name"
+        },
+        "psu.output": {
+          "$ref": "#/$defs/PsuOutputArgs"
+        },
+        "timeout": {
+          "anyOf": [
+            {
+              "examples": [
+                "250ms",
+                "2s",
+                "1h30m"
+              ],
+              "pattern": "^(?:(\\d+)h)?(?:(\\d+)m(?!s))?(?:(\\d+)s)?(?:(\\d+)ms)?$",
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Timeout"
+        }
+      },
+      "required": [
+        "psu.output"
+      ],
+      "title": "PsuOutputStep",
+      "type": "object"
+    },
+    "PsuSetArgs": {
+      "additionalProperties": false,
+      "properties": {
+        "channel": {
+          "pattern": "^[A-Za-z][A-Za-z0-9_-]{0,31}$",
+          "title": "Channel",
+          "type": "string"
+        },
+        "current_limit": {
+          "anyOf": [
+            {
+              "type": "number"
+            },
+            {
+              "pattern": "^\\{([A-Za-z][A-Za-z0-9_-]{0,31})\\}$",
+              "type": "string"
+            }
+          ],
+          "title": "Current Limit"
+        },
+        "device": {
+          "pattern": "^[A-Za-z][A-Za-z0-9_-]{0,31}$",
+          "title": "Device",
+          "type": "string"
+        },
+        "voltage": {
+          "anyOf": [
+            {
+              "type": "number"
+            },
+            {
+              "pattern": "^\\{([A-Za-z][A-Za-z0-9_-]{0,31})\\}$",
+              "type": "string"
+            }
+          ],
+          "title": "Voltage"
+        }
+      },
+      "required": [
+        "device",
+        "channel",
+        "voltage",
+        "current_limit"
+      ],
+      "title": "PsuSetArgs",
+      "type": "object"
+    },
+    "PsuSetStep": {
+      "additionalProperties": false,
+      "properties": {
+        "id": {
+          "anyOf": [
+            {
+              "pattern": "^[A-Za-z][A-Za-z0-9_-]{0,31}$",
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Id"
+        },
+        "name": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Name"
+        },
+        "psu.set": {
+          "$ref": "#/$defs/PsuSetArgs"
+        },
+        "timeout": {
+          "anyOf": [
+            {
+              "examples": [
+                "250ms",
+                "2s",
+                "1h30m"
+              ],
+              "pattern": "^(?:(\\d+)h)?(?:(\\d+)m(?!s))?(?:(\\d+)s)?(?:(\\d+)ms)?$",
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Timeout"
+        }
+      },
+      "required": [
+        "psu.set"
+      ],
+      "title": "PsuSetStep",
+      "type": "object"
+    },
+    "RelaySetArgs": {
+      "additionalProperties": false,
+      "properties": {
+        "device": {
+          "pattern": "^[A-Za-z][A-Za-z0-9_-]{0,31}$",
+          "title": "Device",
+          "type": "string"
+        },
+        "relay": {
+          "pattern": "^[A-Za-z][A-Za-z0-9_-]{0,31}$",
+          "title": "Relay",
+          "type": "string"
+        },
+        "state": {
+          "anyOf": [
+            {
+              "enum": [
+                "open",
+                "closed"
+              ]
+            },
+            {
+              "pattern": "^\\{([A-Za-z][A-Za-z0-9_-]{0,31})\\}$",
+              "type": "string"
+            }
+          ],
+          "title": "State"
+        }
+      },
+      "required": [
+        "device",
+        "relay",
+        "state"
+      ],
+      "title": "RelaySetArgs",
+      "type": "object"
+    },
+    "RelaySetStep": {
+      "additionalProperties": false,
+      "properties": {
+        "id": {
+          "anyOf": [
+            {
+              "pattern": "^[A-Za-z][A-Za-z0-9_-]{0,31}$",
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Id"
+        },
+        "name": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Name"
+        },
+        "relay.set": {
+          "$ref": "#/$defs/RelaySetArgs"
+        },
+        "timeout": {
+          "anyOf": [
+            {
+              "examples": [
+                "250ms",
+                "2s",
+                "1h30m"
+              ],
+              "pattern": "^(?:(\\d+)h)?(?:(\\d+)m(?!s))?(?:(\\d+)s)?(?:(\\d+)ms)?$",
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Timeout"
+        }
+      },
+      "required": [
+        "relay.set"
+      ],
+      "title": "RelaySetStep",
+      "type": "object"
+    },
+    "SerialExpectArgs": {
+      "additionalProperties": false,
+      "oneOf": [
+        {
+          "required": [
+            "device"
+          ]
+        },
+        {
+          "required": [
+            "port"
+          ]
+        }
+      ],
+      "properties": {
+        "device": {
+          "pattern": "^[A-Za-z][A-Za-z0-9_-]{0,31}$",
+          "title": "Device",
+          "type": "string"
+        },
+        "pattern": {
+          "maxLength": 200,
+          "title": "Pattern",
+          "type": "string"
+        },
+        "port": {
+          "pattern": "^[A-Za-z][A-Za-z0-9_-]{0,31}$",
+          "title": "Device",
+          "type": "string"
+        },
+        "save_as": {
+          "anyOf": [
+            {
+              "pattern": "^[A-Za-z][A-Za-z0-9_-]{0,31}$",
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Save As"
+        },
+        "within": {
+          "anyOf": [
+            {
+              "pattern": "^(?:(\\d+)h)?(?:(\\d+)m(?!s))?(?:(\\d+)s)?(?:(\\d+)ms)?$",
+              "type": "string"
+            },
+            {
+              "pattern": "^\\{([A-Za-z][A-Za-z0-9_-]{0,31})\\}$",
+              "type": "string"
+            }
+          ],
+          "title": "Within"
+        }
+      },
+      "required": [
+        "pattern",
+        "within"
+      ],
+      "title": "SerialExpectArgs",
+      "type": "object"
+    },
+    "SerialExpectStep": {
+      "additionalProperties": false,
+      "properties": {
+        "id": {
+          "anyOf": [
+            {
+              "pattern": "^[A-Za-z][A-Za-z0-9_-]{0,31}$",
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Id"
+        },
+        "name": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Name"
+        },
+        "serial.expect": {
+          "$ref": "#/$defs/SerialExpectArgs"
+        },
+        "timeout": {
+          "anyOf": [
+            {
+              "examples": [
+                "250ms",
+                "2s",
+                "1h30m"
+              ],
+              "pattern": "^(?:(\\d+)h)?(?:(\\d+)m(?!s))?(?:(\\d+)s)?(?:(\\d+)ms)?$",
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Timeout"
+        }
+      },
+      "required": [
+        "serial.expect"
+      ],
+      "title": "SerialExpectStep",
+      "type": "object"
+    },
+    "SerialReadArgs": {
+      "additionalProperties": false,
+      "oneOf": [
+        {
+          "required": [
+            "device"
+          ]
+        },
+        {
+          "required": [
+            "port"
+          ]
+        }
+      ],
+      "properties": {
+        "device": {
+          "pattern": "^[A-Za-z][A-Za-z0-9_-]{0,31}$",
+          "title": "Device",
+          "type": "string"
+        },
+        "duration_ms": {
+          "anyOf": [
+            {
+              "type": "integer"
+            },
+            {
+              "pattern": "^\\{([A-Za-z][A-Za-z0-9_-]{0,31})\\}$",
+              "type": "string"
+            }
+          ],
+          "default": 1000,
+          "title": "Duration Ms"
+        },
+        "max_bytes": {
+          "anyOf": [
+            {
+              "type": "integer"
+            },
+            {
+              "pattern": "^\\{([A-Za-z][A-Za-z0-9_-]{0,31})\\}$",
+              "type": "string"
+            }
+          ],
+          "default": 4096,
+          "title": "Max Bytes"
+        },
+        "pattern": {
+          "anyOf": [
+            {
+              "maxLength": 200,
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Pattern"
+        },
+        "port": {
+          "pattern": "^[A-Za-z][A-Za-z0-9_-]{0,31}$",
+          "title": "Device",
+          "type": "string"
+        }
+      },
+      "required": [],
+      "title": "SerialReadArgs",
+      "type": "object"
+    },
+    "SerialReadStep": {
+      "additionalProperties": false,
+      "properties": {
+        "id": {
+          "anyOf": [
+            {
+              "pattern": "^[A-Za-z][A-Za-z0-9_-]{0,31}$",
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Id"
+        },
+        "name": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Name"
+        },
+        "serial.read": {
+          "$ref": "#/$defs/SerialReadArgs"
+        },
+        "timeout": {
+          "anyOf": [
+            {
+              "examples": [
+                "250ms",
+                "2s",
+                "1h30m"
+              ],
+              "pattern": "^(?:(\\d+)h)?(?:(\\d+)m(?!s))?(?:(\\d+)s)?(?:(\\d+)ms)?$",
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Timeout"
+        }
+      },
+      "required": [
+        "serial.read"
+      ],
+      "title": "SerialReadStep",
+      "type": "object"
+    },
+    "SerialWriteArgs": {
+      "additionalProperties": false,
+      "oneOf": [
+        {
+          "required": [
+            "device"
+          ]
+        },
+        {
+          "required": [
+            "port"
+          ]
+        }
+      ],
+      "properties": {
+        "data": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "pattern": "^\\{([A-Za-z][A-Za-z0-9_-]{0,31})\\}$",
+              "type": "string"
+            }
+          ],
+          "title": "Data"
+        },
+        "device": {
+          "pattern": "^[A-Za-z][A-Za-z0-9_-]{0,31}$",
+          "title": "Device",
+          "type": "string"
+        },
+        "newline": {
+          "anyOf": [
+            {
+              "type": "boolean"
+            },
+            {
+              "pattern": "^\\{([A-Za-z][A-Za-z0-9_-]{0,31})\\}$",
+              "type": "string"
+            }
+          ],
+          "default": true,
+          "title": "Newline"
+        },
+        "port": {
+          "pattern": "^[A-Za-z][A-Za-z0-9_-]{0,31}$",
+          "title": "Device",
+          "type": "string"
+        }
+      },
+      "required": [
+        "data"
+      ],
+      "title": "SerialWriteArgs",
+      "type": "object"
+    },
+    "SerialWriteStep": {
+      "additionalProperties": false,
+      "properties": {
+        "id": {
+          "anyOf": [
+            {
+              "pattern": "^[A-Za-z][A-Za-z0-9_-]{0,31}$",
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Id"
+        },
+        "name": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Name"
+        },
+        "serial.write": {
+          "$ref": "#/$defs/SerialWriteArgs"
+        },
+        "timeout": {
+          "anyOf": [
+            {
+              "examples": [
+                "250ms",
+                "2s",
+                "1h30m"
+              ],
+              "pattern": "^(?:(\\d+)h)?(?:(\\d+)m(?!s))?(?:(\\d+)s)?(?:(\\d+)ms)?$",
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Timeout"
+        }
+      },
+      "required": [
+        "serial.write"
+      ],
+      "title": "SerialWriteStep",
+      "type": "object"
+    },
+    "WaitArgs": {
+      "additionalProperties": false,
+      "properties": {
+        "duration": {
+          "anyOf": [
+            {
+              "pattern": "^(?:(\\d+)h)?(?:(\\d+)m(?!s))?(?:(\\d+)s)?(?:(\\d+)ms)?$",
+              "type": "string"
+            },
+            {
+              "pattern": "^\\{([A-Za-z][A-Za-z0-9_-]{0,31})\\}$",
+              "type": "string"
+            }
+          ],
+          "title": "Duration"
+        }
+      },
+      "required": [
+        "duration"
+      ],
+      "title": "WaitArgs",
+      "type": "object"
+    },
+    "WaitStep": {
+      "additionalProperties": false,
+      "properties": {
+        "id": {
+          "anyOf": [
+            {
+              "pattern": "^[A-Za-z][A-Za-z0-9_-]{0,31}$",
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Id"
+        },
+        "name": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Name"
+        },
+        "timeout": {
+          "anyOf": [
+            {
+              "examples": [
+                "250ms",
+                "2s",
+                "1h30m"
+              ],
+              "pattern": "^(?:(\\d+)h)?(?:(\\d+)m(?!s))?(?:(\\d+)s)?(?:(\\d+)ms)?$",
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Timeout"
+        },
+        "wait": {
+          "$ref": "#/$defs/WaitArgs"
+        }
+      },
+      "required": [
+        "wait"
+      ],
+      "title": "WaitStep",
+      "type": "object"
+    }
+  },
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "additionalProperties": false,
+  "description": "BenchWarden Plan document (format version 1). Generated from the pydantic models; do not edit by hand. See docs/POLICY_SPEC.md.",
+  "properties": {
+    "capture": {
+      "$ref": "#/$defs/Capture"
+    },
+    "cases": {
+      "items": {
+        "$ref": "#/$defs/Case"
+      },
+      "minItems": 1,
+      "title": "Cases",
+      "type": "array"
+    },
+    "deadline": {
+      "anyOf": [
+        {
+          "examples": [
+            "250ms",
+            "2s",
+            "1h30m"
+          ],
+          "pattern": "^(?:(\\d+)h)?(?:(\\d+)m(?!s))?(?:(\\d+)s)?(?:(\\d+)ms)?$",
+          "type": "string"
+        },
+        {
+          "type": "null"
+        }
+      ],
+      "default": null,
+      "title": "Deadline"
+    },
+    "defaults": {
+      "$ref": "#/$defs/PlanDefaults"
+    },
+    "description": {
+      "default": "",
+      "title": "Description",
+      "type": "string"
+    },
+    "dut": {
+      "additionalProperties": {
+        "anyOf": [
+          {
+            "type": "string"
+          },
+          {
+            "type": "integer"
+          },
+          {
+            "type": "number"
+          },
+          {
+            "type": "boolean"
+          },
+          {
+            "type": "null"
+          }
+        ]
+      },
+      "title": "Dut",
+      "type": "object"
+    },
+    "kind": {
+      "const": "Plan",
+      "title": "Kind",
+      "type": "string"
+    },
+    "name": {
+      "pattern": "^[A-Za-z][A-Za-z0-9_-]{0,31}$",
+      "title": "Name",
+      "type": "string"
+    },
+    "on_infrastructure_error": {
+      "anyOf": [
+        {
+          "enum": [
+            "abort",
+            "continue"
+          ],
+          "type": "string"
+        },
+        {
+          "type": "null"
+        }
+      ],
+      "default": null,
+      "title": "On Infrastructure Error"
+    },
+    "setup": {
+      "items": {
+        "oneOf": [
+          {
+            "$ref": "#/$defs/PsuSetStep"
+          },
+          {
+            "$ref": "#/$defs/PsuOutputStep"
+          },
+          {
+            "$ref": "#/$defs/PsuMeasureStep"
+          },
+          {
+            "$ref": "#/$defs/RelaySetStep"
+          },
+          {
+            "$ref": "#/$defs/CanSendStep"
+          },
+          {
+            "$ref": "#/$defs/CanPeriodicStartStep"
+          },
+          {
+            "$ref": "#/$defs/CanPeriodicStopStep"
+          },
+          {
+            "$ref": "#/$defs/CanReadStep"
+          },
+          {
+            "$ref": "#/$defs/SerialWriteStep"
+          },
+          {
+            "$ref": "#/$defs/SerialReadStep"
+          },
+          {
+            "$ref": "#/$defs/DmmMeasureStep"
+          },
+          {
+            "$ref": "#/$defs/ActionRunStep"
+          },
+          {
+            "$ref": "#/$defs/WaitStep"
+          },
+          {
+            "$ref": "#/$defs/CanExpectStep"
+          },
+          {
+            "$ref": "#/$defs/CanExpectAbsentStep"
+          },
+          {
+            "$ref": "#/$defs/SerialExpectStep"
+          },
+          {
+            "$ref": "#/$defs/AssertStep"
+          }
+        ]
+      },
+      "title": "Setup",
+      "type": "array"
+    },
+    "teardown": {
+      "items": {
+        "oneOf": [
+          {
+            "$ref": "#/$defs/PsuSetStep"
+          },
+          {
+            "$ref": "#/$defs/PsuOutputStep"
+          },
+          {
+            "$ref": "#/$defs/PsuMeasureStep"
+          },
+          {
+            "$ref": "#/$defs/RelaySetStep"
+          },
+          {
+            "$ref": "#/$defs/CanSendStep"
+          },
+          {
+            "$ref": "#/$defs/CanPeriodicStartStep"
+          },
+          {
+            "$ref": "#/$defs/CanPeriodicStopStep"
+          },
+          {
+            "$ref": "#/$defs/CanReadStep"
+          },
+          {
+            "$ref": "#/$defs/SerialWriteStep"
+          },
+          {
+            "$ref": "#/$defs/SerialReadStep"
+          },
+          {
+            "$ref": "#/$defs/DmmMeasureStep"
+          },
+          {
+            "$ref": "#/$defs/ActionRunStep"
+          },
+          {
+            "$ref": "#/$defs/WaitStep"
+          },
+          {
+            "$ref": "#/$defs/CanExpectStep"
+          },
+          {
+            "$ref": "#/$defs/CanExpectAbsentStep"
+          },
+          {
+            "$ref": "#/$defs/SerialExpectStep"
+          },
+          {
+            "$ref": "#/$defs/AssertStep"
+          }
+        ]
+      },
+      "title": "Teardown",
+      "type": "array"
+    },
+    "unattended": {
+      "default": false,
+      "title": "Unattended",
+      "type": "boolean"
+    },
+    "version": {
+      "const": 1,
+      "title": "Version",
+      "type": "integer"
+    }
+  },
+  "required": [
+    "kind",
+    "version",
+    "name",
+    "cases"
+  ],
+  "title": "Plan",
+  "type": "object"
+}

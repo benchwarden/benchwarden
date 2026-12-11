@@ -1,0 +1,6 @@
+description: A placeholder embedded in a larger argv element.
+rule: crossval.9
+file: bench.yaml
+path: actions.flash_ecu.argv[3]
+message: placeholders must be whole elements
+severity: error

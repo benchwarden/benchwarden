@@ -1,0 +1,6 @@
+description: The plan deadline exceeds runs.max_duration (14h).
+rule: crossval.10
+file: plan.yaml
+path: deadline
+message: longer than the policy's runs.max_duration
+severity: error

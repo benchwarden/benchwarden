@@ -1,0 +1,1 @@
+plan.yaml:17:9: cases[0].id: 'smoke test' is not a valid identifier: start with a letter, then use letters, digits, '_' or '-', at most 32 characters. Hint: Ids start with a letter, then letters, digits, '_' or '-' (e.g. psu1, K1).

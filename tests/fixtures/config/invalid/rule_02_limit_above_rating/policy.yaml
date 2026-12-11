@@ -1,0 +1,120 @@
+kind: Policy
+version: 1
+name: sim-bench-policy
+# observe    = read-only (agents can look, not touch)
+# assisted   = actuation within limits; every plan and every 'approval: always' op needs a human
+# autonomous = pre-approved unattended runs inside time windows
+mode: assisted
+
+principals:
+  stdio-agent:  {kind: agent, role: operator}   # used when the agent spawns the server over stdio
+  claude-agent: {kind: agent, role: operator}   # HTTP token for Claude Code / other MCP clients
+  lab-admin:    {kind: human, role: admin}      # approvals, latch reset, mode changes (bootstrap admin token)
+
+session:
+  lease_ttl: 120s
+  latch_on: [lease_expired_energized, run_deadline, manual_agent]
+  # driver_fault, audit_unavailable and monitor_violation always latch
+
+approvals:
+  command_ttl: 15m
+  plan_ttl: 60m
+
+time_windows:
+  timezone: Europe/Berlin
+  windows:
+    nights_and_weekends:
+      - {days: [mon, tue, wed, thu, fri], from: "18:00", to: "07:00"}
+      - {days: [sat, sun], from: "00:00", to: "24:00"}
+    lab_hours:
+      - {days: [mon, tue, wed, thu, fri], from: "08:00", to: "18:00"}
+
+runs:
+  allow: true
+  max_duration: 14h
+  unattended: allow
+  approval: auto
+  windows: []                     # demo: runs may start any time. Real labs: [nights_and_weekends]
+  cap_deadline_to_window_end: false
+  on_infrastructure_error: abort
+
+monitor:
+  enabled: true
+  interval: 1s
+  voltage_tolerance: 0.3
+
+limits:
+  max_tool_output_bytes: 32768
+  max_plan_steps: 20000
+  max_cases: 2000
+  max_read_duration: 10s
+
+devices:
+  psu1:
+    psu.measure: {allow: true}
+    psu.set:
+      allow: true
+      channels: [ch1]
+      limits:
+        voltage: {min: 0.0, max: 34.0}
+        current_limit: {min: 0.05, max: 3.0}
+      max_step: {voltage: 6.0}        # only enforced while the output is on
+      rate_limit: {max: 60, per: 60s}
+    psu.output:
+      allow: true
+      rate_limit: {max: 60, per: 60s}
+
+  relays:
+    relay.set:
+      allow: true
+      relays:
+        K1: {allow: true}
+        K2: {allow: true}
+        K3: {allow: false}            # termination stays as wired
+        K4: {allow: true, approval: always, unattended: deny}
+
+  can0:
+    can.read: {allow: true}
+    can.send:
+      allow: true
+      ids:
+        - {from: 0x7E0, to: 0x7E7}    # diagnostics requests
+        - {from: 0x200, to: 0x2FF}    # test stimulus frames
+      extended: false
+      fd: false
+      max_dlc: 8
+      rate_limit: {max: 50, per: 1s}
+      payload_rules:
+        - {id: 0x7E0, data_prefix: "02 10 02", allow: false, note: "No programming session from agents"}
+        - {id: 0x7E0, data_prefix: "02 11", approval: always, note: "ECU reset needs a human"}
+    can.periodic_start:
+      allow: true
+      ids: [{from: 0x200, to: 0x2FF}]
+      min_period_ms: 10
+      max_tasks: 4
+    can.periodic_stop: {allow: true}
+
+  dut_console:
+    serial.read: {allow: true}
+    serial.write:
+      allow: true
+      rate_limit: {max: 10, per: 10s}
+
+  actions:
+    action.run:
+      allow: true
+      actions:
+        flash_ecu: {allow: true, approval: always}
+
+interlocks:
+  - id: no-short-while-powered
+    description: The load-short fixture relay K4 must never be closed while the PSU output is on
+    forbid:
+      all:
+        - {state: relays.K4, eq: closed}
+        - {state: psu1.ch1.output, eq: true}
+  - id: ignition-needs-battery
+    description: KL15 (K2) may only be closed while KL30 (K1) is closed
+    require:
+      when: [{state: relays.K2, eq: closed}]
+      then: [{state: relays.K1, eq: closed}]

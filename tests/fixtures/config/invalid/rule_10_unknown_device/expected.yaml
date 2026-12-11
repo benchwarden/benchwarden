@@ -1,0 +1,6 @@
+description: A plan step on a device that does not exist.
+rule: crossval.10
+file: plan.yaml
+path: setup[0].relay.set.device
+message: Unknown device 'relay_board'
+severity: error

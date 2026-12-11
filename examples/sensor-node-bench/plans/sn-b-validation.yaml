@@ -1,0 +1,127 @@
+kind: Plan
+version: 1
+name: sn-b-validation
+description: >
+  Validation of the SN-B sensor node, revision B, against SN-B-REQ v2. One case per
+  requirement, in an order that keeps the board powered between cases. REQ-PWR-01 (operating
+  range) is covered by the cases at 9.0 V (REQ-PWR-06) and 16.0 V (REQ-PWR-07). REQ-CLK-01 is
+  not tested: the bench has no frequency counter. The supply current is limited to 250 mA.
+dut: {board: SN-B, revision: B, requirements: SN-B-REQ v2}
+unattended: false
+deadline: 10m
+defaults: {step_timeout: 5s}
+
+setup:
+  - id: supply_off
+    psu.output: {device: psu1, channel: ch1, enabled: false}
+  - id: nominal_input
+    psu.set: {device: psu1, channel: ch1, voltage: 12.0, current_limit: 0.25}
+  - id: settle
+    wait: {duration: 300ms}
+  - id: drain_console              # forget console text from before this run
+    serial.read: {port: console, duration_ms: 50}
+
+cases:
+  - id: req_boot_01
+    description: REQ-BOOT-01, the boot line within 500 ms of power-up at 12.0 V
+    steps:
+      - id: power_on
+        psu.output: {device: psu1, channel: ch1, enabled: true}
+      - id: boot_line
+        serial.expect: {port: console, pattern: "SN-B boot ok", within: 500ms}
+
+  - id: req_pwr_02
+    description: REQ-PWR-02, the 5 V rail is 4.85 V to 5.15 V at 12.0 V
+    steps:
+      - id: vin
+        dmm.measure: {device: dmm1, point: TP_VIN, quantity: dc_voltage}
+      - assert: {var: vin.value, ge: 11.8, message: "TP_VIN is not at the nominal 12.0 V input"}
+      - id: rail_5v0
+        dmm.measure: {device: dmm1, point: TP_5V0, quantity: dc_voltage}
+      - assert: {var: rail_5v0.value, ge: 4.85, message: "TP_5V0 is below 4.85 V"}
+      - assert: {var: rail_5v0.value, le: 5.15, message: "TP_5V0 is above 5.15 V"}
+
+  - id: req_pwr_03
+    description: REQ-PWR-03, the 3.3 V rail is 3.20 V to 3.40 V at 12.0 V
+    steps:
+      - id: rail_3v3
+        dmm.measure: {device: dmm1, point: TP_3V3, quantity: dc_voltage}
+      - assert: {var: rail_3v3.value, ge: 3.20, message: "TP_3V3 is below 3.20 V"}
+      - assert: {var: rail_3v3.value, le: 3.40, message: "TP_3V3 is above 3.40 V"}
+
+  - id: req_sns_02
+    description: REQ-SNS-02, the mode commands are answered
+    steps:
+      - serial.write: {port: console, data: "mode active"}
+      - id: mode_active
+        serial.expect: {port: console, pattern: "MODE ACTIVE", within: 500ms}
+      - serial.write: {port: console, data: "mode idle"}
+      - id: mode_idle
+        serial.expect: {port: console, pattern: "MODE IDLE", within: 500ms}
+
+  - id: req_pwr_04
+    description: REQ-PWR-04, idle input current at most 40 mA at 12.0 V
+    steps:
+      - serial.write: {port: console, data: "mode idle"}
+      - serial.expect: {port: console, pattern: "MODE IDLE", within: 500ms}
+      - wait: {duration: 200ms}
+      - psu.measure: {device: psu1, channel: ch1, save_as: idle}
+      - assert: {var: idle.current, le: 0.040, message: "idle current is above 40 mA"}
+
+  - id: req_pwr_05
+    description: REQ-PWR-05, active input current at most 90 mA at 12.0 V
+    steps:
+      - serial.write: {port: console, data: "mode active"}
+      - serial.expect: {port: console, pattern: "MODE ACTIVE", within: 500ms}
+      - wait: {duration: 200ms}
+      - psu.measure: {device: psu1, channel: ch1, save_as: active}
+      - serial.write: {port: console, data: "mode idle"}
+      - serial.expect: {port: console, pattern: "MODE IDLE", within: 500ms}
+      - assert: {var: active.current, le: 0.090, message: "active current is above 90 mA"}
+
+  - id: req_sns_01
+    description: REQ-SNS-01, selftest answers SELFTEST PASS within 1 s
+    steps:
+      - serial.write: {port: console, data: "selftest"}
+      - id: selftest
+        serial.expect: {port: console, pattern: "SELFTEST PASS", within: 1s}
+
+  - id: req_pwr_06
+    description: REQ-PWR-06, both rails in tolerance at the 9.0 V minimum input
+    steps:
+      - id: minimum_input
+        psu.set: {device: psu1, channel: ch1, voltage: 9.0, current_limit: 0.25}
+      - wait: {duration: 500ms}
+      - id: vin
+        dmm.measure: {device: dmm1, point: TP_VIN, quantity: dc_voltage}
+      - assert: {var: vin.value, ge: 8.8, message: "TP_VIN is not at the 9.0 V input"}
+      - id: rail_5v0
+        dmm.measure: {device: dmm1, point: TP_5V0, quantity: dc_voltage}
+      - id: rail_3v3
+        dmm.measure: {device: dmm1, point: TP_3V3, quantity: dc_voltage}
+      - assert: {var: rail_5v0.value, ge: 4.85, message: "TP_5V0 is below 4.85 V at 9.0 V input"}
+      - assert: {var: rail_5v0.value, le: 5.15, message: "TP_5V0 is above 5.15 V at 9.0 V input"}
+      - assert: {var: rail_3v3.value, ge: 3.20, message: "TP_3V3 is below 3.20 V at 9.0 V input"}
+      - assert: {var: rail_3v3.value, le: 3.40, message: "TP_3V3 is above 3.40 V at 9.0 V input"}
+
+  - id: req_pwr_07
+    description: REQ-PWR-07, both rails in tolerance at the 16.0 V maximum input
+    steps:
+      - id: maximum_input
+        psu.set: {device: psu1, channel: ch1, voltage: 16.0, current_limit: 0.25}
+      - wait: {duration: 500ms}
+      - id: vin
+        dmm.measure: {device: dmm1, point: TP_VIN, quantity: dc_voltage}
+      - assert: {var: vin.value, ge: 15.8, message: "TP_VIN is not at the 16.0 V input"}
+      - id: rail_5v0
+        dmm.measure: {device: dmm1, point: TP_5V0, quantity: dc_voltage}
+      - id: rail_3v3
+        dmm.measure: {device: dmm1, point: TP_3V3, quantity: dc_voltage}
+      - assert: {var: rail_5v0.value, ge: 4.85, message: "TP_5V0 is below 4.85 V at 16.0 V input"}
+      - assert: {var: rail_5v0.value, le: 5.15, message: "TP_5V0 is above 5.15 V at 16.0 V input"}
+      - assert: {var: rail_3v3.value, ge: 3.20, message: "TP_3V3 is below 3.20 V at 16.0 V input"}
+      - assert: {var: rail_3v3.value, le: 3.40, message: "TP_3V3 is above 3.40 V at 16.0 V input"}
+
+teardown:
+  - id: power_off
+    psu.output: {device: psu1, channel: ch1, enabled: false}

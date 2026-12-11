@@ -1,0 +1,1 @@
+policy.yaml:114:19: interlocks[0].forbid.all[0].state: Interlock no-short-while-powered uses unknown state key 'relays.K44'. Hint: Keys look like psu1.ch1.output, relays.K1, can0.periodic_tasks, actions.running, actions.energizing or bench.energized.

@@ -1,0 +1,6 @@
+description: 'T-INV8-config: safe_state switches a PSU output on.'
+rule: schema
+file: bench.yaml
+path: safe_state.steps[2].params.enabled
+message: enabled must be False
+severity: error

@@ -1,0 +1,6 @@
+description: Action rule for an action bench.yaml does not declare.
+rule: crossval.1
+file: policy.yaml
+path: devices.actions.action.run.actions.erase_ecu
+message: not declared
+severity: error

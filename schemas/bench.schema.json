@@ -1,0 +1,1953 @@
+{
+  "$defs": {
+    "Action": {
+      "additionalProperties": false,
+      "description": "A declared action: an argv list (never a shell string) with typed placeholders.",
+      "properties": {
+        "allowed_executables": {
+          "items": {
+            "type": "string"
+          },
+          "title": "Allowed Executables",
+          "type": "array"
+        },
+        "argv": {
+          "items": {
+            "minLength": 1,
+            "type": "string"
+          },
+          "minItems": 1,
+          "title": "Argv",
+          "type": "array"
+        },
+        "description": {
+          "default": "",
+          "title": "Description",
+          "type": "string"
+        },
+        "energizes": {
+          "default": false,
+          "title": "Energizes",
+          "type": "boolean"
+        },
+        "env_allowlist": {
+          "items": {
+            "type": "string"
+          },
+          "title": "Env Allowlist",
+          "type": "array"
+        },
+        "params": {
+          "patternProperties": {
+            "^[A-Za-z][A-Za-z0-9_-]{0,31}$": {
+              "oneOf": [
+                {
+                  "$ref": "#/$defs/FileParam"
+                },
+                {
+                  "$ref": "#/$defs/StringParam"
+                },
+                {
+                  "$ref": "#/$defs/IntParam"
+                },
+                {
+                  "$ref": "#/$defs/FloatParam"
+                },
+                {
+                  "$ref": "#/$defs/EnumParam"
+                }
+              ]
+            }
+          },
+          "title": "Params",
+          "type": "object"
+        },
+        "timeout": {
+          "examples": [
+            "250ms",
+            "2s",
+            "1h30m"
+          ],
+          "pattern": "^(?:(\\d+)h)?(?:(\\d+)m(?!s))?(?:(\\d+)s)?(?:(\\d+)ms)?$",
+          "title": "Timeout",
+          "type": "string"
+        }
+      },
+      "required": [
+        "argv"
+      ],
+      "title": "Action",
+      "type": "object"
+    },
+    "CanBusDevice": {
+      "additionalProperties": false,
+      "properties": {
+        "allow_reads_when_disabled": {
+          "default": false,
+          "title": "Allow Reads When Disabled",
+          "type": "boolean"
+        },
+        "connection": {
+          "$ref": "#/$defs/CanConnection"
+        },
+        "dbc": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Dbc"
+        },
+        "driver": {
+          "const": "can",
+          "title": "Driver",
+          "type": "string"
+        },
+        "expect_identity": {
+          "anyOf": [
+            {
+              "maxLength": 200,
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Expect Identity"
+        },
+        "profile": {
+          "anyOf": [
+            {
+              "pattern": "^[A-Za-z][A-Za-z0-9_-]{0,31}$",
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Profile"
+        }
+      },
+      "required": [
+        "driver",
+        "connection"
+      ],
+      "title": "CanBusDevice",
+      "type": "object"
+    },
+    "CanConnection": {
+      "additionalProperties": false,
+      "properties": {
+        "app_name": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "App Name"
+        },
+        "bitrate": {
+          "anyOf": [
+            {
+              "exclusiveMinimum": 0,
+              "type": "integer"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Bitrate"
+        },
+        "channel": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "integer"
+            }
+          ],
+          "title": "Channel"
+        },
+        "data_bitrate": {
+          "anyOf": [
+            {
+              "exclusiveMinimum": 0,
+              "type": "integer"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Data Bitrate"
+        },
+        "fd": {
+          "default": false,
+          "title": "Fd",
+          "type": "boolean"
+        },
+        "interface": {
+          "minLength": 1,
+          "title": "Interface",
+          "type": "string"
+        }
+      },
+      "required": [
+        "interface",
+        "channel"
+      ],
+      "title": "CanConnection",
+      "type": "object"
+    },
+    "ChannelSpec": {
+      "additionalProperties": false,
+      "properties": {
+        "label": {
+          "default": "",
+          "title": "Label",
+          "type": "string"
+        }
+      },
+      "title": "ChannelSpec",
+      "type": "object"
+    },
+    "Connection": {
+      "additionalProperties": false,
+      "properties": {
+        "from": {
+          "minLength": 1,
+          "title": "From",
+          "type": "string"
+        },
+        "note": {
+          "default": "",
+          "title": "Note",
+          "type": "string"
+        },
+        "to": {
+          "minLength": 1,
+          "title": "To",
+          "type": "string"
+        }
+      },
+      "required": [
+        "from",
+        "to"
+      ],
+      "title": "Connection",
+      "type": "object"
+    },
+    "DmmPointSpec": {
+      "additionalProperties": false,
+      "description": "A named test point the meter reaches through its scanner (ADR-0025).",
+      "properties": {
+        "label": {
+          "default": "",
+          "title": "Label",
+          "type": "string"
+        }
+      },
+      "title": "DmmPointSpec",
+      "type": "object"
+    },
+    "EnumParam": {
+      "additionalProperties": false,
+      "properties": {
+        "description": {
+          "default": "",
+          "title": "Description",
+          "type": "string"
+        },
+        "required": {
+          "default": true,
+          "title": "Required",
+          "type": "boolean"
+        },
+        "type": {
+          "const": "enum",
+          "title": "Type",
+          "type": "string"
+        },
+        "values": {
+          "items": {
+            "type": "string"
+          },
+          "minItems": 1,
+          "title": "Values",
+          "type": "array"
+        }
+      },
+      "required": [
+        "type",
+        "values"
+      ],
+      "title": "EnumParam",
+      "type": "object"
+    },
+    "FileParam": {
+      "additionalProperties": false,
+      "properties": {
+        "allowed_dirs": {
+          "items": {
+            "type": "string"
+          },
+          "minItems": 1,
+          "title": "Allowed Dirs",
+          "type": "array"
+        },
+        "description": {
+          "default": "",
+          "title": "Description",
+          "type": "string"
+        },
+        "extensions": {
+          "items": {
+            "pattern": "^\\.[A-Za-z0-9_.-]+$",
+            "type": "string"
+          },
+          "title": "Extensions",
+          "type": "array"
+        },
+        "must_exist": {
+          "default": false,
+          "title": "Must Exist",
+          "type": "boolean"
+        },
+        "required": {
+          "default": true,
+          "title": "Required",
+          "type": "boolean"
+        },
+        "type": {
+          "const": "file",
+          "title": "Type",
+          "type": "string"
+        }
+      },
+      "required": [
+        "type",
+        "allowed_dirs"
+      ],
+      "title": "FileParam",
+      "type": "object"
+    },
+    "FloatParam": {
+      "additionalProperties": false,
+      "properties": {
+        "description": {
+          "default": "",
+          "title": "Description",
+          "type": "string"
+        },
+        "max": {
+          "anyOf": [
+            {
+              "type": "number"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Max"
+        },
+        "min": {
+          "anyOf": [
+            {
+              "type": "number"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Min"
+        },
+        "required": {
+          "default": true,
+          "title": "Required",
+          "type": "boolean"
+        },
+        "type": {
+          "const": "float",
+          "title": "Type",
+          "type": "string"
+        }
+      },
+      "required": [
+        "type"
+      ],
+      "title": "FloatParam",
+      "type": "object"
+    },
+    "IntParam": {
+      "additionalProperties": false,
+      "properties": {
+        "description": {
+          "default": "",
+          "title": "Description",
+          "type": "string"
+        },
+        "max": {
+          "anyOf": [
+            {
+              "type": "integer"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Max"
+        },
+        "min": {
+          "anyOf": [
+            {
+              "type": "integer"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Min"
+        },
+        "required": {
+          "default": true,
+          "title": "Required",
+          "type": "boolean"
+        },
+        "type": {
+          "const": "int",
+          "title": "Type",
+          "type": "string"
+        }
+      },
+      "required": [
+        "type"
+      ],
+      "title": "IntParam",
+      "type": "object"
+    },
+    "ModbusConnection": {
+      "additionalProperties": false,
+      "properties": {
+        "coil_base": {
+          "default": 0,
+          "minimum": 0,
+          "title": "Coil Base",
+          "type": "integer"
+        },
+        "host": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Host"
+        },
+        "port": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Port"
+        },
+        "transport": {
+          "enum": [
+            "rtu",
+            "tcp"
+          ],
+          "title": "Transport",
+          "type": "string"
+        },
+        "unit_id": {
+          "default": 1,
+          "maximum": 247,
+          "minimum": 0,
+          "title": "Unit Id",
+          "type": "integer"
+        }
+      },
+      "required": [
+        "transport"
+      ],
+      "title": "ModbusConnection",
+      "type": "object"
+    },
+    "ModbusRelayDevice": {
+      "additionalProperties": false,
+      "properties": {
+        "allow_reads_when_disabled": {
+          "default": false,
+          "title": "Allow Reads When Disabled",
+          "type": "boolean"
+        },
+        "connection": {
+          "$ref": "#/$defs/ModbusConnection"
+        },
+        "driver": {
+          "const": "modbus.relay",
+          "title": "Driver",
+          "type": "string"
+        },
+        "expect_identity": {
+          "anyOf": [
+            {
+              "maxLength": 200,
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Expect Identity"
+        },
+        "profile": {
+          "anyOf": [
+            {
+              "pattern": "^[A-Za-z][A-Za-z0-9_-]{0,31}$",
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Profile"
+        },
+        "relays": {
+          "minProperties": 1,
+          "patternProperties": {
+            "^[A-Za-z][A-Za-z0-9_-]{0,31}$": {
+              "$ref": "#/$defs/RelaySpec"
+            }
+          },
+          "title": "Relays",
+          "type": "object"
+        }
+      },
+      "required": [
+        "relays",
+        "driver",
+        "connection"
+      ],
+      "title": "ModbusRelayDevice",
+      "type": "object"
+    },
+    "NativeProtection": {
+      "additionalProperties": false,
+      "properties": {
+        "mode": {
+          "default": "required",
+          "enum": [
+            "required",
+            "unsupported"
+          ],
+          "title": "Mode",
+          "type": "string"
+        },
+        "ocp_margin_a": {
+          "default": 0.2,
+          "minimum": 0,
+          "title": "Ocp Margin A",
+          "type": "number"
+        },
+        "ovp_margin_v": {
+          "default": 0.5,
+          "minimum": 0,
+          "title": "Ovp Margin V",
+          "type": "number"
+        },
+        "reverify_interval": {
+          "examples": [
+            "250ms",
+            "2s",
+            "1h30m"
+          ],
+          "pattern": "^(?:(\\d+)h)?(?:(\\d+)m(?!s))?(?:(\\d+)s)?(?:(\\d+)ms)?$",
+          "title": "Reverify Interval",
+          "type": "string"
+        }
+      },
+      "title": "NativeProtection",
+      "type": "object"
+    },
+    "Notifications": {
+      "additionalProperties": false,
+      "properties": {
+        "events": {
+          "items": {
+            "enum": [
+              "approval_requested",
+              "safe_state",
+              "latched",
+              "safe_state_failed",
+              "run_finished"
+            ],
+            "type": "string"
+          },
+          "title": "Events",
+          "type": "array"
+        },
+        "webhook_url": {
+          "anyOf": [
+            {
+              "pattern": "^https?://\\S+$",
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Webhook Url"
+        }
+      },
+      "title": "Notifications",
+      "type": "object"
+    },
+    "PsuOffParams": {
+      "additionalProperties": false,
+      "properties": {
+        "enabled": {
+          "const": false,
+          "title": "Enabled",
+          "type": "boolean"
+        }
+      },
+      "required": [
+        "enabled"
+      ],
+      "title": "PsuOffParams",
+      "type": "object"
+    },
+    "RelaySafeParams": {
+      "additionalProperties": false,
+      "properties": {
+        "relay": {
+          "anyOf": [
+            {
+              "pattern": "^[A-Za-z][A-Za-z0-9_-]{0,31}$",
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Relay"
+        }
+      },
+      "title": "RelaySafeParams",
+      "type": "object"
+    },
+    "RelaySpec": {
+      "additionalProperties": false,
+      "properties": {
+        "index": {
+          "anyOf": [
+            {
+              "minimum": 0,
+              "type": "integer"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Index"
+        },
+        "label": {
+          "default": "",
+          "title": "Label",
+          "type": "string"
+        },
+        "safe": {
+          "enum": [
+            "open",
+            "closed"
+          ],
+          "title": "Safe",
+          "type": "string"
+        }
+      },
+      "required": [
+        "safe"
+      ],
+      "title": "RelaySpec",
+      "type": "object"
+    },
+    "SafeActionCancelAll": {
+      "additionalProperties": false,
+      "properties": {
+        "op": {
+          "const": "action.cancel_all",
+          "title": "Op",
+          "type": "string"
+        }
+      },
+      "required": [
+        "op"
+      ],
+      "title": "SafeActionCancelAll",
+      "type": "object"
+    },
+    "SafeCanStopAll": {
+      "additionalProperties": false,
+      "properties": {
+        "device": {
+          "pattern": "^[A-Za-z][A-Za-z0-9_-]{0,31}$",
+          "title": "Device",
+          "type": "string"
+        },
+        "op": {
+          "const": "can.periodic_stop_all",
+          "title": "Op",
+          "type": "string"
+        }
+      },
+      "required": [
+        "op",
+        "device"
+      ],
+      "title": "SafeCanStopAll",
+      "type": "object"
+    },
+    "SafePsuOutput": {
+      "additionalProperties": false,
+      "properties": {
+        "channel": {
+          "pattern": "^[A-Za-z][A-Za-z0-9_-]{0,31}$",
+          "title": "Channel",
+          "type": "string"
+        },
+        "device": {
+          "pattern": "^[A-Za-z][A-Za-z0-9_-]{0,31}$",
+          "title": "Device",
+          "type": "string"
+        },
+        "op": {
+          "const": "psu.output",
+          "title": "Op",
+          "type": "string"
+        },
+        "params": {
+          "$ref": "#/$defs/PsuOffParams"
+        }
+      },
+      "required": [
+        "op",
+        "device",
+        "channel",
+        "params"
+      ],
+      "title": "SafePsuOutput",
+      "type": "object"
+    },
+    "SafeRelaySetSafe": {
+      "additionalProperties": false,
+      "properties": {
+        "device": {
+          "pattern": "^[A-Za-z][A-Za-z0-9_-]{0,31}$",
+          "title": "Device",
+          "type": "string"
+        },
+        "op": {
+          "const": "relay.set_safe",
+          "title": "Op",
+          "type": "string"
+        },
+        "params": {
+          "$ref": "#/$defs/RelaySafeParams"
+        }
+      },
+      "required": [
+        "op",
+        "device"
+      ],
+      "title": "SafeRelaySetSafe",
+      "type": "object"
+    },
+    "SafeState": {
+      "additionalProperties": false,
+      "properties": {
+        "retries": {
+          "default": 2,
+          "minimum": 0,
+          "title": "Retries",
+          "type": "integer"
+        },
+        "step_timeout": {
+          "examples": [
+            "250ms",
+            "2s",
+            "1h30m"
+          ],
+          "pattern": "^(?:(\\d+)h)?(?:(\\d+)m(?!s))?(?:(\\d+)s)?(?:(\\d+)ms)?$",
+          "title": "Step Timeout",
+          "type": "string"
+        },
+        "steps": {
+          "items": {
+            "oneOf": [
+              {
+                "$ref": "#/$defs/SafePsuOutput"
+              },
+              {
+                "$ref": "#/$defs/SafeRelaySetSafe"
+              },
+              {
+                "$ref": "#/$defs/SafeCanStopAll"
+              },
+              {
+                "$ref": "#/$defs/SafeActionCancelAll"
+              },
+              {
+                "$ref": "#/$defs/SafeWait"
+              }
+            ]
+          },
+          "minItems": 1,
+          "title": "Steps",
+          "type": "array"
+        }
+      },
+      "required": [
+        "steps"
+      ],
+      "title": "SafeState",
+      "type": "object"
+    },
+    "SafeWait": {
+      "additionalProperties": false,
+      "properties": {
+        "op": {
+          "const": "wait",
+          "title": "Op",
+          "type": "string"
+        },
+        "params": {
+          "$ref": "#/$defs/WaitParams"
+        }
+      },
+      "required": [
+        "op",
+        "params"
+      ],
+      "title": "SafeWait",
+      "type": "object"
+    },
+    "ScpiConnection": {
+      "additionalProperties": false,
+      "properties": {
+        "backend": {
+          "default": "@py",
+          "enum": [
+            "@py",
+            "@ivi"
+          ],
+          "title": "Backend",
+          "type": "string"
+        },
+        "resource": {
+          "minLength": 1,
+          "title": "Resource",
+          "type": "string"
+        },
+        "timeout": {
+          "examples": [
+            "250ms",
+            "2s",
+            "1h30m"
+          ],
+          "pattern": "^(?:(\\d+)h)?(?:(\\d+)m(?!s))?(?:(\\d+)s)?(?:(\\d+)ms)?$",
+          "title": "Timeout",
+          "type": "string"
+        }
+      },
+      "required": [
+        "resource"
+      ],
+      "title": "ScpiConnection",
+      "type": "object"
+    },
+    "ScpiPsuDevice": {
+      "additionalProperties": false,
+      "properties": {
+        "allow_reads_when_disabled": {
+          "default": false,
+          "title": "Allow Reads When Disabled",
+          "type": "boolean"
+        },
+        "channels": {
+          "minProperties": 1,
+          "patternProperties": {
+            "^[A-Za-z][A-Za-z0-9_-]{0,31}$": {
+              "$ref": "#/$defs/ChannelSpec"
+            }
+          },
+          "title": "Channels",
+          "type": "object"
+        },
+        "connection": {
+          "$ref": "#/$defs/ScpiConnection"
+        },
+        "driver": {
+          "const": "scpi.psu",
+          "title": "Driver",
+          "type": "string"
+        },
+        "expect_identity": {
+          "anyOf": [
+            {
+              "maxLength": 200,
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Expect Identity"
+        },
+        "native_protection": {
+          "$ref": "#/$defs/NativeProtection"
+        },
+        "profile": {
+          "pattern": "^[A-Za-z][A-Za-z0-9_-]{0,31}$",
+          "title": "Profile",
+          "type": "string"
+        }
+      },
+      "required": [
+        "profile",
+        "channels",
+        "driver",
+        "connection"
+      ],
+      "title": "ScpiPsuDevice",
+      "type": "object"
+    },
+    "SerialConnection": {
+      "additionalProperties": false,
+      "properties": {
+        "baudrate": {
+          "default": 115200,
+          "exclusiveMinimum": 0,
+          "title": "Baudrate",
+          "type": "integer"
+        },
+        "port": {
+          "minLength": 1,
+          "title": "Port",
+          "type": "string"
+        },
+        "timeout": {
+          "examples": [
+            "250ms",
+            "2s",
+            "1h30m"
+          ],
+          "pattern": "^(?:(\\d+)h)?(?:(\\d+)m(?!s))?(?:(\\d+)s)?(?:(\\d+)ms)?$",
+          "title": "Timeout",
+          "type": "string"
+        }
+      },
+      "required": [
+        "port"
+      ],
+      "title": "SerialConnection",
+      "type": "object"
+    },
+    "SerialDevice": {
+      "additionalProperties": false,
+      "properties": {
+        "allow_reads_when_disabled": {
+          "default": false,
+          "title": "Allow Reads When Disabled",
+          "type": "boolean"
+        },
+        "connection": {
+          "$ref": "#/$defs/SerialConnection"
+        },
+        "driver": {
+          "const": "serial",
+          "title": "Driver",
+          "type": "string"
+        },
+        "expect_identity": {
+          "anyOf": [
+            {
+              "maxLength": 200,
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Expect Identity"
+        },
+        "profile": {
+          "anyOf": [
+            {
+              "pattern": "^[A-Za-z][A-Za-z0-9_-]{0,31}$",
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Profile"
+        }
+      },
+      "required": [
+        "driver",
+        "connection"
+      ],
+      "title": "SerialDevice",
+      "type": "object"
+    },
+    "SimBoardPower": {
+      "additionalProperties": false,
+      "properties": {
+        "channel": {
+          "pattern": "^[A-Za-z][A-Za-z0-9_-]{0,31}$",
+          "title": "Channel",
+          "type": "string"
+        },
+        "psu": {
+          "pattern": "^[A-Za-z][A-Za-z0-9_-]{0,31}$",
+          "title": "Psu",
+          "type": "string"
+        },
+        "relay": {
+          "anyOf": [
+            {
+              "pattern": "^[A-Za-z][A-Za-z0-9_-]{0,31}\\.[A-Za-z][A-Za-z0-9_-]{0,31}$",
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Relay"
+        }
+      },
+      "required": [
+        "psu",
+        "channel"
+      ],
+      "title": "SimBoardPower",
+      "type": "object"
+    },
+    "SimCanConnection": {
+      "additionalProperties": false,
+      "properties": {
+        "channel": {
+          "minLength": 1,
+          "title": "Channel",
+          "type": "string"
+        }
+      },
+      "required": [
+        "channel"
+      ],
+      "title": "SimCanConnection",
+      "type": "object"
+    },
+    "SimCanDevice": {
+      "additionalProperties": false,
+      "properties": {
+        "allow_reads_when_disabled": {
+          "default": false,
+          "title": "Allow Reads When Disabled",
+          "type": "boolean"
+        },
+        "connection": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/SimCanConnection"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null
+        },
+        "dbc": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Dbc"
+        },
+        "driver": {
+          "const": "sim.can",
+          "title": "Driver",
+          "type": "string"
+        },
+        "expect_identity": {
+          "anyOf": [
+            {
+              "maxLength": 200,
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Expect Identity"
+        },
+        "profile": {
+          "anyOf": [
+            {
+              "pattern": "^[A-Za-z][A-Za-z0-9_-]{0,31}$",
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Profile"
+        }
+      },
+      "required": [
+        "driver"
+      ],
+      "title": "SimCanDevice",
+      "type": "object"
+    },
+    "SimDmmDevice": {
+      "additionalProperties": false,
+      "properties": {
+        "allow_reads_when_disabled": {
+          "default": false,
+          "title": "Allow Reads When Disabled",
+          "type": "boolean"
+        },
+        "driver": {
+          "const": "sim.dmm",
+          "title": "Driver",
+          "type": "string"
+        },
+        "expect_identity": {
+          "anyOf": [
+            {
+              "maxLength": 200,
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Expect Identity"
+        },
+        "points": {
+          "minProperties": 1,
+          "patternProperties": {
+            "^[A-Za-z][A-Za-z0-9_-]{0,31}$": {
+              "$ref": "#/$defs/DmmPointSpec"
+            }
+          },
+          "title": "Points",
+          "type": "object"
+        }
+      },
+      "required": [
+        "points",
+        "driver"
+      ],
+      "title": "SimDmmDevice",
+      "type": "object"
+    },
+    "SimEcuConfig": {
+      "additionalProperties": false,
+      "properties": {
+        "boot_delay": {
+          "examples": [
+            "250ms",
+            "2s",
+            "1h30m"
+          ],
+          "pattern": "^(?:(\\d+)h)?(?:(\\d+)m(?!s))?(?:(\\d+)s)?(?:(\\d+)ms)?$",
+          "title": "Boot Delay",
+          "type": "string"
+        },
+        "can": {
+          "pattern": "^[A-Za-z][A-Za-z0-9_-]{0,31}$",
+          "title": "Can",
+          "type": "string"
+        },
+        "diag_request_id": {
+          "anyOf": [
+            {
+              "maximum": 536870911,
+              "minimum": 0,
+              "type": "integer"
+            },
+            {
+              "pattern": "^0[xX][0-9A-Fa-f]+$",
+              "type": "string"
+            }
+          ],
+          "default": 2016,
+          "title": "Diag Request Id"
+        },
+        "diag_response_id": {
+          "anyOf": [
+            {
+              "maximum": 536870911,
+              "minimum": 0,
+              "type": "integer"
+            },
+            {
+              "pattern": "^0[xX][0-9A-Fa-f]+$",
+              "type": "string"
+            }
+          ],
+          "default": 2024,
+          "title": "Diag Response Id"
+        },
+        "faults": {
+          "$ref": "#/$defs/SimEcuFaults"
+        },
+        "heartbeat_id": {
+          "anyOf": [
+            {
+              "maximum": 536870911,
+              "minimum": 0,
+              "type": "integer"
+            },
+            {
+              "pattern": "^0[xX][0-9A-Fa-f]+$",
+              "type": "string"
+            }
+          ],
+          "default": 256,
+          "title": "Heartbeat Id"
+        },
+        "heartbeat_period": {
+          "examples": [
+            "250ms",
+            "2s",
+            "1h30m"
+          ],
+          "pattern": "^(?:(\\d+)h)?(?:(\\d+)m(?!s))?(?:(\\d+)s)?(?:(\\d+)ms)?$",
+          "title": "Heartbeat Period",
+          "type": "string"
+        },
+        "idle_current_a": {
+          "default": 0.12,
+          "minimum": 0,
+          "title": "Idle Current A",
+          "type": "number"
+        },
+        "operating_voltage": {
+          "$ref": "#/$defs/VoltageRange"
+        },
+        "power": {
+          "$ref": "#/$defs/SimEcuPower"
+        },
+        "run_current_a": {
+          "default": 0.35,
+          "minimum": 0,
+          "title": "Run Current A",
+          "type": "number"
+        },
+        "serial": {
+          "anyOf": [
+            {
+              "pattern": "^[A-Za-z][A-Za-z0-9_-]{0,31}$",
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Serial"
+        }
+      },
+      "required": [
+        "can",
+        "power"
+      ],
+      "title": "SimEcuConfig",
+      "type": "object"
+    },
+    "SimEcuDevice": {
+      "additionalProperties": false,
+      "description": "A simulated world device: it has no operations and cannot be referenced by policy.",
+      "properties": {
+        "driver": {
+          "const": "sim.ecu",
+          "title": "Driver",
+          "type": "string"
+        },
+        "sim": {
+          "$ref": "#/$defs/SimEcuConfig"
+        }
+      },
+      "required": [
+        "driver",
+        "sim"
+      ],
+      "title": "SimEcuDevice",
+      "type": "object"
+    },
+    "SimEcuFaults": {
+      "additionalProperties": false,
+      "properties": {
+        "brownout_below_v": {
+          "anyOf": [
+            {
+              "minimum": 0,
+              "type": "number"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Brownout Below V"
+        },
+        "brownout_fail_every": {
+          "default": 0,
+          "minimum": 0,
+          "title": "Brownout Fail Every",
+          "type": "integer"
+        },
+        "brownout_fail_rate": {
+          "default": 0.0,
+          "maximum": 1,
+          "minimum": 0,
+          "title": "Brownout Fail Rate",
+          "type": "number"
+        },
+        "no_boot": {
+          "default": false,
+          "title": "No Boot",
+          "type": "boolean"
+        },
+        "overcurrent": {
+          "default": false,
+          "title": "Overcurrent",
+          "type": "boolean"
+        },
+        "seed": {
+          "default": 0,
+          "title": "Seed",
+          "type": "integer"
+        },
+        "stuck_heartbeat": {
+          "default": false,
+          "title": "Stuck Heartbeat",
+          "type": "boolean"
+        }
+      },
+      "title": "SimEcuFaults",
+      "type": "object"
+    },
+    "SimEcuPower": {
+      "additionalProperties": false,
+      "properties": {
+        "channel": {
+          "pattern": "^[A-Za-z][A-Za-z0-9_-]{0,31}$",
+          "title": "Channel",
+          "type": "string"
+        },
+        "psu": {
+          "pattern": "^[A-Za-z][A-Za-z0-9_-]{0,31}$",
+          "title": "Psu",
+          "type": "string"
+        },
+        "relay": {
+          "pattern": "^[A-Za-z][A-Za-z0-9_-]{0,31}\\.[A-Za-z][A-Za-z0-9_-]{0,31}$",
+          "title": "Relay",
+          "type": "string"
+        }
+      },
+      "required": [
+        "psu",
+        "channel",
+        "relay"
+      ],
+      "title": "SimEcuPower",
+      "type": "object"
+    },
+    "SimFirmware": {
+      "additionalProperties": false,
+      "description": "Real firmware in an emulator stands in for the board's microcontroller (ADR-0029). The\nrails and currents stay modelled; the emulator process is the board's digital half, started\nwith the board's power and killed with it.",
+      "properties": {
+        "argv": {
+          "anyOf": [
+            {
+              "items": {
+                "minLength": 1,
+                "type": "string"
+              },
+              "type": "array"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Argv"
+        },
+        "boot_timeout": {
+          "examples": [
+            "250ms",
+            "2s",
+            "1h30m"
+          ],
+          "pattern": "^(?:(\\d+)h)?(?:(\\d+)m(?!s))?(?:(\\d+)s)?(?:(\\d+)ms)?$",
+          "title": "Boot Timeout",
+          "type": "string"
+        },
+        "chip": {
+          "default": "esp32",
+          "pattern": "^[A-Za-z][A-Za-z0-9_-]{0,31}$",
+          "title": "Chip",
+          "type": "string"
+        },
+        "emulator": {
+          "default": "qemu",
+          "enum": [
+            "qemu",
+            "esp-emu"
+          ],
+          "title": "Emulator",
+          "type": "string"
+        },
+        "executable": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Executable"
+        },
+        "image": {
+          "minLength": 1,
+          "title": "Image",
+          "type": "string"
+        }
+      },
+      "required": [
+        "image"
+      ],
+      "title": "SimFirmware",
+      "type": "object"
+    },
+    "SimPsuDevice": {
+      "additionalProperties": false,
+      "properties": {
+        "allow_reads_when_disabled": {
+          "default": false,
+          "title": "Allow Reads When Disabled",
+          "type": "boolean"
+        },
+        "channels": {
+          "minProperties": 1,
+          "patternProperties": {
+            "^[A-Za-z][A-Za-z0-9_-]{0,31}$": {
+              "$ref": "#/$defs/ChannelSpec"
+            }
+          },
+          "title": "Channels",
+          "type": "object"
+        },
+        "driver": {
+          "const": "sim.psu",
+          "title": "Driver",
+          "type": "string"
+        },
+        "expect_identity": {
+          "anyOf": [
+            {
+              "maxLength": 200,
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Expect Identity"
+        },
+        "native_protection": {
+          "$ref": "#/$defs/NativeProtection"
+        },
+        "profile": {
+          "pattern": "^[A-Za-z][A-Za-z0-9_-]{0,31}$",
+          "title": "Profile",
+          "type": "string"
+        }
+      },
+      "required": [
+        "profile",
+        "channels",
+        "driver"
+      ],
+      "title": "SimPsuDevice",
+      "type": "object"
+    },
+    "SimRelayDevice": {
+      "additionalProperties": false,
+      "properties": {
+        "allow_reads_when_disabled": {
+          "default": false,
+          "title": "Allow Reads When Disabled",
+          "type": "boolean"
+        },
+        "driver": {
+          "const": "sim.relay",
+          "title": "Driver",
+          "type": "string"
+        },
+        "expect_identity": {
+          "anyOf": [
+            {
+              "maxLength": 200,
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Expect Identity"
+        },
+        "profile": {
+          "anyOf": [
+            {
+              "pattern": "^[A-Za-z][A-Za-z0-9_-]{0,31}$",
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Profile"
+        },
+        "relays": {
+          "minProperties": 1,
+          "patternProperties": {
+            "^[A-Za-z][A-Za-z0-9_-]{0,31}$": {
+              "$ref": "#/$defs/RelaySpec"
+            }
+          },
+          "title": "Relays",
+          "type": "object"
+        }
+      },
+      "required": [
+        "relays",
+        "driver"
+      ],
+      "title": "SimRelayDevice",
+      "type": "object"
+    },
+    "SimSensorNodeConfig": {
+      "additionalProperties": false,
+      "description": "Wiring of the simulated SN-B sensor node; its behaviour is fixed (ADR-0025), unless real\nfirmware runs its microcontroller in an emulator (ADR-0029).",
+      "properties": {
+        "dmm": {
+          "anyOf": [
+            {
+              "pattern": "^[A-Za-z][A-Za-z0-9_-]{0,31}$",
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Dmm"
+        },
+        "firmware": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/SimFirmware"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null
+        },
+        "power": {
+          "$ref": "#/$defs/SimBoardPower"
+        },
+        "seed": {
+          "default": 0,
+          "title": "Seed",
+          "type": "integer"
+        },
+        "serial": {
+          "anyOf": [
+            {
+              "pattern": "^[A-Za-z][A-Za-z0-9_-]{0,31}$",
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Serial"
+        },
+        "variant": {
+          "default": "rev-b",
+          "enum": [
+            "rev-b",
+            "rev-c"
+          ],
+          "title": "Variant",
+          "type": "string"
+        }
+      },
+      "required": [
+        "power"
+      ],
+      "title": "SimSensorNodeConfig",
+      "type": "object"
+    },
+    "SimSensorNodeDevice": {
+      "additionalProperties": false,
+      "description": "The simulated SN-B sensor node board: a world device like sim.ecu (ADR-0025).",
+      "properties": {
+        "driver": {
+          "const": "sim.sensor_node",
+          "title": "Driver",
+          "type": "string"
+        },
+        "sim": {
+          "$ref": "#/$defs/SimSensorNodeConfig"
+        }
+      },
+      "required": [
+        "driver",
+        "sim"
+      ],
+      "title": "SimSensorNodeDevice",
+      "type": "object"
+    },
+    "SimSerialDevice": {
+      "additionalProperties": false,
+      "properties": {
+        "allow_reads_when_disabled": {
+          "default": false,
+          "title": "Allow Reads When Disabled",
+          "type": "boolean"
+        },
+        "driver": {
+          "const": "sim.serial",
+          "title": "Driver",
+          "type": "string"
+        },
+        "expect_identity": {
+          "anyOf": [
+            {
+              "maxLength": 200,
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Expect Identity"
+        },
+        "profile": {
+          "anyOf": [
+            {
+              "pattern": "^[A-Za-z][A-Za-z0-9_-]{0,31}$",
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Profile"
+        }
+      },
+      "required": [
+        "driver"
+      ],
+      "title": "SimSerialDevice",
+      "type": "object"
+    },
+    "StringParam": {
+      "additionalProperties": false,
+      "properties": {
+        "allow_leading_dash": {
+          "default": false,
+          "title": "Allow Leading Dash",
+          "type": "boolean"
+        },
+        "description": {
+          "default": "",
+          "title": "Description",
+          "type": "string"
+        },
+        "max_length": {
+          "default": 256,
+          "maximum": 4096,
+          "minimum": 1,
+          "title": "Max Length",
+          "type": "integer"
+        },
+        "pattern": {
+          "anyOf": [
+            {
+              "maxLength": 200,
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Pattern"
+        },
+        "required": {
+          "default": true,
+          "title": "Required",
+          "type": "boolean"
+        },
+        "type": {
+          "const": "string",
+          "title": "Type",
+          "type": "string"
+        }
+      },
+      "required": [
+        "type"
+      ],
+      "title": "StringParam",
+      "type": "object"
+    },
+    "VoltageRange": {
+      "additionalProperties": false,
+      "properties": {
+        "max": {
+          "exclusiveMinimum": 0,
+          "title": "Max",
+          "type": "number"
+        },
+        "min": {
+          "minimum": 0,
+          "title": "Min",
+          "type": "number"
+        }
+      },
+      "required": [
+        "min",
+        "max"
+      ],
+      "title": "VoltageRange",
+      "type": "object"
+    },
+    "WaitParams": {
+      "additionalProperties": false,
+      "properties": {
+        "duration": {
+          "examples": [
+            "250ms",
+            "2s",
+            "1h30m"
+          ],
+          "pattern": "^(?:(\\d+)h)?(?:(\\d+)m(?!s))?(?:(\\d+)s)?(?:(\\d+)ms)?$",
+          "title": "Duration",
+          "type": "string"
+        }
+      },
+      "required": [
+        "duration"
+      ],
+      "title": "WaitParams",
+      "type": "object"
+    }
+  },
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "additionalProperties": false,
+  "description": "BenchWarden Bench document (format version 1). Generated from the pydantic models; do not edit by hand. See docs/POLICY_SPEC.md.",
+  "properties": {
+    "actions": {
+      "patternProperties": {
+        "^[A-Za-z][A-Za-z0-9_-]{0,31}$": {
+          "$ref": "#/$defs/Action"
+        }
+      },
+      "title": "Actions",
+      "type": "object"
+    },
+    "connections": {
+      "items": {
+        "$ref": "#/$defs/Connection"
+      },
+      "title": "Connections",
+      "type": "array"
+    },
+    "description": {
+      "default": "",
+      "title": "Description",
+      "type": "string"
+    },
+    "devices": {
+      "minProperties": 1,
+      "patternProperties": {
+        "^[A-Za-z][A-Za-z0-9_-]{0,31}$": {
+          "oneOf": [
+            {
+              "$ref": "#/$defs/SimPsuDevice"
+            },
+            {
+              "$ref": "#/$defs/ScpiPsuDevice"
+            },
+            {
+              "$ref": "#/$defs/SimRelayDevice"
+            },
+            {
+              "$ref": "#/$defs/ModbusRelayDevice"
+            },
+            {
+              "$ref": "#/$defs/SimCanDevice"
+            },
+            {
+              "$ref": "#/$defs/CanBusDevice"
+            },
+            {
+              "$ref": "#/$defs/SimSerialDevice"
+            },
+            {
+              "$ref": "#/$defs/SerialDevice"
+            },
+            {
+              "$ref": "#/$defs/SimDmmDevice"
+            },
+            {
+              "$ref": "#/$defs/SimEcuDevice"
+            },
+            {
+              "$ref": "#/$defs/SimSensorNodeDevice"
+            }
+          ]
+        }
+      },
+      "title": "Devices",
+      "type": "object"
+    },
+    "dut": {
+      "additionalProperties": {
+        "anyOf": [
+          {
+            "type": "string"
+          },
+          {
+            "type": "integer"
+          },
+          {
+            "type": "number"
+          },
+          {
+            "type": "boolean"
+          },
+          {
+            "type": "null"
+          }
+        ]
+      },
+      "title": "Dut",
+      "type": "object"
+    },
+    "kind": {
+      "const": "Bench",
+      "title": "Kind",
+      "type": "string"
+    },
+    "name": {
+      "pattern": "^[A-Za-z][A-Za-z0-9_-]{0,31}$",
+      "title": "Name",
+      "type": "string"
+    },
+    "notifications": {
+      "$ref": "#/$defs/Notifications"
+    },
+    "safe_state": {
+      "$ref": "#/$defs/SafeState"
+    },
+    "timezone": {
+      "anyOf": [
+        {
+          "examples": [
+            "Europe/Berlin",
+            "UTC"
+          ],
+          "type": "string"
+        },
+        {
+          "type": "null"
+        }
+      ],
+      "default": null,
+      "title": "Timezone"
+    },
+    "version": {
+      "const": 1,
+      "title": "Version",
+      "type": "integer"
+    }
+  },
+  "required": [
+    "kind",
+    "version",
+    "name",
+    "devices",
+    "safe_state"
+  ],
+  "title": "Bench",
+  "type": "object"
+}

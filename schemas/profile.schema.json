@@ -1,0 +1,286 @@
+{
+  "$defs": {
+    "Identity": {
+      "additionalProperties": false,
+      "properties": {
+        "query": {
+          "minLength": 1,
+          "title": "Query",
+          "type": "string"
+        }
+      },
+      "required": [
+        "query"
+      ],
+      "title": "Identity",
+      "type": "object"
+    },
+    "NativeProtectionCaps": {
+      "additionalProperties": false,
+      "properties": {
+        "ocp": {
+          "title": "Ocp",
+          "type": "boolean"
+        },
+        "ovp": {
+          "title": "Ovp",
+          "type": "boolean"
+        },
+        "readback_tolerance_a": {
+          "default": 0.02,
+          "minimum": 0,
+          "title": "Readback Tolerance A",
+          "type": "number"
+        },
+        "readback_tolerance_v": {
+          "default": 0.05,
+          "minimum": 0,
+          "title": "Readback Tolerance V",
+          "type": "number"
+        }
+      },
+      "required": [
+        "ovp",
+        "ocp"
+      ],
+      "title": "NativeProtectionCaps",
+      "type": "object"
+    },
+    "Ratings": {
+      "additionalProperties": false,
+      "properties": {
+        "current_max": {
+          "exclusiveMinimum": 0,
+          "title": "Current Max",
+          "type": "number"
+        },
+        "voltage_max": {
+          "exclusiveMinimum": 0,
+          "title": "Voltage Max",
+          "type": "number"
+        }
+      },
+      "required": [
+        "voltage_max",
+        "current_max"
+      ],
+      "title": "Ratings",
+      "type": "object"
+    },
+    "ScpiTemplates": {
+      "additionalProperties": false,
+      "description": "SCPI command templates. Only `{value}` and `{index}` may be used (with format specs).",
+      "properties": {
+        "get_current_setpoint": {
+          "title": "Get Current Setpoint",
+          "type": "string"
+        },
+        "get_ocp": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Get Ocp"
+        },
+        "get_output": {
+          "title": "Get Output",
+          "type": "string"
+        },
+        "get_ovp": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Get Ovp"
+        },
+        "get_protection_tripped": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Get Protection Tripped"
+        },
+        "get_voltage_setpoint": {
+          "title": "Get Voltage Setpoint",
+          "type": "string"
+        },
+        "measure_current": {
+          "title": "Measure Current",
+          "type": "string"
+        },
+        "measure_voltage": {
+          "title": "Measure Voltage",
+          "type": "string"
+        },
+        "output_off": {
+          "title": "Output Off",
+          "type": "string"
+        },
+        "output_on": {
+          "title": "Output On",
+          "type": "string"
+        },
+        "select_channel": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Select Channel"
+        },
+        "set_current": {
+          "title": "Set Current",
+          "type": "string"
+        },
+        "set_ocp": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Set Ocp"
+        },
+        "set_ovp": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Set Ovp"
+        },
+        "set_voltage": {
+          "title": "Set Voltage",
+          "type": "string"
+        }
+      },
+      "required": [
+        "set_voltage",
+        "get_voltage_setpoint",
+        "set_current",
+        "get_current_setpoint",
+        "output_on",
+        "output_off",
+        "get_output",
+        "measure_voltage",
+        "measure_current"
+      ],
+      "title": "ScpiTemplates",
+      "type": "object"
+    }
+  },
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "additionalProperties": false,
+  "description": "BenchWarden DeviceProfile document (format version 1). Generated from the pydantic models; do not edit by hand. See docs/POLICY_SPEC.md.",
+  "properties": {
+    "channels": {
+      "items": {
+        "pattern": "^[A-Za-z][A-Za-z0-9_-]{0,31}$",
+        "type": "string"
+      },
+      "minItems": 1,
+      "title": "Channels",
+      "type": "array"
+    },
+    "id": {
+      "pattern": "^[A-Za-z][A-Za-z0-9_-]{0,31}$",
+      "title": "Id",
+      "type": "string"
+    },
+    "identity": {
+      "anyOf": [
+        {
+          "$ref": "#/$defs/Identity"
+        },
+        {
+          "type": "null"
+        }
+      ],
+      "default": null
+    },
+    "kind": {
+      "const": "DeviceProfile",
+      "title": "Kind",
+      "type": "string"
+    },
+    "model": {
+      "title": "Model",
+      "type": "string"
+    },
+    "native_protection": {
+      "$ref": "#/$defs/NativeProtectionCaps"
+    },
+    "ratings": {
+      "$ref": "#/$defs/Ratings"
+    },
+    "scpi": {
+      "anyOf": [
+        {
+          "$ref": "#/$defs/ScpiTemplates"
+        },
+        {
+          "type": "null"
+        }
+      ],
+      "default": null
+    },
+    "type": {
+      "const": "psu",
+      "title": "Type",
+      "type": "string"
+    },
+    "vendor": {
+      "title": "Vendor",
+      "type": "string"
+    },
+    "verified": {
+      "default": false,
+      "title": "Verified",
+      "type": "boolean"
+    },
+    "version": {
+      "const": 1,
+      "title": "Version",
+      "type": "integer"
+    }
+  },
+  "required": [
+    "kind",
+    "version",
+    "id",
+    "type",
+    "vendor",
+    "model",
+    "ratings",
+    "channels",
+    "native_protection"
+  ],
+  "title": "DeviceProfile",
+  "type": "object"
+}

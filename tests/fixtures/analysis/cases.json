@@ -1,0 +1,6 @@
+[
+  {"name": "bus_dbc", "trace": "bus.asc", "format": "asc", "dbc": "ecu.dbc", "bitrate": 500000},
+  {"name": "bus_nodbc", "trace": "bus.asc", "format": "asc", "dbc": null, "bitrate": null},
+  {"name": "bus_blf", "trace": "bus.blf", "format": "blf", "dbc": "ecu.dbc", "bitrate": 500000},
+  {"name": "bus_csv", "trace": "bus.csv", "format": "csv", "dbc": "ecu.dbc", "bitrate": 500000}
+]

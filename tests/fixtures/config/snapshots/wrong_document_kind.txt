@@ -1,0 +1,1 @@
+policy.yaml:1:7: kind: This is a Policy document, but a Bench document was expected. Hint: Pass it with --policy.

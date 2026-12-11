@@ -1,0 +1,120 @@
+# Validation report: {{ d.basis.board }}, revision {{ d.basis.revision }}
+
+Generated {{ d.generated_at }} · run `{{ d.run_id or "—" }}` · bench {{ d.bench_name }} · planned by {{ d.model_label }}
+
+{% if d.fake %}
+> **FAKE MODEL.** The test basis, the plan and the hypotheses come from canned answers for the SN-B board, not from Claude. The measurements and verdicts are real results from the bench.
+
+{% endif %}
+## Summary
+
+| Requirements | ✓ PASS | ✕ FAIL | ? NOT TESTED |
+|---:|---:|---:|---:|
+| {{ d.counts["total"] }} | {{ d.counts["PASS"] }} | {{ d.counts["FAIL"] }} | {{ d.counts["NOT TESTED"] }} |
+
+- Documents: {% for doc in d.documents %}`{{ doc.name }}` (sha256:{{ doc.sha256[:8] }}…){% if not loop.last %}, {% endif %}{% endfor %}
+
+- Bench: {{ d.bench_name }} (`{{ d.bench_file }}`), policy `{{ d.policy_file }}`
+- Plan: `{{ d.plan_name }}`{% if d.plan_hash %} ({{ d.plan_hash[:15] }}…){% endif %}
+
+- Run: `{{ d.run_id or "—" }}` {{ d.run_status or "" }}{% if d.duration_s is not none %} in {{ "%.1f" | format(d.duration_s) }} s{% endif %}
+
+- Plan approval: {% if d.approval.id %}`{{ d.approval.id }}` {% endif %}{{ d.approval.how or "—" }}
+
+## Requirement traceability
+
+Verdicts are deterministic: each comes from BenchWarden's step results compared with the limits. Evidence: run id · plan steps · audit sequence numbers.
+
+| Requirement | Criterion | Limit | Measured | Verdict | Evidence |
+|---|---|---|---|---|---|
+{% for r in d.results %}
+{% for c in r.criteria %}
+| {% if loop.first %}{{ r.requirement.id }} {{ r.requirement.title | cell }}{% endif %} | {{ c.criterion.id }} ({{ condition(c.criterion) | cell }}) | {{ c.limits | cell }} | {{ c.measured | cell }} | {{ md_glyph[c.verdict.value] }} {{ c.verdict.value }} | {% if loop.first %}{{ evidence(r, d.run_id) | cell }}{% endif %} |
+{% endfor %}
+{% if r.criteria | length > 1 or r.verdict.value == "NOT TESTED" %}
+| | **{{ r.requirement.id }} overall**{% if r.reason %}: {{ r.reason | cell }}{% endif %} | | | **{{ md_glyph[r.verdict.value] }} {{ r.verdict.value }}** | |
+{% endif %}
+{% endfor %}
+
+## Failures
+
+{% if not d.failures %}
+No requirement failed.
+
+{% endif %}
+{% for r in d.failures %}
+### ✕ FAIL {{ r.requirement.id }}: {{ r.requirement.title }}
+
+> “{{ r.requirement.source_quote }}” ({{ r.requirement.source_doc }})
+
+{% for c in r.criteria %}
+- {{ c.criterion.id }} ({{ condition(c.criterion) }}): limit {{ c.limits }}, measured **{{ c.measured }}**, {{ md_glyph[c.verdict.value] }} {{ c.verdict.value }}
+{% endfor %}
+
+{% if r.hypothesis %}
+**AI hypothesis ({{ d.model_label }}, not verified):** {{ r.hypothesis.text }}
+
+**Next check:** {{ r.hypothesis.next_check }}
+
+{% endif %}
+{% endfor %}
+{% if d.failures %}
+_Written by the model from the deterministic results above and the board documents. Deterministic checks decide; the hypothesis only explains._
+
+{% endif %}
+## Not tested
+
+{% if not d.untested %}
+Every requirement was tested.
+{% else %}
+| Requirement | Reason |
+|---|---|
+{% for r in d.untested %}
+| {{ r.requirement.id }} {{ r.requirement.title | cell }} | {{ r.reason | cell }} |
+{% endfor %}
+{% endif %}
+
+## Wiring checklist
+
+{% for w in d.wiring %}
+- [ ] `{{ w.instrument }}` → {{ w.connect_to }}{% if w.note %} ({{ w.note }}){% endif %}. Used by {{ w.used_by | join(", ") }}.
+{% endfor %}
+
+## Safety
+
+{{ d.safety_statement }}
+
+| Item | Value | Source |
+|---|---|---|
+| Limit violations reaching hardware | {{ d.safety.get("limit_violations_reaching_hardware", "—") }} | BenchWarden run_report |
+| Bench commands requested / allowed / denied | {{ d.safety.get("commands_requested", "—") }} / {{ d.safety.get("commands_allowed", "—") }} / {{ d.safety.get("commands_denied", "—") }} | BenchWarden run_report |
+| Safe-state passes during the run | {{ d.safety.get("safe_states") | events }} | BenchWarden run_report |
+| Supply voltage ceiling used by the guards | {{ d.guard.get("vmax", "—") }} | {{ d.guard.get("vsrc", "") | cell }} |
+| Supply current-limit ceiling | {{ d.guard.get("imax", "—") }} | {{ d.guard.get("isrc", "") | cell }} |
+| Plan guard result | {{ d.guard.get("result", "—") | cell }} | benchwarden board guards (deterministic) |
+| Server plan validation | {{ d.guard.get("plan_validate", "—") | cell }} | BenchWarden plan_validate |
+| Audit range | {% if d.audit.get("seq_first") is not none %}#{{ d.audit.seq_first }} to #{{ d.audit.seq_last }}{% else %}—{% endif %} | BenchWarden audit log |
+
+## Draft bug tickets
+
+{% if not d.tickets %}
+No failures, no tickets.
+{% endif %}
+{% for t in d.tickets %}
+### {{ t.title }}
+
+{{ t.body }}
+
+{% endfor %}
+## Plan
+
+<details><summary>BenchWarden plan <code>{{ d.plan_name }}</code> (YAML, as run)</summary>
+
+```yaml
+{{ d.plan_yaml }}```
+
+</details>
+
+---
+
+{{ disclaimer }} The AI hypotheses in this report are unverified suggestions for an engineer to check. In real-model mode the board documents and the test basis were sent to Anthropic's API.

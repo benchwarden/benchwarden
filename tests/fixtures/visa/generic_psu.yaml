@@ -1,0 +1,135 @@
+# pyvisa-sim definitions for the generic SCPI PSU profile (TEST_PLAN §2, DRV-5).
+# Commands follow src/benchwarden/profiles/generic_scpi_psu.yaml exactly.
+#   inst0: normal               inst1: wrong *IDN?
+#   inst2: OVP read-back always 16 V (mismatch)
+#   inst3: MEAS:VOLT? answers garbage (protocol error)
+spec: "1.1"
+devices:
+  normal:
+    eom:
+      TCPIP INSTR: {q: "\n", r: "\n"}
+    error: ERROR
+    dialogues:
+      - {q: "*IDN?", r: "ACME,PSU-3000,SN1234,1.02"}
+      - {q: "MEAS:VOLT?", r: "0.0000"}
+      - {q: "MEAS:CURR?", r: "0.0000"}
+      - {q: "VOLT:PROT:TRIP?", r: "0"}
+    properties:
+      voltage:
+        default: 0.0
+        getter: {q: "VOLT?", r: "{:.4f}"}
+        setter: {q: "VOLT {:.4f}"}
+        specs: {min: 0, max: 30, type: float}
+      current:
+        default: 0.1
+        getter: {q: "CURR?", r: "{:.4f}"}
+        setter: {q: "CURR {:.4f}"}
+        specs: {min: 0, max: 3, type: float}
+      output:
+        default: "OFF"
+        getter: {q: "OUTP?", r: "{:s}"}
+        setter: {q: "OUTP {:s}"}
+        specs: {valid: ["ON", "OFF"], type: str}
+      ovp:
+        default: 33.0
+        getter: {q: "VOLT:PROT?", r: "{:.4f}"}
+        setter: {q: "VOLT:PROT {:.4f}"}
+        specs: {min: 0, max: 33, type: float}
+  wrong-idn:
+    eom:
+      TCPIP INSTR: {q: "\n", r: "\n"}
+    error: ERROR
+    dialogues:
+      - {q: "*IDN?", r: "Other Vendor,X1,0,1.0"}
+      - {q: "MEAS:VOLT?", r: "0.0000"}
+      - {q: "MEAS:CURR?", r: "0.0000"}
+      - {q: "VOLT:PROT:TRIP?", r: "0"}
+    properties:
+      voltage:
+        default: 0.0
+        getter: {q: "VOLT?", r: "{:.4f}"}
+        setter: {q: "VOLT {:.4f}"}
+        specs: {min: 0, max: 30, type: float}
+      current:
+        default: 0.1
+        getter: {q: "CURR?", r: "{:.4f}"}
+        setter: {q: "CURR {:.4f}"}
+        specs: {min: 0, max: 3, type: float}
+      output:
+        default: "OFF"
+        getter: {q: "OUTP?", r: "{:s}"}
+        setter: {q: "OUTP {:s}"}
+        specs: {valid: ["ON", "OFF"], type: str}
+      ovp:
+        default: 33.0
+        getter: {q: "VOLT:PROT?", r: "{:.4f}"}
+        setter: {q: "VOLT:PROT {:.4f}"}
+        specs: {min: 0, max: 33, type: float}
+  ovp-mismatch:
+    eom:
+      TCPIP INSTR: {q: "\n", r: "\n"}
+    error: ERROR
+    dialogues:
+      - {q: "*IDN?", r: "ACME,PSU-3000,SN1234,1.02"}
+      - {q: "MEAS:VOLT?", r: "0.0000"}
+      - {q: "MEAS:CURR?", r: "0.0000"}
+      - {q: "VOLT:PROT:TRIP?", r: "0"}
+    properties:
+      voltage:
+        default: 0.0
+        getter: {q: "VOLT?", r: "{:.4f}"}
+        setter: {q: "VOLT {:.4f}"}
+        specs: {min: 0, max: 30, type: float}
+      current:
+        default: 0.1
+        getter: {q: "CURR?", r: "{:.4f}"}
+        setter: {q: "CURR {:.4f}"}
+        specs: {min: 0, max: 3, type: float}
+      output:
+        default: "OFF"
+        getter: {q: "OUTP?", r: "{:s}"}
+        setter: {q: "OUTP {:s}"}
+        specs: {valid: ["ON", "OFF"], type: str}
+      ovp_programmed:
+        default: 33.0
+        setter: {q: "VOLT:PROT {:.4f}"}
+        specs: {min: 0, max: 33, type: float}
+      ovp_reported:
+        default: 16.0
+        getter: {q: "VOLT:PROT?", r: "{:.4f}"}
+        specs: {type: float}
+  garbage:
+    eom:
+      TCPIP INSTR: {q: "\n", r: "\n"}
+    error: ERROR
+    dialogues:
+      - {q: "*IDN?", r: "ACME,PSU-3000,SN1234,1.02"}
+      - {q: "MEAS:VOLT?", r: "volts?"}
+      - {q: "MEAS:CURR?", r: "0.0000"}
+      - {q: "VOLT:PROT:TRIP?", r: "0"}
+    properties:
+      voltage:
+        default: 0.0
+        getter: {q: "VOLT?", r: "{:.4f}"}
+        setter: {q: "VOLT {:.4f}"}
+        specs: {min: 0, max: 30, type: float}
+      current:
+        default: 0.1
+        getter: {q: "CURR?", r: "{:.4f}"}
+        setter: {q: "CURR {:.4f}"}
+        specs: {min: 0, max: 3, type: float}
+      output:
+        default: "OFF"
+        getter: {q: "OUTP?", r: "{:s}"}
+        setter: {q: "OUTP {:s}"}
+        specs: {valid: ["ON", "OFF"], type: str}
+      ovp:
+        default: 33.0
+        getter: {q: "VOLT:PROT?", r: "{:.4f}"}
+        setter: {q: "VOLT:PROT {:.4f}"}
+        specs: {min: 0, max: 33, type: float}
+resources:
+  TCPIP0::localhost::inst0::INSTR: {device: normal}
+  TCPIP0::localhost::inst1::INSTR: {device: wrong-idn}
+  TCPIP0::localhost::inst2::INSTR: {device: ovp-mismatch}
+  TCPIP0::localhost::inst3::INSTR: {device: garbage}

@@ -1,0 +1,16 @@
+# Every text file is checked out with LF on every OS: tests hash fixtures (DBC files) and compare
+# generated text byte for byte, so a Windows checkout must not convert line endings.
+* text=auto eol=lf
+
+# The console's source is hashed by scripts/console_build.py (the committed build check), so it
+# stays LF on every OS. Binary files there are never converted.
+console/** text eol=lf
+console/**/*.png binary
+console/**/*.jpg binary
+console/**/*.jpeg binary
+console/**/*.gif binary
+console/**/*.ico binary
+console/**/*.woff binary
+console/**/*.woff2 binary
+console/**/*.ttf binary
+console/**/*.otf binary

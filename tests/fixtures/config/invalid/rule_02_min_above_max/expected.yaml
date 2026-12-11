@@ -1,0 +1,6 @@
+description: Limit min greater than max (model-level part of rule 2).
+rule: schema
+file: policy.yaml
+path: devices.psu1.psu.set.limits.voltage
+message: min (15.0) must not be greater than max (14.5)
+severity: error

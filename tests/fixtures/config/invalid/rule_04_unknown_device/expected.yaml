@@ -1,0 +1,6 @@
+description: safe_state references a device that does not exist.
+rule: crossval.4
+file: bench.yaml
+path: safe_state.steps[4].device
+message: unknown device 'relay_board'
+severity: error

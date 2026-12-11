@@ -1,0 +1,1 @@
+plan.yaml:20:9: cases[0].steps[1]: A plan step needs exactly one operation key (for example psu.set or wait), plus optional id, timeout and name. Hint: Split it into separate steps, one for each of: psu.output, wait.

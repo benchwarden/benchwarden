@@ -1,0 +1,6 @@
+description: The PSU names a profile that does not exist.
+rule: crossval.5
+file: bench.yaml
+path: devices.psu1.profile
+message: Unknown device profile 'sim_psu_60v'
+severity: error

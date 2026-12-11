@@ -1,0 +1,217 @@
+{
+  "artifacts": [
+    {
+      "media_type": "text/plain",
+      "path": "runs/run_0000c0de/artifacts/startup_9.0_3/attempt-1/can0.asc",
+      "sha256": "bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb",
+      "size": 2048
+    }
+  ],
+  "audit": {
+    "chain_head": "cccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc",
+    "seq_first": 100,
+    "seq_last": 110
+  },
+  "bench": {
+    "name": "sim-bench"
+  },
+  "can_traces": {
+    "runs/run_0000c0de/artifacts/startup_9.0_3/attempt-1/can0.asc": {
+      "duration_s": 8.0,
+      "error_frames": 0,
+      "frames": 61,
+      "gaps": [
+        {
+          "at": 3.2,
+          "gap_ms": 450.0,
+          "id": 256
+        }
+      ],
+      "per_id": [
+        {
+          "count": 61,
+          "id": 256,
+          "max_gap_ms": 450.0,
+          "min_gap_ms": 99.0,
+          "rate_hz": 10.0
+        }
+      ],
+      "truncated": false
+    },
+    "runs/run_0000c0de/artifacts/startup_9.0_3/attempt-1/can0.asc.broken.asc": {
+      "error": "unreadable"
+    }
+  },
+  "cases": [
+    {
+      "artifacts": [],
+      "attempt_failures": [],
+      "attempts": 1,
+      "classification": null,
+      "duration_s": 8.0,
+      "failure": null,
+      "idx": 1,
+      "name": "startup[voltage=9.0]#1",
+      "signature": null,
+      "status": "passed"
+    },
+    {
+      "artifacts": [
+        "runs/run_0000c0de/artifacts/startup_9.0_3/attempt-1/can0.asc"
+      ],
+      "attempt_failures": [
+        {
+          "attempt": 1,
+          "code": "can.expect",
+          "message": "no frame",
+          "step_id": "heartbeat"
+        }
+      ],
+      "attempts": 2,
+      "classification": null,
+      "duration_s": 8.0,
+      "failure": null,
+      "idx": 2,
+      "name": "startup[voltage=9.0]#3",
+      "signature": null,
+      "status": "flaky"
+    },
+    {
+      "artifacts": [],
+      "attempt_failures": [],
+      "attempts": 2,
+      "classification": "assertion",
+      "duration_s": 8.0,
+      "failure": {
+        "code": "assert:lt",
+        "message": "<b>idle.current</b> = 0.61 is not < 0.5",
+        "observed": 0.61,
+        "step_id": "idle_ok"
+      },
+      "idx": 3,
+      "name": "startup[voltage=14.0]#1",
+      "signature": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+      "status": "failed"
+    },
+    {
+      "artifacts": [],
+      "attempt_failures": [],
+      "attempts": 0,
+      "classification": null,
+      "duration_s": 8.0,
+      "failure": null,
+      "idx": 4,
+      "name": "startup[voltage=14.0]#2",
+      "signature": null,
+      "status": "skipped"
+    }
+  ],
+  "counts": {
+    "aborted": 0,
+    "cases_total": 4,
+    "error": 0,
+    "failed": 1,
+    "flaky": 1,
+    "passed": 1,
+    "skipped": 1
+  },
+  "dut": {
+    "firmware": "4.2.1",
+    "serial": "SN|42"
+  },
+  "failure_groups": [
+    {
+      "artifacts": [],
+      "cases": [
+        "startup[voltage=14.0]#1"
+      ],
+      "classification": "assertion",
+      "count": 1,
+      "first_failing_step": {
+        "error_code": "assert:lt",
+        "expected": "lt 0.5",
+        "id": "idle_ok",
+        "message": "<b>idle.current</b> = 0.61 is not < 0.5",
+        "observed": 0.61,
+        "op": "assert"
+      },
+      "signature": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"
+    }
+  ],
+  "hashes": {
+    "bench": "sha256:2222222222222222222222222222222222222222222222222222222222222222",
+    "plan": "sha256:1111111111111111111111111111111111111111111111111111111111111111",
+    "policy": "sha256:3333333333333333333333333333333333333333333333333333333333333333"
+  },
+  "phases": {
+    "setup": "passed",
+    "teardown": "passed"
+  },
+  "plan": {
+    "description": "Power-up",
+    "hash": "sha256:1111111111111111111111111111111111111111111111111111111111111111",
+    "name": "startup-regression"
+  },
+  "report_version": 1,
+  "run": {
+    "approval_id": "apr_0000beef",
+    "created_at": "2026-10-02T21:59:00Z",
+    "deadline_at": "2026-10-03T00:00:00Z",
+    "duration_s": 52.5,
+    "error_code": null,
+    "finished_at": "2026-10-02T22:00:52.500000Z",
+    "run_id": "run_0000c0de",
+    "started_at": "2026-10-02T22:00:00Z",
+    "started_by": "claude-agent",
+    "status": "completed",
+    "unattended": true
+  },
+  "safety": {
+    "approvals": 1,
+    "commands_allowed": 1,
+    "commands_denied": 1,
+    "commands_requested": 2,
+    "denied_by_code": {
+      "LIMIT_EXCEEDED": 1
+    },
+    "limit_violations_reaching_hardware": 0,
+    "plan_approval": {
+      "approval_id": "apr_0000beef",
+      "decided_by": "lab-admin",
+      "status": "used"
+    },
+    "safe_states": {
+      "run_end": 1
+    }
+  },
+  "timeline": [
+    {
+      "detail": "",
+      "event": "run started",
+      "ts": "2026-10-02T22:00:00Z"
+    },
+    {
+      "detail": "LIMIT_EXCEEDED",
+      "event": "denied psu.set psu1",
+      "ts": "2026-10-02T22:00:30Z"
+    },
+    {
+      "detail": "run_end",
+      "event": "safe_state triggered",
+      "ts": "2026-10-02T22:00:52Z"
+    },
+    {
+      "detail": "NORMAL",
+      "event": "safe_state completed",
+      "ts": "2026-10-02T22:00:52.400000Z"
+    },
+    {
+      "detail": "",
+      "event": "run finished",
+      "ts": "2026-10-02T22:00:52.500000Z"
+    }
+  ],
+  "warnings": [
+    "deadline is close to the estimate"
+  ]
+}

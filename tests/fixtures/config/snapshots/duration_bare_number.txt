@@ -1,0 +1,1 @@
+policy.yaml:15:14: session.lease_ttl: 120 has no unit; durations look like "250ms", "2s", "15m" or "1h30m". Hint: Write 120s if you meant seconds.

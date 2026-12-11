@@ -1,0 +1,6 @@
+description: native_protection required, but the (overriding) profile cannot do OVP.
+rule: crossval.5
+file: bench.yaml
+path: devices.psu1.native_protection.mode
+message: cannot program OVP
+severity: error

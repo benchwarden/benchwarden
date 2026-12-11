@@ -1,0 +1,1 @@
+bench.yaml:34:11: devices.relays.relays.K2.safe: Missing required field 'safe'. Hint: Every relay must declare its safe position: safe: open or safe: closed.

@@ -1,0 +1,6 @@
+description: 'T-INV9-ratings: voltage limit above the 30 V profile rating.'
+rule: crossval.2
+file: policy.yaml
+path: devices.psu1.psu.set.limits.voltage.max
+message: above the sim_psu_30v5a rating of 30.0 V
+severity: error

@@ -1,0 +1,6 @@
+description: An agent principal with the admin role.
+rule: crossval.6
+file: policy.yaml
+path: principals.claude-agent.role
+message: cannot have the admin role
+severity: error

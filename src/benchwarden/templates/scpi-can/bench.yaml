@@ -1,0 +1,77 @@
+# TEMPLATE: adapt every value marked "CHANGE" before use.
+# Pair it with policy.yaml from this folder (starts in observe mode = read-only).
+kind: Bench
+version: 1
+name: ecu-bench-01                                  # CHANGE
+description: ECU validation bench with a SCPI power supply, a CAN interface and a Modbus relay board
+timezone: Europe/Berlin                             # CHANGE
+
+dut:
+  name: Body control ECU                            # CHANGE
+  notes: Operating range 9-16 V. Heartbeat 0x100 every 100 ms after boot.   # CHANGE
+
+devices:
+  psu1:
+    driver: scpi.psu
+    profile: generic_scpi_psu                       # CHANGE to a model-specific profile if you have one
+    connection:
+      resource: "TCPIP0::192.168.10.50::INSTR"      # CHANGE (USB example: "USB0::0x1AB1::0x0E11::DP8XXXXXX::INSTR")
+      timeout: 2s
+      backend: "@py"
+    expect_identity: "VENDOR,MODEL"                 # CHANGE: a regex that matches your *IDN? answer
+    native_protection:
+      mode: required                                # set 'unsupported' only if the PSU cannot do OVP
+      ovp_margin_v: 0.5
+      ocp_margin_a: 0.2
+      reverify_interval: 10m
+    channels:
+      ch1: {label: "KL30 supply"}
+
+  relays:
+    driver: modbus.relay
+    connection: {transport: rtu, port: /dev/ttyUSB0, unit_id: 1, coil_base: 0}   # CHANGE
+    relays:
+      K1: {label: "KL30 feed to ECU", safe: open, index: 0}
+      K2: {label: "KL15 ignition", safe: open, index: 1}
+
+  can0:
+    driver: can
+    connection: {interface: socketcan, channel: can0, bitrate: 500000}            # Linux SocketCAN
+    # Windows + Vector:  {interface: vector, channel: 0, bitrate: 500000, app_name: BenchWarden}
+    # PEAK PCAN-USB:     {interface: pcan, channel: PCAN_USBBUS1, bitrate: 500000}
+
+  dut_console:
+    driver: serial
+    connection: {port: /dev/ttyUSB1, baudrate: 115200, timeout: 1s}                # CHANGE
+
+actions:
+  flash_ecu:
+    description: Flash the ECU with your flashing tool's command line
+    argv: ["/opt/flasher/bin/flash", "--target", "ecu", "--image", "{image}"]       # CHANGE
+    params:
+      image: {type: file, allowed_dirs: [firmware], extensions: [".hex", ".s19", ".bin"], must_exist: true}
+    allowed_executables: ["/opt/flasher/bin/flash"]                                # CHANGE
+    env_allowlist: [PATH]
+    timeout: 300s
+    energizes: true
+
+connections:                                         # CHANGE: describe your wiring so agents understand the bench
+  - {from: psu1.ch1, to: relays.K1, note: "PSU feeds the ECU KL30 pin through K1"}
+  - {from: relays.K1, to: dut, note: "KL30"}
+  - {from: relays.K2, to: dut, note: "KL15 (ignition)"}
+  - {from: can0, to: dut, note: "Body CAN, 500 kbit/s"}
+  - {from: dut_console, to: dut, note: "Debug UART, 115200 baud"}
+
+notifications:
+  webhook_url: null
+  events: [approval_requested, safe_state, latched, safe_state_failed, run_finished]
+
+safe_state:
+  steps:
+    - {op: can.periodic_stop_all, device: can0}
+    - {op: action.cancel_all}
+    - {op: psu.output, device: psu1, channel: ch1, params: {enabled: false}}
+    - {op: wait, params: {duration: 200ms}}
+    - {op: relay.set_safe, device: relays}
+  step_timeout: 2s
+  retries: 2

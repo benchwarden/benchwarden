@@ -1,0 +1,6 @@
+description: Policy references the simulated ECU world device.
+rule: crossval.1
+file: policy.yaml
+path: devices.ecu
+message: world device
+severity: error

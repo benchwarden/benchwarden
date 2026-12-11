@@ -1,0 +1,6 @@
+description: Two steps save to the same variable.
+rule: crossval.10
+file: plan.yaml
+path: cases[0].steps[4].psu.measure.save_as
+message: save_as 'idle' is used twice
+severity: error

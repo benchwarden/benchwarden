@@ -1,0 +1,20 @@
+VERSION "BenchWarden J1939 test DBC (proprietary PGN 0xFF00, synthetic; no SAE content)"
+
+NS_ :
+
+BS_:
+
+BU_: Controller Tool
+
+BO_ 2566848766 PropB_Status: 8 Controller
+ SG_ ExampleLevel : 0|8@1+ (0.4,0) [0|100] "%" Tool
+ SG_ ExampleTemp : 8|16@1+ (0.03125,-273) [-273|1735] "degC" Tool
+
+BA_DEF_ "ProtocolType" STRING ;
+BA_DEF_ BO_ "VFrameFormat" ENUM "StandardCAN","ExtendedCAN","reserved","J1939PG";
+BA_DEF_ BO_ "GenMsgCycleTime" INT 0 65535;
+BA_DEF_DEF_ "ProtocolType" "";
+BA_DEF_DEF_ "VFrameFormat" "J1939PG";
+BA_DEF_DEF_ "GenMsgCycleTime" 0;
+BA_ "VFrameFormat" BO_ 2566848766 3;
+BA_ "GenMsgCycleTime" BO_ 2566848766 100;

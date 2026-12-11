@@ -1,0 +1,32 @@
+kind: Plan
+version: 1
+name: quick-smoke
+description: One power-on at 12 V; expect the boot log, the heartbeat and a sane idle current.
+dut: {serial_number: "SIM-0001"}
+unattended: false
+deadline: 5m
+defaults: {step_timeout: 5s}
+
+capture:
+  can: [can0]
+
+setup:
+  - relay.set: {device: relays, relay: K1, state: closed}
+
+cases:
+  - id: smoke
+    matrix: {voltage: [12.0]}
+    steps:
+      - psu.set: {device: psu1, channel: ch1, voltage: "{volts}", current_limit: 1.0}
+      - psu.output: {device: psu1, channel: ch1, enabled: true}
+      - id: boot_log
+        serial.expect: {port: dut_console, pattern: "BOOT fw=\\d+\\.\\d+\\.\\d+", within: 2s}
+      - id: heartbeat
+        can.expect: {bus: can0, id: 0x100, within: 500ms, min_count: 3, save_as: hb}
+      - psu.measure: {device: psu1, channel: ch1, save_as: idle}
+      - assert: {var: idle.current, lt: 0.5, message: "Idle current too high"}
+      - assert: {var: hb.count, ge: 3}
+
+teardown:
+  - psu.output: {device: psu1, channel: ch1, enabled: false}
+  - relay.set: {device: relays, relay: K1, state: open}

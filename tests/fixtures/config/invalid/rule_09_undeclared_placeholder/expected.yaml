@@ -1,0 +1,6 @@
+description: argv uses a placeholder that is neither a param nor a built-in.
+rule: crossval.9
+file: bench.yaml
+path: actions.flash_ecu.argv[4]
+message: neither a declared param nor a built-in
+severity: error

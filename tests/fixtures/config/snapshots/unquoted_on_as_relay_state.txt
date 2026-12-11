@@ -1,0 +1,1 @@
+plan.yaml:14:51: setup[0].relay.set.state: state must be 'open' or 'closed', or a matrix placeholder like "{var}"; got True. Hint: YAML reads unquoted on/off/yes/no as booleans; quote the value (for example "on") or use the expected word.

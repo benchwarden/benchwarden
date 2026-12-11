@@ -1,0 +1,215 @@
+<!doctype html>
+<html lang="en" data-theme="light">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>{% block title %}Validation report: {{ d.basis.board }} rev {{ d.basis.revision }}{% endblock %}</title>
+<style>
+{{ css() }}
+</style>
+</head>
+<body>
+<main class="report">
+
+<header class="report__head">
+  <div class="lockup">{{ mark() }}<span class="lockup__name">BenchWarden</span><span class="bw-label">Validation report</span></div>
+  <h1>{% block heading %}{{ d.basis.board }}, revision {{ d.basis.revision }}{% endblock %}</h1>
+  <p class="report__sub">
+    <span>{{ d.counts["total"] }} requirements:</span>
+    <span>{{ verdict_badge("PASS") }} <span class="mono">{{ d.counts["PASS"] }}</span></span>
+    <span>{{ verdict_badge("FAIL") }} <span class="mono">{{ d.counts["FAIL"] }}</span></span>
+    <span>{{ verdict_badge("NOT TESTED") }} <span class="mono">{{ d.counts["NOT TESTED"] }}</span></span>
+  </p>
+{% block meta %}
+  <p class="meta">Generated {{ d.generated_at }} · run <code>{{ d.run_id or "—" }}</code> · bench {{ d.bench_name }} · planned by {{ d.model_label }}</p>
+{% endblock %}
+{% if d.fake %}
+  <div class="notice" role="note"><span class="bw-badge bw-badge--warn">{{ glyph("warn") }}FAKE MODEL</span><span>The test basis, the plan and the hypotheses in this report come from canned answers for the SN-B board, not from Claude. The measurements and verdicts are real results from the bench.</span></div>
+{% endif %}
+{% block header_notes %}{% endblock %}
+</header>
+
+<section aria-labelledby="h-summary">
+  <h2 id="h-summary">Summary</h2>
+  <div class="tiles">
+    <div class="tile"><span class="tile__label">Requirements</span><span class="tile__value">{{ d.counts["total"] }}</span></div>
+    <div class="tile"><span class="tile__label">{{ glyph("allow") }}Pass</span><span class="tile__value">{{ d.counts["PASS"] }}</span></div>
+    <div class="tile"><span class="tile__label">{{ glyph("fail") }}Fail</span><span class="tile__value">{{ d.counts["FAIL"] }}</span></div>
+    <div class="tile tile--unknown"><span class="tile__label">{{ glyph("unknown") }}Not tested</span><span class="tile__value">{{ d.counts["NOT TESTED"] }}</span></div>
+  </div>
+  <div class="bw-panel">
+    <dl class="facts">
+      <dt>Board</dt><dd>{{ d.basis.board }}, revision {{ d.basis.revision }}</dd>
+      <dt>Documents</dt><dd>{% for doc in d.documents %}<code>{{ doc.name }}</code> <span class="meta">sha256:{{ doc.sha256[:8] }}…</span>{% if not loop.last %}<br>{% endif %}{% endfor %}</dd>
+      <dt>Bench</dt><dd>{{ d.bench_name }} <span class="meta">{{ d.bench_file }}</span></dd>
+      <dt>Policy</dt><dd><span class="meta">{{ d.policy_file }}</span></dd>
+      <dt>Plan</dt><dd><code>{{ d.plan_name }}</code>{% if d.plan_hash %} <span class="meta">{{ d.plan_hash[:15] }}…</span>{% endif %}</dd>
+      <dt>Run</dt><dd><code>{{ d.run_id or "—" }}</code> {{ d.run_status or "" }}{% if d.duration_s is not none %} <span class="meta">in {{ "%.1f" | format(d.duration_s) }} s</span>{% endif %}</dd>
+      <dt>Plan approval</dt><dd>{% if d.approval.id %}<code>{{ d.approval.id }}</code> {{ d.approval.how }}{% else %}{{ d.approval.how or "—" }}{% endif %}</dd>
+      <dt>Planned by</dt><dd>{{ d.model_label }}{% if d.fake %} (canned answers){% endif %}</dd>
+    </dl>
+  </div>
+</section>
+{% block after_summary %}{% endblock %}
+
+<section aria-labelledby="h-trace">
+  <h2 id="h-trace">Requirement traceability</h2>
+  <p class="muted">Verdicts are deterministic: each one comes from BenchWarden's step results compared with the limits below. Evidence is the run id, the plan steps and the audit sequence numbers of the measuring commands.</p>
+  <div class="bw-table-wrap">
+    <table class="bw-table trace">
+      <thead><tr><th scope="col">Requirement</th><th scope="col">Criterion</th><th scope="col">Measured</th><th scope="col">Verdict</th><th scope="col">Evidence</th></tr></thead>
+      <tbody>
+{% for r in d.results %}
+{% for c in r.criteria %}
+        <tr{% if loop.first %} class="req-start"{% block row_data scoped %}{% endblock %}{% endif %}>
+          <td class="nowrap">{% if loop.first %}<code>{{ r.requirement.id }}</code><span class="crit">{{ r.requirement.title }}</span>{% endif %}</td>
+          <td><span class="mono">{{ c.criterion.id }}</span> {{ c.limits }}<span class="crit">{{ condition(c.criterion) }}{% if c.criterion.point %} · {{ c.criterion.point }}{% endif %}</span></td>
+          <td class="mono nowrap{% if c.verdict.value == 'FAIL' %} fail-value{% endif %}">{{ c.measured }}</td>
+          <td class="nowrap">{{ verdict_badge(c.verdict) }}</td>
+          <td class="mono">{% if loop.first %}{% block evidence scoped %}{{ evidence(r, d.run_id) }}{% endblock %}{% endif %}</td>
+        </tr>
+{% endfor %}
+{% if r.criteria | length > 1 or r.verdict.value == "NOT TESTED" %}
+        <tr class="sub"><td></td><td colspan="2">{{ r.requirement.id }} overall{% if r.reason %}: {{ r.reason }}{% endif %}</td><td class="nowrap">{{ verdict_badge(r.verdict) }}</td><td></td></tr>
+{% endif %}
+{% endfor %}
+      </tbody>
+    </table>
+  </div>
+</section>
+{% block after_trace %}{% endblock %}
+
+<section aria-labelledby="h-fail">
+  <h2 id="h-fail">Failures</h2>
+{% if not d.failures %}
+  <p class="muted">No requirement failed.</p>
+{% endif %}
+{% for r in d.failures %}
+  <div class="bw-panel finding">
+    <div class="finding__head">{{ verdict_badge(r.verdict, small=False) }}<h3>{{ r.requirement.id }}: {{ r.requirement.title }}</h3></div>
+    <p class="quote">“{{ r.requirement.source_quote }}” <span class="meta">({{ r.requirement.source_doc }})</span></p>
+    <div class="bw-table-wrap">
+      <table class="bw-table bw-table--dense">
+        <thead><tr><th scope="col">Check</th><th scope="col">Condition</th><th scope="col">Limit</th><th scope="col">Measured</th><th scope="col">Verdict</th></tr></thead>
+        <tbody>
+{% for c in r.criteria %}
+          <tr><td class="mono nowrap">{{ c.criterion.id }}</td><td>{{ condition(c.criterion) }}</td><td class="mono">{{ c.limits }}</td><td class="mono{% if c.verdict.value == 'FAIL' %} fail-value{% endif %}">{{ c.measured }}</td><td>{{ verdict_badge(c.verdict) }}</td></tr>
+{% endfor %}
+        </tbody>
+      </table>
+    </div>
+{% if r.hypothesis %}
+    <div class="ai">
+      <span class="ai__label">{% block hypothesis_label %}AI hypothesis · {{ d.model_label }} · not verified{% endblock %}</span>
+      <p>{{ r.hypothesis.text }}</p>
+      <p><strong>Next check:</strong> {{ r.hypothesis.next_check }}</p>
+    </div>
+{% endif %}
+  </div>
+{% endfor %}
+{% if d.failures %}
+  <p class="meta">Written by the model from the deterministic results above and the board documents. Deterministic checks decide; the hypothesis only explains.</p>
+{% endif %}
+</section>
+
+<section aria-labelledby="h-untested">
+  <h2 id="h-untested">Not tested</h2>
+{% if not d.untested %}
+  <p class="muted">Every requirement was tested.</p>
+{% else %}
+  <div class="bw-table-wrap">
+    <table class="bw-table">
+      <thead><tr><th scope="col">Requirement</th><th scope="col">Reason</th></tr></thead>
+      <tbody>
+{% for r in d.untested %}
+        <tr><td class="nowrap"><code>{{ r.requirement.id }}</code><span class="crit">{{ r.requirement.title }}</span></td><td>{{ r.reason }}</td></tr>
+{% endfor %}
+      </tbody>
+    </table>
+  </div>
+{% endif %}
+</section>
+
+<section aria-labelledby="h-wiring">
+  <h2 id="h-wiring">Wiring checklist</h2>
+  <div class="bw-table-wrap">
+    <table class="bw-table">
+      <thead><tr><th scope="col">Instrument</th><th scope="col">Connect to</th><th scope="col">Used by</th></tr></thead>
+      <tbody>
+{% for w in d.wiring %}
+        <tr><td class="mono nowrap">{{ w.instrument }}</td><td>{{ w.connect_to }}{% if w.note %}<span class="crit">{{ w.note }}</span>{% endif %}</td><td class="mono">{{ w.used_by | join(", ") }}</td></tr>
+{% endfor %}
+      </tbody>
+    </table>
+  </div>
+</section>
+
+<section aria-labelledby="h-safety">
+  <h2 id="h-safety">Safety</h2>
+  <div class="bw-panel verdict-line">
+    <span class="bw-label">Limit violations reaching hardware</span>
+    <span class="verdict-line__value">{{ d.safety.get("limit_violations_reaching_hardware", "—") }}</span>
+{% if d.safety.get("limit_violations_reaching_hardware") == 0 %}
+    <span class="bw-badge bw-badge--allow">{{ glyph("allow") }}NONE</span>
+{% elif d.safety.get("limit_violations_reaching_hardware") is none %}
+    <span class="bw-badge bw-badge--unknown">{{ glyph("unknown") }}UNKNOWN</span>
+{% else %}
+    <span class="bw-badge bw-badge--deny">{{ glyph("deny") }}VIOLATIONS</span>
+{% endif %}
+  </div>
+{% block safety_statement %}
+  <p>{{ d.safety_statement }}</p>
+{% endblock %}
+  <div class="bw-table-wrap">
+    <table class="bw-table bw-table--dense">
+      <thead><tr><th scope="col">Item</th><th scope="col">Value</th><th scope="col">Source</th></tr></thead>
+      <tbody>
+        <tr><td>Bench commands requested / allowed / denied</td><td class="mono">{{ d.safety.get("commands_requested", "—") }} / {{ d.safety.get("commands_allowed", "—") }} / {{ d.safety.get("commands_denied", "—") }}</td><td>BenchWarden run_report</td></tr>
+        <tr><td>Safe-state passes during the run</td><td class="mono">{{ d.safety.get("safe_states") | events }}</td><td>BenchWarden run_report</td></tr>
+        <tr><td>Supply voltage ceiling used by the guards</td><td class="mono">{{ d.guard.get("vmax", "—") }}</td><td>{{ d.guard.get("vsrc", "") }}</td></tr>
+        <tr><td>Supply current-limit ceiling</td><td class="mono">{{ d.guard.get("imax", "—") }}</td><td>{{ d.guard.get("isrc", "") }}</td></tr>
+        <tr><td>Plan guard result</td><td>{{ d.guard.get("result", "—") }}</td><td>benchwarden board guards (deterministic)</td></tr>
+        <tr><td>Server plan validation</td><td>{{ d.guard.get("plan_validate", "—") }}</td><td>BenchWarden plan_validate</td></tr>
+        <tr><td>Audit range</td><td class="mono">{% if d.audit.get("seq_first") is not none %}#{{ d.audit.seq_first }} to #{{ d.audit.seq_last }}{% else %}—{% endif %}</td><td>BenchWarden audit log</td></tr>
+      </tbody>
+    </table>
+  </div>
+  <div class="bw-table-wrap">
+    <table class="bw-table bw-table--dense">
+      <thead><tr><th scope="col">Absolute maximum rating</th><th scope="col">Net</th><th scope="col">Max</th><th scope="col">Limits the supply</th></tr></thead>
+      <tbody>
+{% for a in d.basis.absolute_maximums %}
+        <tr><td>{{ a.part }} ({{ a.ref }}) {{ a.parameter }}<span class="crit">{{ a.protects }}</span></td><td class="mono">{{ a.net }}</td><td class="mono">{% if a.max is not none %}{{ "%.1f" | format(a.max) }} {{ a.unit }}{% else %}—{% endif %}</td><td>{{ "yes" if a.exposed_to_supply else "no (behind a regulator)" }}</td></tr>
+{% endfor %}
+      </tbody>
+    </table>
+  </div>
+</section>
+
+<section aria-labelledby="h-tickets">
+  <h2 id="h-tickets">Draft bug tickets</h2>
+{% if not d.tickets %}
+  <p class="muted">No failures, no tickets.</p>
+{% endif %}
+{% for t in d.tickets %}
+  <div class="finding">
+    <h3>{{ t.title }}</h3>
+    <pre class="ticket">{{ t.body }}</pre>
+  </div>
+{% endfor %}
+</section>
+
+<section aria-labelledby="h-plan">
+  <h2 id="h-plan">Plan</h2>
+  <details>
+    <summary>BenchWarden plan <code>{{ d.plan_name }}</code> (YAML, as run)</summary>
+    <pre>{{ d.plan_yaml }}</pre>
+  </details>
+</section>
+{% block before_disclaimer %}{% endblock %}
+
+<p class="disclaimer">{{ disclaimer }} {% block disclaimer_hypotheses %}The AI hypotheses in this report are unverified suggestions for an engineer to check.{% endblock %} In real-model mode the board documents and the test basis were sent to Anthropic's API.</p>
+
+</main>
+</body>
+</html>

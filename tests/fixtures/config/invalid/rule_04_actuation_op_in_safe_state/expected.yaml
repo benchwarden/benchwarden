@@ -1,0 +1,6 @@
+description: 'T-INV8-config: relay.set is not a safe-state op.'
+rule: schema
+file: bench.yaml
+path: safe_state.steps[4]
+message: may only use the de-energizing ops
+severity: error

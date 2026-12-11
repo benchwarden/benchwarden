@@ -1,0 +1,1 @@
+bench.yaml:92:70: safe_state.steps[2].params.enabled: enabled must be False; got True. Hint: Safe-state steps may only de-energize the bench (POLICY_SPEC §2).

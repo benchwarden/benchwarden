@@ -1,0 +1,6 @@
+description: A connection references a relay that does not exist.
+rule: crossval.bench
+file: bench.yaml
+path: connections[1].from
+message: Unknown connection endpoint 'relays.K7'
+severity: error

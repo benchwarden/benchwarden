@@ -1,0 +1,42 @@
+{
+  "$schema": "https://static.modelcontextprotocol.io/schemas/2025-12-11/server.schema.json",
+  "name": "io.github.benchwarden/benchwarden",
+  "title": "BenchWarden",
+  "description": "MCP server that lets AI agents run lab test benches inside policy limits, approvals and audit.",
+  "websiteUrl": "https://benchwarden.dev",
+  "repository": {
+    "url": "https://github.com/benchwarden/benchwarden",
+    "source": "github"
+  },
+  "version": "0.1.0rc2",
+  "packages": [
+    {
+      "registryType": "pypi",
+      "identifier": "benchwarden",
+      "version": "0.1.0rc2",
+      "transport": {
+        "type": "stdio"
+      },
+      "packageArguments": [
+        {
+          "type": "positional",
+          "value": "serve"
+        },
+        {
+          "type": "named",
+          "name": "--bench",
+          "description": "Bench file (bench.yaml).",
+          "format": "filepath",
+          "isRequired": true
+        },
+        {
+          "type": "named",
+          "name": "--policy",
+          "description": "Policy file (policy.yaml).",
+          "format": "filepath",
+          "isRequired": true
+        }
+      ]
+    }
+  ]
+}

@@ -1,0 +1,1 @@
+policy.yaml:11:37: principals.claude-agent.role: Agent principal 'claude-agent' cannot have the admin role. Hint: Agents may be observer or operator; approvals and resets are for humans only.

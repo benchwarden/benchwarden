@@ -79,7 +79,7 @@ jobs:
           --cov-report=term --cov-report=json:coverage.json --ignore=tests/perf
       - name: Upload coverage report
         if: matrix.os == 'ubuntu-latest' && matrix.python == '3.12'
-        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4.6.2
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with:
           name: coverage-json
           path: coverage.json
@@ -190,7 +190,7 @@ jobs:
         run: uv run benchwarden demo --out "$RUNNER_TEMP/demo"
       - name: TEST_PLAN §6 over stdio and HTTP, demo + no-network check (SEC-5)
         run: uv run pytest tests/e2e -p no:cacheprovider
-      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4.6.2
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         if: always()
         with:
           name: demo-report
@@ -256,7 +256,7 @@ jobs:
         run: >-
           uvx --from cyclonedx-bom==7.5.0 cyclonedx-py environment .venv-wheel/bin/python
           --of JSON -o dist/benchwarden.sbom.cdx.json
-      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4.6.2
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with:
           name: dist
           path: dist/

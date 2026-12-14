@@ -1,0 +1,114 @@
+# Release: a pushed tag vX.Y.Z (matching the package version and server.json) builds the wheel and
+# sdist, publishes them to PyPI through trusted publishing (no token), then lists the version in
+# the MCP Registry through GitHub OIDC (no secret). Runs in the public repository only.
+name: Release
+
+on:
+  push:
+    tags: ["v*"]
+
+permissions:
+  contents: read
+
+concurrency:
+  group: release-${{ github.ref }}
+  cancel-in-progress: false
+
+env:
+  MCP_PUBLISHER_VERSION: v1.8.30
+
+jobs:
+  build:
+    name: build (version check, wheel + sdist)
+    if: github.repository == 'benchwarden/benchwarden'
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4.4.0
+      - uses: astral-sh/setup-uv@d0cc045d04ccac9d8b7881df0226f9e82c39688e # v6.8.0
+        with:
+          python-version: "3.12"
+      - name: The tag, the package version and server.json agree
+        env:
+          TAG: ${{ github.ref_name }}
+        run: |
+          uv run --no-project python - <<'EOF'
+          import json, os, re, sys
+          tag = os.environ["TAG"]
+          init = open("src/benchwarden/__init__.py", encoding="utf-8").read()
+          version = re.search(r'__version__ = "([^"]+)"', init).group(1)
+          server = json.load(open("server.json", encoding="utf-8"))
+          found = {
+              "tag": tag.removeprefix("v"),
+              "package": version,
+              "server.json": server["version"],
+              "server.json package": server["packages"][0]["version"],
+          }
+          print(found)
+          if len(set(found.values())) != 1:
+              sys.exit(f"::error::versions differ: {found}")
+          EOF
+      - run: uv build
+      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4.6.2
+        with:
+          name: dist
+          path: dist/
+          if-no-files-found: error
+
+  pypi:
+    name: publish to PyPI (trusted publishing)
+    needs: build
+    if: github.repository == 'benchwarden/benchwarden'
+    runs-on: ubuntu-latest
+    environment:
+      name: pypi
+      url: https://pypi.org/p/benchwarden
+    permissions:
+      id-token: write # trusted publishing
+    steps:
+      - uses: actions/download-artifact@d3f86a106a0bac45b974a628896c90dbdf5c8093 # v4.3.0
+        with:
+          name: dist
+          path: dist/
+      - uses: pypa/gh-action-pypi-publish@aef6c9b6e301dc803e1bc9133e9ce67ae9b0906b # v1.14.3
+
+  mcp-registry:
+    name: list in the MCP Registry
+    needs: pypi
+    if: github.repository == 'benchwarden/benchwarden'
+    runs-on: ubuntu-latest
+    permissions:
+      id-token: write # GitHub OIDC login to the registry
+      contents: read
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4.4.0
+      - name: Wait until PyPI serves this version (the registry checks the package)
+        env:
+          TAG: ${{ github.ref_name }}
+        run: |
+          version="${TAG#v}"
+          for i in $(seq 1 60); do
+            if curl --fail --silent --output /dev/null "https://pypi.org/pypi/benchwarden/$version/json"; then
+              echo "PyPI serves benchwarden $version"; exit 0
+            fi
+            sleep 10
+          done
+          echo "::error::PyPI does not serve benchwarden $version after 10 minutes"; exit 1
+      - uses: sigstore/cosign-installer@881c63bd87e38389154debd8331404ce7ca8a3ab # v4.1.4
+      - name: Download and verify mcp-publisher (pinned, Sigstore bundle)
+        run: |
+          set -euo pipefail
+          os="$(uname -s | tr '[:upper:]' '[:lower:]')"
+          arch="$(uname -m | sed 's/x86_64/amd64/;s/aarch64/arm64/')"
+          archive="mcp-publisher_${os}_${arch}.tar.gz"
+          base_url="https://github.com/modelcontextprotocol/registry/releases/download/${MCP_PUBLISHER_VERSION}"
+          curl --fail --location --silent --show-error --output "$archive" "$base_url/$archive"
+          curl --fail --location --silent --show-error --output "$archive.sigstore.json" "$base_url/$archive.sigstore.json"
+          cosign verify-blob \
+            --bundle "$archive.sigstore.json" \
+            --certificate-identity "https://github.com/modelcontextprotocol/registry/.github/workflows/release.yml@refs/tags/${MCP_PUBLISHER_VERSION}" \
+            --certificate-oidc-issuer "https://token.actions.githubusercontent.com" \
+            "$archive"
+          tar xzf "$archive" mcp-publisher
+          rm -f "$archive" "$archive.sigstore.json"
+      - run: ./mcp-publisher login github-oidc
+      - run: ./mcp-publisher publish

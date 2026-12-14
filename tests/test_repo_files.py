@@ -132,7 +132,7 @@ def test_unique_key_loader_rejects_a_repeated_key() -> None:
 
 
 def test_workflows_exist() -> None:
-    assert [p.name for p in WORKFLOWS] == ["ci.yml", "nightly.yml"]
+    assert [p.name for p in WORKFLOWS] == ["ci.yml", "nightly.yml", "release.yml"]
 
 
 @pytest.mark.parametrize("path", WORKFLOWS, ids=lambda p: p.name)

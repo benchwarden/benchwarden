@@ -237,8 +237,9 @@ def test_abort_runs_the_teardown_then_a_non_latching_safe_state(live: BenchRunti
         "  - id: never\n    steps:\n      - wait: {duration: 1s}\n"
     )
     run_id = begin(live, text)
-    wait_until(lambda: live.runs.status(run_id)["status"] == "running")
-    time.sleep(0.5)
+    # The 30 s wait is the third step. Wait for it rather than a fixed time: on a slow runner the
+    # first step was still going after 0.5 s.
+    wait_until(lambda: (live.runs.status(run_id).get("progress") or {}).get("step") == "wait-3")
     progress = live.runs.status(run_id)["progress"]  # RUN-12: live progress and an ETA
     assert progress["case"] == "long#1" and progress["step"] == "wait-3"
     assert progress["case_index"] == 1 and progress["cases_total"] == 2

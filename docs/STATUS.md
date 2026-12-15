@@ -57,8 +57,9 @@ change the order above.
 
 Resume point for `RELEASE_TRACK_RUN.md` (private run brief) ("continue RELEASE_TRACK_RUN.md from STATUS"). Branch
 `release-track` (from `master`); web work in the benchwarden-tools repository (ADR-0033 D3).
-Specs: `docs/ENGINE_SPEC.md`, `docs/RELEASE_DIFF_SPEC.md`; tests: TEST_PLAN §10. Nothing is
-tagged or published; the repository is private on GitHub as of 9 Dec 2026 and the website is live.
+Specs: `docs/ENGINE_SPEC.md`, `docs/RELEASE_DIFF_SPEC.md`; tests: TEST_PLAN §10. 0.1.0rc2
+is the first public release (14 Dec 2026): github.com/benchwarden/benchwarden, PyPI and the MCP
+Registry. The web console is not part of the open-source tree.
 
 **The MCP-server and bench phases (P0 to P8, the board validator) are paused, not removed.**
 Their code and tests stay in the gate; INV-1 to INV-14 are unchanged.
@@ -228,8 +229,8 @@ Their code and tests stay in the gate; INV-1 to INV-14 are unchanged.
 1. Soak run 3 (NFR-REL-1) failed on 13 Nov after 7 h 59 m with a Hypothesis
    `FlakyStrategyDefinition` in `tests/soak/test_soak.py`. **Fixed 2026-11-24 (item 54):** a
    host-sleep artefact of the harness, not a product fault. The 12-hour rerun is pending.
-2. Open bench release blockers: NFR-REL-1, NFR-USE-1, NFR-PORT-1 (no remote, CI never ran), tag,
-   PyPI (table "Release blockers" below).
+2. Open bench release blockers for 0.1.0: NFR-REL-1, NFR-USE-1 (table "Release blockers" below).
+   NFR-PORT-1, the first tag and PyPI are done since (10 to 14 Dec 2026, 0.1.0rc2).
 3. Flaky under load: one CAN BLF round-trip test (once, 12 Nov); the perf benchmarks.
 4. Owner decisions: python-can LGPL (item 2), console v1 or v2 (`console-v2`), domain, contact
    e-mail, security contact, `[project.urls]`. Update 2026-11-25: console v1; domain benchwarden.dev
@@ -522,9 +523,9 @@ Their code and tests stay in the gate; INV-1 to INV-14 are unchanged.
 |---|---|---|
 | NFR-REL-1 / DoD 4 | The 12-hour soak (`BW_SOAK_HOURS=12 uv run pytest -m soak tests/soak -s`), recorded here. First full attempt 2026-11-10: stopped after 1.5 h / 15,260 chaos examples / 10 plan runs on the finding of item 53 (fixed, ADR-0028). Rerun started 2026-11-11 after the fix. | Owner |
 | NFR-USE-1 / DoD 4 | The quickstart timed with a real Claude Code (≤ 5 min), recorded here. The scripted check passes. | Owner |
-| NFR-PORT-1 / DoD 1 | The CI matrix (ubuntu + windows × 3.11-3.13) has never run: no remote yet. Windows-only paths are untested. | Owner (push to a remote) |
+| NFR-PORT-1 / DoD 1 | Done: the CI matrix (ubuntu + windows × 3.11-3.13) passes since 10 Dec 2026. CI uses GitHub's `ubuntu-latest` and `windows-latest` images, not Windows 10/11 desktops. | n/a |
 | DoD 5 | Tag `v0.1.0` (after the items above). | Owner |
-| DoD 6 | PyPI publishing, only after explicit approval. Wheel, sdist and SBOM are built by CI. | Owner |
+| DoD 6 | Done for the release candidate: 0.1.0rc2 is on PyPI and in the MCP Registry (14 Dec 2026, `release.yml`). 0.1.0 itself follows the items above. | Owner |
 | PRD header | Name/trademark check for "BenchWarden". | Owner |
 | SEC-7 | Enable GitHub private vulnerability reporting when the repository is published. | Owner |
 | Publishing | `[project.urls]` set 2026-11-25 (benchwarden.dev, github.com/benchwarden/benchwarden); README links absolute (PyPI shows them); push the repository before publishing; absolute links in the README for PyPI; classifier `Development Status` for 0.1.0. | Owner |
@@ -1016,7 +1017,7 @@ a requirement is missing here.
 | NFR-PERF-4 | SHOULD | P7 | done (worst ≈ 10 ms on 200 ms waits locally; informational) | `tests/perf/test_wait_accuracy.py` |
 | NFR-REL-1 | MUST | P8 | **release blocker**: harness done, 12-hour run pending (owner) | `tests/soak/test_soak.py`; nightly `soak` job (1 h) |
 | NFR-REL-2 | MUST | P7 | done | `tests/e2e/test_e2e.py::test_a_killed_server_marks_its_run_daemon_restart` (SIGKILL mid-run → restart → safe-on-boot → `error`/`daemon_restart`); `tests/integration/test_runs.py::test_restart_marks_running_runs_daemon_restart` |
-| NFR-PORT-1 | MUST | P0–P8 | **release blocker**: CI matrix configured, never run (no remote) | CI `test` job matrix |
+| NFR-PORT-1 | MUST | P0–P8 | done (CI matrix green since 10 Dec 2026) | CI `test` job matrix |
 | NFR-USE-1 | MUST | P8 | **release blocker**: manual timing pending (owner); scripted quickstart passes | `scripts/quickstart_check.py` |
 | NFR-USE-2 | MUST | P2 | done (engine reasons; CLI/MCP rendering of other errors follows in their phases) | `tests/unit/policy/test_messages.py` |
 | NFR-MAINT-1 | MUST | P0 | done | `scripts/check.py`; CI `lint` job |

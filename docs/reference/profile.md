@@ -34,7 +34,9 @@ BenchWarden DeviceProfile document (format version 1). Generated from the pydant
 | Field | Type | Required | Default | Description |
 |---|---|---|---|---|
 | `ocp` | boolean | yes |  |  |
+| `ocp_always_on` | boolean |  | `false` |  |
 | `ovp` | boolean | yes |  |  |
+| `ovp_always_on` | boolean |  | `false` |  |
 | `readback_tolerance_a` | number (≥ 0) |  | `0.02` |  |
 | `readback_tolerance_v` | number (≥ 0) |  | `0.05` |  |
 
@@ -51,10 +53,14 @@ SCPI command templates. Only `{value}` and `{index}` may be used (with format sp
 
 | Field | Type | Required | Default | Description |
 |---|---|---|---|---|
+| `enable_ocp` | string \| null |  | `null` |  |
+| `enable_ovp` | string \| null |  | `null` |  |
 | `get_current_setpoint` | string | yes |  |  |
 | `get_ocp` | string \| null |  | `null` |  |
+| `get_ocp_enabled` | string \| null |  | `null` |  |
 | `get_output` | string | yes |  |  |
 | `get_ovp` | string \| null |  | `null` |  |
+| `get_ovp_enabled` | string \| null |  | `null` |  |
 | `get_protection_tripped` | string \| null |  | `null` |  |
 | `get_voltage_setpoint` | string | yes |  |  |
 | `measure_current` | string | yes |  |  |

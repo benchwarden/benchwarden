@@ -1,0 +1,43 @@
+kind: DeviceProfile
+version: 1
+id: rigol_dp832
+type: psu
+vendor: RIGOL
+model: DP832, CH1 and CH2 (30 V / 3 A each)
+# Written from the RIGOL "DP800 Series Programming Guide", Dec. 2013, PGH03105-1110. Page numbers
+# below are that guide's. NOT tested on an instrument: verified stays false until the hardware
+# protocol in TEST_PLAN.md §7 has passed (checklist: docs/hardware/rigol_dp832.md).
+verified: false
+# The channels' nominal rating. The instrument itself accepts a little more (32 V, 3.2 A, p. 2-8).
+ratings: {voltage_max: 30.0, current_max: 3.0}
+# CH3 (5 V / 3 A) is left out on purpose: a profile has one rating for all its channels, so a
+# policy could allow 30 V on it. Agents cannot reach CH3 through this profile.
+channels: [ch1, ch2]
+identity: {query: "*IDN?"}             # p. 2-24: "RIGOL TECHNOLOGIES,<model>,<serial>,<version>"
+scpi:
+  # Every command names its channel, so changing the selected channel on the front panel between
+  # two commands cannot redirect one of them. select_channel is required for multi-channel models.
+  select_channel: ":INST:NSEL {index}"                   # p. 2-32
+  set_voltage: ":SOUR{index}:VOLT {value:.4f}"           # p. 2-85
+  get_voltage_setpoint: ":SOUR{index}:VOLT?"             # p. 2-85
+  set_current: ":SOUR{index}:CURR {value:.4f}"           # p. 2-78
+  get_current_setpoint: ":SOUR{index}:CURR?"             # p. 2-78
+  output_on: ":OUTP CH{index},ON"                        # p. 2-61
+  output_off: ":OUTP CH{index},OFF"                      # p. 2-61
+  get_output: ":OUTP? CH{index}"                         # p. 2-61, answers ON or OFF
+  measure_voltage: ":MEAS:VOLT? CH{index}"               # p. 2-35
+  measure_current: ":MEAS:CURR? CH{index}"               # p. 2-34
+  # OVP and OCP each have a level and a separate switch that is OFF by default (p. 2-54, 2-58).
+  # BenchWarden sets the level, switches the protection on and reads both back.
+  set_ovp: ":OUTP:OVP:VAL CH{index},{value:.4f}"         # p. 2-59
+  get_ovp: ":OUTP:OVP:VAL? CH{index}"                    # p. 2-59
+  enable_ovp: ":OUTP:OVP CH{index},ON"                   # p. 2-58
+  get_ovp_enabled: ":OUTP:OVP? CH{index}"                # p. 2-58, answers ON or OFF
+  set_ocp: ":OUTP:OCP:VAL CH{index},{value:.4f}"         # p. 2-55
+  get_ocp: ":OUTP:OCP:VAL? CH{index}"                    # p. 2-55
+  enable_ocp: ":OUTP:OCP CH{index},ON"                   # p. 2-54
+  get_ocp_enabled: ":OUTP:OCP? CH{index}"                # p. 2-54, answers ON or OFF
+  get_protection_tripped: ":OUTP:OVP:QUES? CH{index}"    # p. 2-56, answers YES or NO
+# Levels up to 33 V and 3.3 A (p. 2-50). The tolerances cover the 10 mV and 1 mA steps of a DP832
+# without the accuracy option.
+native_protection: {ovp: true, ocp: true, readback_tolerance_v: 0.05, readback_tolerance_a: 0.02}

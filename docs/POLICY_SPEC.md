@@ -172,7 +172,7 @@ The board is the SN-B sensor node of `examples/sensor-node-bench`, as assembled.
 
 `variant` selects the board revision the model behaves as. The board validator switches it while the bench runs when the revision it validates declares another one in `revisions/<label>/simulator.json` (an audited `admin` record `sim_variant`; refused while a run is busy). `benchwarden serve --sim-variant rev-c` starts the board as that variant without changing the bench file; `benchwarden board run` uses it for its own server.
 
-Tests can change every fault at runtime (`ecu.faults`). They also have per-device knobs (`hang`, `timeout`, `wrong_identity`, `ovp_readback_mismatch`, `bus_error`) through `SimWorld.set_fault()`.
+Tests can change every fault at runtime (`ecu.faults`). They also have per-device knobs (`hang`, `timeout`, `wrong_identity`, `ovp_readback_mismatch`, `protection_off`, `bus_error`) through `SimWorld.set_fault()`.
 
 ### 3.3 Reserved ids, references and action parameters
 
@@ -222,15 +222,26 @@ scpi:
   measure_current: "MEAS:CURR?"
   set_ovp: "VOLT:PROT {value:.4f}"
   get_ovp: "VOLT:PROT?"
+  enable_ovp: "VOLT:PROT:STAT ON"    # switches OVP on; sent after the level (ADR-0039)
+  get_ovp_enabled: "VOLT:PROT:STAT?" # must return 1/0 or ON/OFF
   set_ocp: null
   get_ocp: null
+  enable_ocp: null
+  get_ocp_enabled: null
   get_protection_tripped: null       # e.g. "VOLT:PROT:TRIP?"
-native_protection: {ovp: true, ocp: false, readback_tolerance_v: 0.05, readback_tolerance_a: 0.02}
+native_protection:
+  ovp: true
+  ocp: false
+  ovp_always_on: false               # true only if the manual says OVP cannot be switched off
+  ocp_always_on: false
+  readback_tolerance_v: 0.05
+  readback_tolerance_a: 0.02
 ```
 
 Rules:
 - `scpi` is required when the profile is used with the `scpi.psu` driver and may be `null` for simulator profiles. `verified: true` is allowed only for simulator profiles or after the hardware protocol in `TEST_PLAN.md` §7.
 - Policy limits must not exceed `ratings` (load-time error).
+- A level does not switch a protection on. With `ovp: true`, a profile with `scpi` templates needs `enable_ovp` and `get_ovp_enabled`, or `ovp_always_on: true`; giving both, or neither, is a load-time error. The same holds for OCP. `enable_*` templates must not contain `{value}` (ADR-0039).
 - If the bench sets `native_protection.mode: required` but the profile lacks `ovp: true` → load-time error.
 - Templates use Python `str.format` with only `{value}` and `{index}`. Any other field is a load error.
 

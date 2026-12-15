@@ -16,6 +16,8 @@ NORMAL = "TCPIP0::localhost::inst0::INSTR"
 WRONG_IDN = "TCPIP0::localhost::inst1::INSTR"
 OVP_MISMATCH = "TCPIP0::localhost::inst2::INSTR"
 GARBAGE = "TCPIP0::localhost::inst3::INSTR"
+OVP_STUCK_OFF = "TCPIP0::localhost::inst4::INSTR"
+NO_OVP_SWITCH = "TCPIP0::localhost::inst5::INSTR"
 TO = 1.0
 
 
@@ -116,8 +118,35 @@ def test_protection_program_and_read_back(psu: tuple[ScpiPsu, Recording]) -> Non
     driver.set_protection("ch1", ovp=15.0, ocp=None, timeout=TO)
     p = driver.get_protection("ch1", timeout=TO)
     assert (p.ovp, p.ocp) == (15.0, None)
+    assert (p.ovp_enabled, p.ocp_enabled) == (True, None)
     assert driver.protection_tripped("ch1", timeout=TO) is False
-    assert rec.log == ["VOLT:PROT 15.0000", "VOLT:PROT?", "VOLT:PROT:TRIP?"]
+    assert rec.log == [
+        "VOLT:PROT 15.0000",
+        "VOLT:PROT:STAT ON",  # the level alone does not switch the protection on (ADR-0039)
+        "VOLT:PROT?",
+        "VOLT:PROT:STAT?",
+        "VOLT:PROT:TRIP?",
+    ]
+
+
+def test_the_ovp_switch_is_reported_as_the_instrument_has_it(
+    psu: tuple[ScpiPsu, Recording],
+) -> None:
+    driver, _ = psu
+    assert driver.get_protection("ch1", timeout=TO).ovp_enabled is False  # OFF at power-on
+
+
+def test_always_on_protection_sends_no_switch_command(backend: str) -> None:
+    data = generic().model_dump()
+    data["scpi"] |= {"enable_ovp": None, "get_ovp_enabled": None}
+    data["native_protection"] |= {"ovp_always_on": True}
+    rec = Recording(VisaTransport.open("psu1", NO_OVP_SWITCH, backend=backend))
+    driver = ScpiPsu("psu1", DeviceProfile.model_validate(data), rec, ["ch1"])
+    driver.set_protection("ch1", ovp=15.0, ocp=None, timeout=TO)
+    p = driver.get_protection("ch1", timeout=TO)
+    assert (p.ovp, p.ovp_enabled) == (15.0, True)
+    assert rec.log == ["VOLT:PROT 15.0000", "VOLT:PROT?"]
+    driver.close()
 
 
 def test_ocp_is_unsupported_without_templates(psu: tuple[ScpiPsu, Recording]) -> None:
@@ -202,6 +231,8 @@ def multi_channel() -> DeviceProfile:
         select_channel="INST:NSEL {index}",
         set_ocp="CURR:PROT {value:.3f}",
         get_ocp="CURR:PROT?",
+        enable_ocp="CURR:PROT:STAT ON",
+        get_ocp_enabled="CURR:PROT:STAT?",
         get_protection_tripped=None,
     )
     data["native_protection"].update(ocp=True)
@@ -225,10 +256,14 @@ def test_select_channel_precedes_every_channel_operation() -> None:
         "OUTP ON",
         "INST:NSEL 2",
         "VOLT:PROT 6.0000",
+        "VOLT:PROT:STAT ON",
         "CURR:PROT 0.700",
+        "CURR:PROT:STAT ON",
         "INST:NSEL 2",
         "VOLT:PROT?",
         "CURR:PROT?",
+        "VOLT:PROT:STAT?",
+        "CURR:PROT:STAT?",
     ]
     driver.close()
     assert io.closed
@@ -245,7 +280,8 @@ def test_profile_without_identity_or_ovp_templates() -> None:
         driver.identity(timeout=TO)
     with pytest.raises(ExecutionError, match="OVP programming is not supported"):
         driver.set_protection("ch1", ovp=15.0, ocp=None, timeout=TO)
-    assert driver.get_protection("ch1", timeout=TO).ovp is None
+    p = driver.get_protection("ch1", timeout=TO)
+    assert (p.ovp, p.ovp_enabled) == (None, None)
 
 
 def test_profile_without_scpi_is_refused() -> None:

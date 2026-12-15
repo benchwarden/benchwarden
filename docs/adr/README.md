@@ -40,3 +40,4 @@
 | [0036](0036-validation-engineer-first-device-models-gated.md) | Focus back on the AI validation engineer; device models as a gated second workflow |
 | [0037](0037-cloud-control-plane-local-enforcement.md) | Cloud control plane, local enforcement: the web can only ask, the bench decides |
 | [0038](0038-console-v2.md) | Bench console v2 on the bench API v1: revisions, findings, decisions and a two-person sign-off |
+| [0039](0039-protection-level-and-switch.md) | A protection level is not protection: verify that OVP/OCP is switched on |

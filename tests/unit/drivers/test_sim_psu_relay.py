@@ -99,6 +99,22 @@ def test_ovp_read_back_mismatch_knob(sim: Sim) -> None:
     assert sim.world.psu_truth("psu1", "ch1").ovp == 15.0  # the instrument itself is fine
 
 
+def test_protection_off_knob(sim: Sim) -> None:
+    """The level is stored and read back, but nothing trips: the hazard of ADR-0039."""
+    sim.psu.set_protection("ch1", ovp=15.0, ocp=None, timeout=TO)
+    p = sim.psu.get_protection("ch1", timeout=TO)
+    assert (p.ovp_enabled, p.ocp_enabled) == (True, True)
+    sim.world.set_fault("psu1", protection_off=True)
+    p = sim.psu.get_protection("ch1", timeout=TO)
+    assert (p.ovp, p.ovp_enabled, p.ocp_enabled) == (15.0, False, False)
+    sim.psu.set("ch1", 20.0, 1.0, timeout=TO)
+    sim.psu.output("ch1", True, timeout=TO)
+    assert sim.world.psu_truth("psu1", "ch1").output is True
+    sim.world.clear_faults()
+    sim.world.check_protection()
+    assert sim.world.psu_truth("psu1", "ch1").trip_reason == "ovp"
+
+
 def test_ocp_unsupported_on_a_profile_without_ocp(sim: Sim) -> None:
     sim.world.psus["psu1"].has_ocp = False
     from benchwarden.drivers.sim.psu import SimPsu

@@ -205,6 +205,16 @@ def test_periodic_re_verification_while_energized(rig: ExecRig) -> None:
     assert "psu1" in rig.executor.disabled_devices()
 
 
+def test_protection_switched_off_while_energized_latches(rig: ExecRig) -> None:
+    """T-INV9-ovp-off while energized: the periodic check goes to safe state."""
+    rig.power_up()
+    rig.clock.advance(timedelta(minutes=10))
+    rig.world.set_fault("psu1", protection_off=True)
+    assert make(rig).check_once() == ["psu1: protection re-verification failed"]
+    wait_state(rig, SafetyState.LATCHED)
+    assert rig.world.psu_truth("psu1", "ch1").output is False
+
+
 def test_re_verification_audit_failure(rig: ExecRig, monkeypatch: pytest.MonkeyPatch) -> None:
     rig.power_up()
 

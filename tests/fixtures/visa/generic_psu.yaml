@@ -3,6 +3,9 @@
 #   inst0: normal               inst1: wrong *IDN?
 #   inst2: OVP read-back always 16 V (mismatch)
 #   inst3: MEAS:VOLT? answers garbage (protocol error)
+#   inst4: OVP accepts its level but always reports its switch as OFF
+#   inst5: has no VOLT:PROT:STAT command
+# The OVP switch is OFF at power-on, as on supplies that differ from SCPI-99 (ADR-0039).
 spec: "1.1"
 devices:
   normal:
@@ -35,6 +38,11 @@ devices:
         getter: {q: "VOLT:PROT?", r: "{:.4f}"}
         setter: {q: "VOLT:PROT {:.4f}"}
         specs: {min: 0, max: 33, type: float}
+      ovp_state:
+        default: "OFF"
+        getter: {q: "VOLT:PROT:STAT?", r: "{:s}"}
+        setter: {q: "VOLT:PROT:STAT {:s}"}
+        specs: {valid: ["ON", "OFF"], type: str}
   wrong-idn:
     eom:
       TCPIP INSTR: {q: "\n", r: "\n"}
@@ -65,6 +73,11 @@ devices:
         getter: {q: "VOLT:PROT?", r: "{:.4f}"}
         setter: {q: "VOLT:PROT {:.4f}"}
         specs: {min: 0, max: 33, type: float}
+      ovp_state:
+        default: "OFF"
+        getter: {q: "VOLT:PROT:STAT?", r: "{:s}"}
+        setter: {q: "VOLT:PROT:STAT {:s}"}
+        specs: {valid: ["ON", "OFF"], type: str}
   ovp-mismatch:
     eom:
       TCPIP INSTR: {q: "\n", r: "\n"}
@@ -98,6 +111,11 @@ devices:
         default: 16.0
         getter: {q: "VOLT:PROT?", r: "{:.4f}"}
         specs: {type: float}
+      ovp_state:
+        default: "OFF"
+        getter: {q: "VOLT:PROT:STAT?", r: "{:s}"}
+        setter: {q: "VOLT:PROT:STAT {:s}"}
+        specs: {valid: ["ON", "OFF"], type: str}
   garbage:
     eom:
       TCPIP INSTR: {q: "\n", r: "\n"}
@@ -128,8 +146,83 @@ devices:
         getter: {q: "VOLT:PROT?", r: "{:.4f}"}
         setter: {q: "VOLT:PROT {:.4f}"}
         specs: {min: 0, max: 33, type: float}
+      ovp_state:
+        default: "OFF"
+        getter: {q: "VOLT:PROT:STAT?", r: "{:s}"}
+        setter: {q: "VOLT:PROT:STAT {:s}"}
+        specs: {valid: ["ON", "OFF"], type: str}
+  ovp-switch-stuck-off:
+    eom:
+      TCPIP INSTR: {q: "\n", r: "\n"}
+    error: ERROR
+    dialogues:
+      - {q: "*IDN?", r: "ACME,PSU-3000,SN1234,1.02"}
+      - {q: "MEAS:VOLT?", r: "0.0000"}
+      - {q: "MEAS:CURR?", r: "0.0000"}
+      - {q: "VOLT:PROT:TRIP?", r: "0"}
+    properties:
+      voltage:
+        default: 0.0
+        getter: {q: "VOLT?", r: "{:.4f}"}
+        setter: {q: "VOLT {:.4f}"}
+        specs: {min: 0, max: 30, type: float}
+      current:
+        default: 0.1
+        getter: {q: "CURR?", r: "{:.4f}"}
+        setter: {q: "CURR {:.4f}"}
+        specs: {min: 0, max: 3, type: float}
+      output:
+        default: "OFF"
+        getter: {q: "OUTP?", r: "{:s}"}
+        setter: {q: "OUTP {:s}"}
+        specs: {valid: ["ON", "OFF"], type: str}
+      ovp:
+        default: 33.0
+        getter: {q: "VOLT:PROT?", r: "{:.4f}"}
+        setter: {q: "VOLT:PROT {:.4f}"}
+        specs: {min: 0, max: 33, type: float}
+      ovp_state_written:
+        default: "OFF"
+        setter: {q: "VOLT:PROT:STAT {:s}"}
+        specs: {valid: ["ON", "OFF"], type: str}
+      ovp_state_reported:
+        default: "OFF"
+        getter: {q: "VOLT:PROT:STAT?", r: "{:s}"}
+        specs: {type: str}
+  no-ovp-switch:
+    eom:
+      TCPIP INSTR: {q: "\n", r: "\n"}
+    error: ERROR
+    dialogues:
+      - {q: "*IDN?", r: "ACME,PSU-3000,SN1234,1.02"}
+      - {q: "MEAS:VOLT?", r: "0.0000"}
+      - {q: "MEAS:CURR?", r: "0.0000"}
+      - {q: "VOLT:PROT:TRIP?", r: "0"}
+    properties:
+      voltage:
+        default: 0.0
+        getter: {q: "VOLT?", r: "{:.4f}"}
+        setter: {q: "VOLT {:.4f}"}
+        specs: {min: 0, max: 30, type: float}
+      current:
+        default: 0.1
+        getter: {q: "CURR?", r: "{:.4f}"}
+        setter: {q: "CURR {:.4f}"}
+        specs: {min: 0, max: 3, type: float}
+      output:
+        default: "OFF"
+        getter: {q: "OUTP?", r: "{:s}"}
+        setter: {q: "OUTP {:s}"}
+        specs: {valid: ["ON", "OFF"], type: str}
+      ovp:
+        default: 33.0
+        getter: {q: "VOLT:PROT?", r: "{:.4f}"}
+        setter: {q: "VOLT:PROT {:.4f}"}
+        specs: {min: 0, max: 33, type: float}
 resources:
   TCPIP0::localhost::inst0::INSTR: {device: normal}
   TCPIP0::localhost::inst1::INSTR: {device: wrong-idn}
   TCPIP0::localhost::inst2::INSTR: {device: ovp-mismatch}
   TCPIP0::localhost::inst3::INSTR: {device: garbage}
+  TCPIP0::localhost::inst4::INSTR: {device: ovp-switch-stuck-off}
+  TCPIP0::localhost::inst5::INSTR: {device: no-ovp-switch}

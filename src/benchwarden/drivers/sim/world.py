@@ -18,7 +18,8 @@ and board models react to it.
   time, so tests can order it against the audit (INV-1, INV-2).
 - **Fault knobs** per device (`set_fault`): `hang` (calls block until `release_hang()`), `timeout`
   (calls raise DRIVER_TIMEOUT), `wrong_identity`, `ovp_readback_mismatch` (volts added to the OVP
-  read-back) and `bus_error` (CAN calls raise DRIVER_IO_ERROR). The ECU's own faults
+  read-back), `protection_off` (OVP/OCP keep their levels but are switched off: nothing trips and
+  the read-back says so) and `bus_error` (CAN calls raise DRIVER_IO_ERROR). The ECU's own faults
   (`no_boot`, brown-out, `stuck_heartbeat`, `overcurrent`) are in its config and can be changed at
   runtime through `ecu(<id>).faults`.
 """
@@ -65,6 +66,7 @@ class DeviceFaults:
     timeout: bool = False
     wrong_identity: bool = False
     ovp_readback_mismatch: float = 0.0
+    protection_off: bool = False
     bus_error: bool = False
 
 
@@ -344,6 +346,8 @@ class SimWorld:
                     if not state.output:
                         continue
                     reason = None
+                    if self.faults(device).protection_off:
+                        continue  # levels are set, but the instrument's protection is off
                     if state.ovp is not None and state.voltage > state.ovp + _EPS:
                         reason = "ovp"
                     elif (

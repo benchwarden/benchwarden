@@ -81,10 +81,15 @@ class Measurement:
 
 @dataclass(frozen=True, slots=True)
 class Protection:
-    """Programmed protection levels; None where the instrument has none (or none is set)."""
+    """Programmed protection levels; None where the instrument has none (or none is set).
+
+    `*_enabled` says whether the protection is switched on. None means "not reported" and never
+    counts as on (ADR-0039)."""
 
     ovp: float | None
     ocp: float | None
+    ovp_enabled: bool | None = None
+    ocp_enabled: bool | None = None
 
 
 @dataclass(frozen=True, slots=True)
@@ -243,7 +248,7 @@ class PowerSupply(Driver, Protocol):
     def set_protection(
         self, channel: str, *, ovp: float | None, ocp: float | None, timeout: float
     ) -> None:
-        """Program OVP and/or OCP (None leaves that level alone)."""
+        """Program OVP and/or OCP and switch them on (None leaves that protection alone)."""
         ...
 
     def get_protection(self, channel: str, *, timeout: float) -> Protection: ...

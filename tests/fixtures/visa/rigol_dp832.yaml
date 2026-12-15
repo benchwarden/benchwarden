@@ -1,0 +1,95 @@
+# pyvisa-sim model of a RIGOL DP832 (CH1, CH2). Commands and answer formats follow the DP800
+# Series Programming Guide (Dec. 2013, PGH03105-1110), not a capture from an instrument.
+# `selected` is the front-panel channel: nothing but :INST:NSEL may depend on it.
+spec: "1.1"
+devices:
+  dp832:
+    eom:
+      TCPIP INSTR: {q: "\n", r: "\n"}
+    error: ERROR
+    dialogues:
+      - {q: "*IDN?", r: "RIGOL TECHNOLOGIES,DP832,DP8B000000001,00.01.01"}
+      - {q: ":MEAS:VOLT? CH1", r: "12.0010"}
+      - {q: ":MEAS:CURR? CH1", r: "0.2500"}
+      - {q: ":MEAS:VOLT? CH2", r: "5.0020"}
+      - {q: ":MEAS:CURR? CH2", r: "0.1000"}
+      - {q: ":OUTP:OVP:QUES? CH1", r: "YES"}
+      - {q: ":OUTP:OVP:QUES? CH2", r: "NO"}
+    properties:
+      selected:
+        default: 1
+        getter: {q: ":INST:NSEL?", r: "{:d}"}
+        setter: {q: ":INST:NSEL {:d}"}
+        specs: {min: 1, max: 3, type: int}
+      voltage1:
+        default: 0.0
+        getter: {q: ":SOUR1:VOLT?", r: "{:.3f}"}
+        setter: {q: ":SOUR1:VOLT {:.4f}"}
+        specs: {min: 0, max: 32, type: float}
+      voltage2:
+        default: 0.0
+        getter: {q: ":SOUR2:VOLT?", r: "{:.3f}"}
+        setter: {q: ":SOUR2:VOLT {:.4f}"}
+        specs: {min: 0, max: 32, type: float}
+      current1:
+        default: 3.0
+        getter: {q: ":SOUR1:CURR?", r: "{:.4f}"}
+        setter: {q: ":SOUR1:CURR {:.4f}"}
+        specs: {min: 0, max: 3.2, type: float}
+      current2:
+        default: 3.0
+        getter: {q: ":SOUR2:CURR?", r: "{:.4f}"}
+        setter: {q: ":SOUR2:CURR {:.4f}"}
+        specs: {min: 0, max: 3.2, type: float}
+      output1:
+        default: "OFF"
+        getter: {q: ":OUTP? CH1", r: "{:s}"}
+        setter: {q: ":OUTP CH1,{:s}"}
+        specs: {valid: ["ON", "OFF"], type: str}
+      output2:
+        default: "OFF"
+        getter: {q: ":OUTP? CH2", r: "{:s}"}
+        setter: {q: ":OUTP CH2,{:s}"}
+        specs: {valid: ["ON", "OFF"], type: str}
+      ovp1:
+        default: 33.0
+        getter: {q: ":OUTP:OVP:VAL? CH1", r: "{:.3f}"}
+        setter: {q: ":OUTP:OVP:VAL CH1,{:.4f}"}
+        specs: {min: 0.001, max: 33, type: float}
+      ovp1_on:
+        default: "OFF"
+        getter: {q: ":OUTP:OVP? CH1", r: "{:s}"}
+        setter: {q: ":OUTP:OVP CH1,{:s}"}
+        specs: {valid: ["ON", "OFF"], type: str}
+      ocp1:
+        default: 3.3
+        getter: {q: ":OUTP:OCP:VAL? CH1", r: "{:.4f}"}
+        setter: {q: ":OUTP:OCP:VAL CH1,{:.4f}"}
+        specs: {min: 0.001, max: 3.3, type: float}
+      ocp1_on:
+        default: "OFF"
+        getter: {q: ":OUTP:OCP? CH1", r: "{:s}"}
+        setter: {q: ":OUTP:OCP CH1,{:s}"}
+        specs: {valid: ["ON", "OFF"], type: str}
+      ovp2:
+        default: 33.0
+        getter: {q: ":OUTP:OVP:VAL? CH2", r: "{:.3f}"}
+        setter: {q: ":OUTP:OVP:VAL CH2,{:.4f}"}
+        specs: {min: 0.001, max: 33, type: float}
+      ovp2_on:
+        default: "OFF"
+        getter: {q: ":OUTP:OVP? CH2", r: "{:s}"}
+        setter: {q: ":OUTP:OVP CH2,{:s}"}
+        specs: {valid: ["ON", "OFF"], type: str}
+      ocp2:
+        default: 3.3
+        getter: {q: ":OUTP:OCP:VAL? CH2", r: "{:.4f}"}
+        setter: {q: ":OUTP:OCP:VAL CH2,{:.4f}"}
+        specs: {min: 0.001, max: 3.3, type: float}
+      ocp2_on:
+        default: "OFF"
+        getter: {q: ":OUTP:OCP? CH2", r: "{:s}"}
+        setter: {q: ":OUTP:OCP CH2,{:s}"}
+        specs: {valid: ["ON", "OFF"], type: str}
+resources:
+  TCPIP0::localhost::inst0::INSTR: {device: dp832}

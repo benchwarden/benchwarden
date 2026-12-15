@@ -8,12 +8,12 @@
     "url": "https://github.com/benchwarden/benchwarden",
     "source": "github"
   },
-  "version": "0.1.0rc2",
+  "version": "0.1.0rc3",
   "packages": [
     {
       "registryType": "pypi",
       "identifier": "benchwarden",
-      "version": "0.1.0rc2",
+      "version": "0.1.0rc3",
       "transport": {
         "type": "stdio"
       },

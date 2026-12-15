@@ -20,6 +20,8 @@ SCPI99_HEADERS = {
     "MEAS:CURR?",
     "VOLT:PROT",
     "VOLT:PROT?",
+    "VOLT:PROT:STAT",  # SCPI-99 vol. 2, 19.23.8.2
+    "VOLT:PROT:STAT?",
     "VOLT:PROT:TRIP?",
     "*IDN?",
 }

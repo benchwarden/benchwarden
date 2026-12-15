@@ -48,10 +48,11 @@ psu1:
   is disabled and nothing is sent to it. This protects against controlling the wrong instrument
   after a re-cabling.
 - **Native protection.** With `mode: required`, BenchWarden programs the supply's over-voltage
-  protection to the policy maximum plus `ovp_margin_v`, reads it back and refuses to actuate on a
-  mismatch. It re-verifies every `reverify_interval` while the bench is energized. Set `mode:
+  protection to the policy maximum plus `ovp_margin_v`, switches it on, reads back the level and
+  the on/off state, and refuses to actuate if either is wrong. It re-verifies every `reverify_interval` while the bench is energized. Set `mode:
   unsupported` only for a supply that has no OVP; the policy limits then are the only software
-  barrier.
+  barrier. If the device is disabled because reading protection failed, the supply may lack the
+  standard `VOLT:PROT:STAT` command of `generic_scpi_psu`: write a profile for it (section 5).
 - **Ratings.** The policy limits must lie within the profile's ratings (checked at load time).
 
 ## 3. CAN interfaces (python-can)
@@ -91,14 +92,20 @@ can0:
 ## 5. Writing a device profile
 
 Profiles describe an instrument model: ratings, channels, the SCPI command templates and the
-protection features. BenchWarden ships `generic_scpi_psu` (standard SCPI-99 commands) and the
-simulator's profile; for your model:
+protection features. BenchWarden ships `generic_scpi_psu` (standard SCPI-99 commands),
+`rigol_dp832` (written from the manual, not yet tested on an instrument: read
+[docs/hardware/rigol_dp832.md](hardware/rigol_dp832.md) first) and the simulator's profile; for
+your model:
 
 1. Copy `generic_scpi_psu.yaml` (in the installed package, `benchwarden/profiles/`) to
    `profiles/<vendor>_<model>.yaml` in your bench project and give it a new `id`.
 2. Take **every command from the instrument's programming manual**; never guess. Fill in the
    ratings, the channel list and, for multi-channel models, `select_channel`. Leave a template
    `null` if the model has no such command (for example a settable OCP level).
+   **Check how OVP and OCP are switched on.** On many supplies the level and the on/off state are
+   separate commands, and some start with the protection off. Give `enable_ovp` and
+   `get_ovp_enabled` (and the OCP pair). Set `ovp_always_on: true` only if the manual says that the
+   protection cannot be switched off.
 3. Keep `verified: false`. Reference it from `bench.yaml` (`profile: <id>`) and run
    `benchwarden validate` and `benchwarden doctor`.
 4. Run the hardware validation protocol below on a dummy load. Only then set `verified: true`,
@@ -109,13 +116,13 @@ simulator's profile; for your model:
 
 1. `benchwarden doctor` on the real bench: identity, protection capability.
 2. With the DUT replaced by a dummy load (for example a 10 Ω power resistor within its ratings):
-   check the OVP/OCP programming on the front panel; request a value above the maximum and confirm
+   check the OVP/OCP levels, and that both are switched on, on the front panel; request a value above the maximum and confirm
    it is denied and the supply unchanged.
 3. Toggle the output and the relays; compare `benchwarden status` with the front panel.
 4. Stop the client (HTTP mode, `lease_ttl: 20s`): the safe state is visible on the front panel and
    the bench latches.
 5. `kill -9` the server: the outputs stay as they were (a documented residual risk); check that
-   OVP is still set; restart: safe-on-boot turns the outputs off.
+   OVP is still set and switched on; restart: safe-on-boot turns the outputs off.
 6. CAN: send allowed and denied ids; check with `candump` or your viewer.
 
 ## 6. Running as a Linux service (systemd)

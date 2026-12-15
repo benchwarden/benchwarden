@@ -27,7 +27,7 @@ Markers: `slow`, `hardware`, `soak`, `posix_only`, `windows_only`. Default `pyte
   - `sim_world` gives tests direct access to physical truth (actual PSU voltage/output, relay contacts, CAN frames on the wire).
 - **Call log:** sim drivers record every physical call `(t_mono, device, method, args)` for ordering assertions against the audit.
 - **Failing audit writer** fixture (raises on the Nth write; simulates disk full).
-- **pyvisa-sim** definitions in `tests/fixtures/visa/` (generic SCPI PSU with VOLT/CURR/OUTP/MEAS/VOLT:PROT; a variant with wrong IDN; a variant whose OVP read-back differs).
+- **pyvisa-sim** definitions in `tests/fixtures/visa/` (generic SCPI PSU with VOLT/CURR/OUTP/MEAS/VOLT:PROT; a variant with wrong IDN; a variant whose OVP read-back differs; one whose OVP stays switched off; one without the switch command; a RIGOL DP832 from its manual).
 - **MCP client harness:** helper that starts the server (in-process or subprocess) and returns a connected `mcp.Client` for a given principal/token.
 - **Golden files** for reports, error messages and the tool snapshot, with timestamps and hashes normalized.
 
@@ -43,7 +43,7 @@ Markers: `slow`, `hardware`, `soak`, `posix_only`, `windows_only`. Default `pyte
 | INV-6 | T-INV6-boot, -shutdown, -eof, -lease, -deadline, -fault, -audit, -monitor, -manual-admin, -manual-agent, -session-end, -run-end | One test per trigger, asserting the safe-state sequence ran (sim truth) and the audit `safe_state` records |
 | INV-7 | T-INV7-latch, T-INV7-restart | After each latching trigger, actuation denied `LATCHED`; reads allowed; admin reset restores; a server restart (incl. stdio respawn) while latched comes up `LATCHED` after safe-on-boot (ADR-0012) |
 | INV-8 | T-INV8-config, T-INV8-auditdown, T-INV8-preempt | Non-de-energizing op in `safe_state` ⇒ load error; safe-state completes with audit down; safe-state job jumps ahead of 50 queued jobs |
-| INV-9 | T-INV9-ratings, T-INV9-ovp-ok, T-INV9-ovp-mismatch, T-INV9-reverify | Limit > rating ⇒ load error; OVP programmed to max+margin and verified before first actuation; mismatch ⇒ device disabled; re-verification after a driver error |
+| INV-9 | T-INV9-ratings, T-INV9-ovp-ok, T-INV9-ovp-mismatch, T-INV9-ovp-off, T-INV9-reverify | Limit > rating ⇒ load error; OVP programmed to max+margin and verified before first actuation; mismatch, or the right level with the protection switched off ⇒ device disabled; re-verification after a driver error |
 | INV-10 | T-INV10-unknown | Unknown state ⇒ `UNKNOWN_STATE` for interlock/max_step checks; de-energizing commands still allowed |
 | INV-11 | T-INV11-injection, T-INV11-traversal | Params like `; rm -rf /`, `$(...)`, `--flag=x` stay single argv elements and never reach a shell; `../`, absolute paths and outward symlinks rejected |
 | INV-12 | T-INV12-preflight, T-INV12-recheck | A plan with any denied step is rejected before start; policy tightened after start ⇒ that step denied at execution (`error/policy_denied`) |

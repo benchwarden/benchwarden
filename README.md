@@ -104,7 +104,6 @@ code against the datasheets' absolute maximum ratings and the bench policy befor
 ```bash
 benchwarden board demo                        # the packaged SN-B example on the simulated bench, about 30 s, no API key
 benchwarden board demo --firmware             # the same board with its real firmware in an ESP32 emulator (docs/EMULATION.md)
-benchwarden serve --transport http            # then open http://127.0.0.1:7341/admin/ui: Boards does the same from the console
 pip install "benchwarden[board]"              # the Anthropic SDK, for your own boards
 export ANTHROPIC_API_KEY=sk-ant-...           # or a line in ./.env
 benchwarden board run ./my-board --bench bench.yaml --policy policy.yaml   # docs/*.md|*.net, datasheets/*.pdf|*.md
@@ -174,7 +173,7 @@ The details are in [docs/ARCHITECTURE.md](https://github.com/benchwarden/benchwa
 
 ## Roadmap
 
-- **v0.1** (this release): single-bench runtime, simulator, SCPI PSU, CAN, serial, plans and runs, reports, audit, CLI, demo, the board validator (preview), the bench console, the release trace diff and trace conversion.
+- **v0.1** (this release): single-bench runtime, simulator, SCPI PSU, CAN, serial, plans and runs, reports, audit, CLI, demo, the board validator (preview), the admin API, the release trace diff and trace conversion.
 - **v0.2**: Python client SDK and a pytest plugin (existing tests get limits, audit and safe state), Modbus/serial relay profiles, DBC signal-level policies, MCP Tasks for runs, OAuth for HTTP.
 - **v0.3**: labgrid and CANoe interoperability, more device profiles, Windows service packaging.
 

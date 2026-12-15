@@ -6,7 +6,15 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html). Until 1.0, the configuration
 format and the MCP interface may change between minor versions, with an entry here.
 
-## [0.1.0rc2] - unreleased
+## [Unreleased]
+
+### Fixed
+- `benchwarden demo --out DIR` works with a relative folder. In 0.1.0rc2 the demo's server did not
+  find its bench and policy files there; no `--out`, and an absolute one, were not affected.
+
+## [0.1.0rc2] - 2026-12-14
+
+The first public release: on PyPI, in the MCP Registry and at github.com/benchwarden/benchwarden.
 
 ### Added (bench console v2, ADR-0038)
 - A new bench console at `/admin/ui`: Today, Bench, Live run, Boards, Findings, Report, Insights

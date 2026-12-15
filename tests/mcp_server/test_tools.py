@@ -14,6 +14,7 @@ from typing import Any
 import can
 import pytest
 
+from benchwarden.drivers.can_bus import CanBusDriver
 from benchwarden.services.admin import AdminService
 from benchwarden.services.bench import BenchRuntime
 from tests.integration.conftest import make_project, start
@@ -224,14 +225,24 @@ def test_unknown_principal_is_refused(rt: BenchRuntime) -> None:
 
 
 # ------------------------------------------------------------------ MCP-5 bounding, cursors
-def _flood(rt: BenchRuntime, frames: int) -> threading.Thread:
-    """Send `frames` frames on can0, spread from 0.3 s to about 0.9 s after the call (inside a
-    1.5 s read window that opens after the client has connected)."""
+def _flood(rt: BenchRuntime, frames: int, monkeypatch: pytest.MonkeyPatch) -> threading.Thread:
+    """Send `frames` frames on can0 over about 0.6 s, starting once a read is listening. (A fixed
+    start delay lost the first frames on a slow machine, where the client connected later.)"""
     assert rt.world is not None
     channel = rt.world.can_channels["can0"]
+    listening = threading.Event()
+    before = CanBusDriver._before
+
+    def opened(self: CanBusDriver, method: str, actuation: bool, **args: Any) -> None:
+        before(self, method, actuation, **args)
+        if method == "receive":  # the read window opens right after this hook
+            listening.set()
+
+    monkeypatch.setattr(CanBusDriver, "_before", opened)
 
     def send() -> None:
-        time.sleep(0.3)
+        assert listening.wait(30)
+        time.sleep(0.05)
         with can.Bus(interface="virtual", channel=channel) as bus:
             for i in range(frames):
                 msg = can.Message(arbitration_id=0x100, data=bytes([i % 256] * 8))
@@ -243,14 +254,16 @@ def _flood(rt: BenchRuntime, frames: int) -> threading.Thread:
     return t
 
 
-def test_large_can_read_is_truncated_explicitly(tmp_path: Path) -> None:
+def test_large_can_read_is_truncated_explicitly(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
     project = make_project(
         tmp_path,
         lambda b, p: (b, p.replace("max_tool_output_bytes: 32768", "max_tool_output_bytes: 4096")),
     )
     rt = start(project, tmp_path / "data")
     try:
-        t = _flood(rt, 300)
+        t = _flood(rt, 300, monkeypatch)
         r = call(
             server_for(rt), "can_read", {"bus": "can0", "duration_ms": 1500, "max_frames": 300}
         )
@@ -264,9 +277,11 @@ def test_large_can_read_is_truncated_explicitly(tmp_path: Path) -> None:
         rt.shutdown()
 
 
-def test_capture_artifact_listing_reading_and_trace_summary(rt: BenchRuntime) -> None:
+def test_capture_artifact_listing_reading_and_trace_summary(
+    rt: BenchRuntime, monkeypatch: pytest.MonkeyPatch
+) -> None:
     server = server_for(rt)
-    t = _flood(rt, 40)
+    t = _flood(rt, 40, monkeypatch)
     r = call(
         server,
         "can_read",

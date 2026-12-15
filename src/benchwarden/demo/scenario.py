@@ -381,6 +381,9 @@ def run_demo(
     The work dir is `out`, else a temp dir that is deleted afterwards unless `keep`."""
     t0 = time.monotonic()
     workdir = out if out is not None else Path(tempfile.mkdtemp(prefix="benchwarden-demo-"))
+    # Absolute: the server runs with the project as its working directory, so a relative
+    # `--out` would be applied twice to the bench and policy paths.
+    workdir = workdir.resolve()
     workdir.mkdir(parents=True, exist_ok=True)
     kept = out is not None or keep
     project, data = prepare(workdir)

@@ -6,6 +6,12 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html). Until 1.0, the configuration
 format and the MCP interface may change between minor versions, with an entry here.
 
+## [Unreleased]
+
+### Changed
+- The public repository no longer carries the internal build log (`docs/STATUS.md`), and
+  `docs/PRD.md` leaves out the business sections (ROI model, commercial targets and plans).
+
 ## [0.1.0rc3] - 2026-12-15
 
 A safety fix for real power supplies, and a fix for the demo.

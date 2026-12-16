@@ -5,8 +5,8 @@
   - **MUST**: v0.1.0 release blocker.
   - **SHOULD**: in v0.1.0 if time allows; otherwise v0.2 with a CHANGELOG note.
   - **COULD**: later.
-- **Phase:** the build phase (P0–P8, see the phase history in `docs/STATUS.md`) in which the requirement is implemented.
-- **Verification** is described per area. Every MUST has at least one automated test. Its test ID is listed in `TEST_PLAN.md` and tracked in `docs/STATUS.md`.
+- **Phase:** the build phase (P0–P8, in the maintainers' build log) in which the requirement is implemented.
+- **Verification** is described per area. Every MUST has at least one automated test. Its test ID is listed in `TEST_PLAN.md` and tracked in the maintainers' build log.
 - Normative details live in `POLICY_SPEC.md` (formats, semantics), `MCP_INTERFACE.md` (agent API) and `ARCHITECTURE.md` (design). Requirements reference them instead of repeating them.
 
 ---
@@ -228,7 +228,7 @@ These invariants are the product. Each one has dedicated tests (unit + property-
 | DOC-2 | MUST | References: bench/policy/plan (from schemas + POLICY_SPEC), MCP tool reference generated from the tool registry, CLI reference | Generated docs are up to date (CI check) | P8 |
 | DOC-3 | MUST | `LICENSE` (Apache-2.0), `NOTICE`, `CHANGELOG.md`, `CONTRIBUTING.md` (DCO sign-off), `CODE_OF_CONDUCT.md`, `SECURITY.md` | Files exist | P0 |
 | DOC-4 | MUST | ADRs in `docs/adr/` for ARCHITECTURE §21 decisions + any new significant decision | Files exist | P0–P8 |
-| DOC-5 | MUST | `docs/STATUS.md` kept current: phase checklist + requirement status (MUST/SHOULD done/pending) + known issues | Updated each phase | P0–P8 |
+| DOC-5 | MUST | The maintainers' build log (`docs/STATUS.md`, internal) kept current: phase checklist + requirement status (MUST/SHOULD done/pending) + known issues | Updated each phase | P0–P8 |
 | DOC-6 | SHOULD | Hardware guide: connecting a real SCPI PSU and SocketCAN/Vector/PEAK interface; writing a device profile; systemd/Windows service | Doc review | P8 |
 
 ---
@@ -241,10 +241,10 @@ These invariants are the product. Each one has dedicated tests (unit + property-
 | NFR-PERF-2 | MUST | Executor overhead for actuation (excluding the driver) p99 ≤ 25 ms incl. fsync on SSD | Benchmark test (informational on CI) |
 | NFR-PERF-3 | MUST | Lease expiry → safe-state start ≤ 1 s; sim bench safe-state complete ≤ 2 s | Integration timing tests |
 | NFR-PERF-4 | SHOULD | Plan wait accuracy ±20 ms (best-effort, documented as non-real-time) | Measurement test (informational) |
-| NFR-REL-1 | MUST | 12-hour simulator soak with random agent actions and fault injection: zero invariant violations, RSS growth < 50 MB | Manual/nightly job; result recorded in STATUS.md before release |
+| NFR-REL-1 | MUST | 12-hour simulator soak with random agent actions and fault injection: zero invariant violations, RSS growth < 50 MB | Manual/nightly job; result recorded in the build log before release |
 | NFR-REL-2 | MUST | Server crash/kill → restart → safe-on-boot → in-flight runs marked `error` | Integration test |
 | NFR-PORT-1 | MUST | Linux (Ubuntu 22.04/24.04) and Windows 10/11; Python 3.11–3.13; macOS for development (sim only) | CI matrix ubuntu + windows × 3.11/3.12/3.13 |
-| NFR-USE-1 | MUST | New user: `pip install` → first denied command in Claude Code on the sim bench ≤ 5 minutes following README | Manual test recorded in STATUS.md |
+| NFR-USE-1 | MUST | New user: `pip install` → first denied command in Claude Code on the sim bench ≤ 5 minutes following README | Manual test recorded in the build log |
 | NFR-USE-2 | MUST | Every denial is understandable without reading code: code + one-sentence message + rule_id + requested/limit values | Snapshot tests |
 | NFR-MAINT-1 | MUST | `ruff check`, `ruff format --check`, `mypy --strict src/` clean | CI |
 | NFR-MAINT-2 | MUST | Coverage: overall ≥ 85% line; `core/policy`, `core/executor.py`, `core/safety.py`, `core/audit.py`, `core/sessions.py`, `core/approvals.py` ≥ 95% branch | CI gates |
@@ -261,6 +261,6 @@ These invariants are the product. Each one has dedicated tests (unit + property-
 1. All **MUST** requirements implemented and their tests green on the CI matrix.
 2. Every invariant INV-1…INV-14 has unit + property/integration tests; none skipped.
 3. `benchwarden demo` passes in CI and produces a report whose safety stats show 0 limit violations reaching hardware.
-4. 12-hour soak (NFR-REL-1) and quickstart timing (NFR-USE-1) recorded in `docs/STATUS.md`.
+4. 12-hour soak (NFR-REL-1) and quickstart timing (NFR-USE-1) recorded in the build log.
 5. `schemas/` and generated references up to date; CHANGELOG written; version `0.1.0` tagged.
 6. Wheel and sdist build; SBOM generated; **publishing to PyPI only after explicit owner approval**.

@@ -61,14 +61,6 @@ That is the product.
 
 **Main value: bench capacity.** "Get one to two extra days of validation per week from the benches you already own."
 
-Illustrative model for a 4-bench lab (assumptions to validate in interviews):
-
-| Lever | Assumption | Annual value |
-|---|---|---|
-| Extra unattended bench hours | +20–40% effective utilisation on €120k/yr bench depreciation | €24–48k, or deferral of a €150k bench purchase |
-| Engineer time on plumbing and triage | 5% of 12,800 engineer-hours at €60/h | ~€38k |
-| Avoided DUT/fixture damage | 2 incidents/yr at €5–10k | €10–20k |
-| Audit/tool-qualification evidence | 40 h/yr | ~€2.4k |
 
 The product must make this value **visible in the product itself**. `benchwarden stats` reports unattended hours, completed runs and nights used.
 
@@ -135,7 +127,7 @@ The product must make this value **visible in the product itself**. `benchwarden
 - A competing protocol or standard. BenchWarden *uses* MCP.
 - Test management, requirements traceability, test case authoring UI
 - Replacing CANoe, ecu.test, dSPACE or labgrid. Connectors come in a later release.
-- Multi-bench control plane, SSO, signed evidence packs. These are the paid Lab Console, later.
+- Multi-bench control plane, SSO, signed evidence packs. These are planned as a separate product.
 - Cloud/SaaS hosting, telemetry
 - Running an LLM inside BenchWarden. Agents connect from outside.
 - Generic Modbus/OPC UA MCP bridges, smart home, consumer IoT, robotics
@@ -187,31 +179,11 @@ The product must make this value **visible in the product itself**. `benchwarden
 - Policy decision p99 ≤ 5 ms; lease-expiry-to-safe-state start ≤ 1 s.
 - New user reaches the first denied command (Claude Code + simulator) in ≤ 5 minutes.
 
-**Adoption (90 days after public release)**
-- 300+ GitHub stars, 3+ external contributors, 5+ community device profiles.
-- 10+ issues from real labs (a signal of real usage).
-
-**Commercial validation (parallel 90-day plan)**
-- 12 problem interviews; 5 design partners running the simulator, then one real bench.
-- ≥ 2 paid pilots (€5–10k) by day 90.
-
-**In-pilot outcome metrics**
-- Unattended bench hours per week
-- Share of runs that completed without human intervention
-- False-deny rate after policy tuning (< 5%)
-- Morning time-to-triage
 
 ## 11. Open-core boundary
 
 **Open source (this repository, Apache-2.0):** everything in §7.1.
 
-**Commercial (future, separate repository, not part of v0.1):**
-- Lab Console: multi-bench control plane, scheduling across benches, fleet view
-- SSO/RBAC, central signed policy bundles
-- Signed audit checkpoints and evidence packs (CRA documentation support)
-- Hardware-verified device profiles
-- Vector CANoe, ecu.test and labgrid connectors with support
-- Integration services and support contracts
 
 v0.1 must provide **extension points**, not paid code: `AuditSink`, `ApprovalChannel`, `Notifier`, `PolicySource`, `ReportRenderer`.
 
@@ -222,7 +194,7 @@ v0.1 must provide **extension points**, not paid code: `AuditSink`, `ApprovalCha
 | **v0.1.0** (this PRD) | Single-bench open-source runtime, simulator, SCPI PSU, CAN, plans/runs, reports, audit, CLI, demo |
 | v0.2 | Python client SDK + **pytest plugin** (existing Python tests get limits, audit and safe-state); Modbus/serial relay profiles; DBC signal-level policies; triage hook (optional headless agent invocation on failure); MCP Tasks for runs; OAuth for HTTP |
 | v0.3 | labgrid and CANoe interop connectors; more device profiles; Windows service packaging |
-| v1.0 | Hardened API/policy schema v1 freeze; first commercial Lab Console release (separate) |
+| v1.0 | Hardened API/policy schema v1 freeze |
 
 ## 13. Risks and mitigations
 
@@ -234,14 +206,13 @@ v0.1 must provide **extension points**, not paid code: `AuditSink`, `ApprovalCha
 | Liability / regulatory creep | Never market as a safety function; disclaimer in README and CLI banner; recommend hardwired interlocks |
 | CRA obligations (vulnerability handling, SBOM) | `SECURITY.md`, SBOM in releases, pip-audit in CI |
 | LLM cost/latency or hallucination | Deterministic runner; agent only authors and triages; denials explain themselves |
-| Founder bandwidth | Strict v0.1 scope; build with Claude Code in 9 phases; simulator-first |
+
 
 ## 14. Assumptions to validate
 
 1. Labs have meaningful idle bench time at night and weekends, or nightly runs that break without recovery.
 2. Fear of damage or loss of control is a real blocker to agent use on benches.
-3. A buyer will pay €5–10k for a one-bench pilot.
-4. SCPI PSU + CAN + relays cover enough of a typical ECU bench for a credible pilot.
+3. SCPI PSU + CAN + relays cover enough of a typical ECU bench for a credible pilot.
 
 ## 15. Regulatory positioning (to appear in README)
 

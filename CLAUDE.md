@@ -9,7 +9,6 @@ BenchWarden is an open-source (Apache-2.0) Python MCP server and runtime that le
 It is software-only and ships a full simulated bench.
 
 ## Read first, every session
-1. `docs/STATUS.md`: where we are (phase, done/pending requirements, known issues). Create it in Phase 0 if missing.
 2. The spec. It is the source of truth; do not contradict it:
    - `docs/PRD.md`: what and why, scope, non-goals
    - `docs/ARCHITECTURE.md`: design, pipeline, safety runtime, layout, decisions
@@ -69,15 +68,14 @@ Run `scripts/check.py` before every commit. It must pass on Linux; keep code Win
 - TDD for `core/policy`, `core/executor.py`, `core/safety.py`, `core/audit.py`, `core/sessions.py` and `core/approvals.py`: write the failing test first. Coverage gate for these is ≥ 95% branch.
 - Use `FakeClock`. Tests that need real threads or timing use short durations (≤ 0.5 s) and the `slow` marker. No unbounded sleeps.
 - Use the simulator (`sim_world` fixture) to assert *physical truth* (actual PSU voltage, relay contacts), not just return values.
-- Every MUST requirement maps to test IDs in `docs/STATUS.md`. Invariant tests follow the IDs in TEST_PLAN §3.
+- Every MUST requirement has at least one test ID (TEST_PLAN). Invariant tests follow the IDs in TEST_PLAN §3.
 - No network except localhost. Hardware tests carry `@pytest.mark.hardware` and are skipped by default.
 - The MCP tool snapshot (`tests/contract/snapshots/tools.json`) changes only together with `docs/MCP_INTERFACE.md` and a CHANGELOG entry.
 
 ## Workflow (per phase)
-1. Read STATUS.md and the phase prompt. Produce a short plan (files, tests, open questions) and **wait for approval** before writing code.
+1. Read the phase prompt. Produce a short plan (files, tests, open questions) and **wait for approval** before writing code.
 2. Implement in small steps: test → code → `scripts/check.py` → commit (Conventional Commits, e.g. `feat(policy): interlock three-valued logic`).
 3. At the end of the phase:
-   - update `docs/STATUS.md` (requirements done, test IDs, known issues)
    - update `CHANGELOG.md` (Unreleased)
    - add ADRs for decisions
    - run the full gate

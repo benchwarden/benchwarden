@@ -11,7 +11,7 @@ from typer.testing import CliRunner
 import benchwarden
 from benchwarden.cli.main import app
 
-EXPECTED_VERSION = "0.1.0rc2"
+EXPECTED_VERSION = "0.1.0rc3"
 
 # The package layout of ARCHITECTURE §4. Keeping this list explicit makes a missing or
 # renamed module a test failure (the import-linter contracts depend on these names).

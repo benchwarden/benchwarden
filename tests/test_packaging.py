@@ -7,7 +7,7 @@ from pathlib import Path
 
 REPO_ROOT = Path(__file__).resolve().parents[1]
 EXAMPLE_PROFILES = REPO_ROOT / "examples" / "profiles"
-PROFILE_FILES = ["generic_scpi_psu.yaml", "sim_psu_30v5a.yaml"]
+PROFILE_FILES = ["generic_scpi_psu.yaml", "rigol_dp832.yaml", "sim_psu_30v5a.yaml"]
 
 
 def test_profiles_are_package_data() -> None:

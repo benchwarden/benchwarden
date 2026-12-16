@@ -45,8 +45,12 @@ class ScpiTemplates(StrictModel):
     measure_current: str
     set_ovp: str | None = None
     get_ovp: str | None = None
+    enable_ovp: str | None = None
+    get_ovp_enabled: str | None = None
     set_ocp: str | None = None
     get_ocp: str | None = None
+    enable_ocp: str | None = None
+    get_ocp_enabled: str | None = None
     get_protection_tripped: str | None = None
 
     @model_validator(mode="after")
@@ -69,6 +73,12 @@ class ScpiTemplates(StrictModel):
                     "scpi.{name} uses {fields}; templates may only use {value} and {index}",
                     {"name": name, "fields": ", ".join("{" + f + "}" for f in unknown)},
                 )
+            if name.startswith("enable_") and "value" in fields:
+                raise PydanticCustomError(
+                    "bw_template",
+                    "scpi.{name} switches the protection on; it must not contain {value}",
+                    {"name": name, "value": "{value}"},
+                )
             if name.startswith("set_") and "value" not in fields:
                 raise PydanticCustomError(
                     "bw_template",
@@ -81,6 +91,10 @@ class ScpiTemplates(StrictModel):
 class NativeProtectionCaps(StrictModel):
     ovp: bool
     ocp: bool
+    # True only if the manual says the protection cannot be switched off. Otherwise the profile
+    # needs the enable/get-enabled templates: a level alone protects nothing (ADR-0039).
+    ovp_always_on: bool = False
+    ocp_always_on: bool = False
     readback_tolerance_v: NonNegativeFloat = 0.05
     readback_tolerance_a: NonNegativeFloat = 0.02
 
@@ -121,4 +135,29 @@ class DeviceProfile(StrictModel):
                     "scpi is missing {missing}, required by native_protection or the channel count",
                     {"missing": ", ".join(missing)},
                 )
+            if np.ovp:
+                self._check_switch(self.scpi, "ovp", np.ovp_always_on)
+            if np.ocp:
+                self._check_switch(self.scpi, "ocp", np.ocp_always_on)
         return self
+
+    @staticmethod
+    def _check_switch(scpi: ScpiTemplates, kind: Literal["ovp", "ocp"], always_on: bool) -> None:
+        """A declared protection says how it is switched on, or that it always is (ADR-0039)."""
+        names = (f"enable_{kind}", f"get_{kind}_enabled")
+        given = [n for n in names if getattr(scpi, n) is not None]
+        if always_on and given:
+            raise PydanticCustomError(
+                "bw_profile_switch",
+                "native_protection.{kind}_always_on contradicts scpi.{given}; give one, not both",
+                {"kind": kind, "given": " and scpi.".join(given)},
+            )
+        if not always_on and len(given) < len(names):
+            missing = " and scpi.".join(n for n in names if n not in given)
+            raise PydanticCustomError(
+                "bw_profile_switch",
+                "native_protection.{kind} is true, but the profile has no scpi.{missing}: a level "
+                "does not switch the protection on. Add this from the programming manual, or set "
+                "native_protection.{kind}_always_on: true if the manual says it cannot be off",
+                {"kind": kind, "missing": missing},
+            )

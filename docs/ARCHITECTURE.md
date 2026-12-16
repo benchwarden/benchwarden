@@ -360,8 +360,8 @@ Before a device is used for actuation, its identity is checked: `*IDN?` for SCPI
 ### 8.6 Instrument-native protection (hardware-backed limits without new hardware)
 
 For each PSU channel with `native_protection: required`, before the first actuation:
-1. Program OVP to `policy.max_voltage + margin_v` (default 0.5 V, configurable). Program OCP to `policy.max_current + margin_a` where the profile supports OCP.
-2. Read back and compare (tolerance from the profile).
+1. Program OVP to `policy.max_voltage + margin_v` (default 0.5 V, configurable). Program OCP to `policy.max_current + margin_a` where the profile supports OCP. Switch each one on (unless the profile declares it always on).
+2. Read back: the levels match (tolerance from the profile) and each protection is on. A right level with the protection off, or an instrument that does not say, is a failure (ADR-0039).
 3. If programming or read-back fails → device disabled, `DEVICE_DISABLED`, audit. If the bench is (or may be) energized at that moment, safe-state is triggered (`driver_fault`, latching, ADR-0017).
 
 If `native_protection: unsupported` is declared, actuation is allowed and a warning is shown in `bench_describe`, `doctor` and reports.
@@ -512,7 +512,7 @@ A plan with any `deny` step is rejected. A plan with `approval: always` steps, o
   - **Long reads:** `can.read` and `serial.read` poll a `cancelled` hook at least every 50 ms; the executor ties it to the command's safety epoch, so a safe-state pass never waits behind a read (ADR-0022).
   - **Timeouts:** a supervisor fails an overrunning job with `DRIVER_TIMEOUT`. The worker is then *stuck*: queued and new jobs fail at once with `DEVICE_FAULT` until the hung call returns. After that `needs_reverify` is set.
 - **Simulator** (`drivers/sim/`): a `SimWorld` shared in-process.
-  - It keeps the physical truth, a physical call log and the fault knobs (`hang`, `timeout`, `wrong_identity`, `ovp_readback_mismatch`, `bus_error`).
+  - It keeps the physical truth, a physical call log and the fault knobs (`hang`, `timeout`, `wrong_identity`, `ovp_readback_mismatch`, `protection_off`, `bus_error`).
   - Time advances by `tick()`, driven by a FakeClock in tests or a 10 ms ticker in the server. Read windows are always real time.
   - `sim.psu`: channels, set/measure, output, OVP/OCP emulation (trips → output off + flag), load model from the sim ECU, `*IDN?`.
   - `sim.relay`: N relays.

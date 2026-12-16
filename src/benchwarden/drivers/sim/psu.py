@@ -115,11 +115,12 @@ class SimPsu:
 
     def get_protection(self, channel: str, *, timeout: float) -> Protection:
         self._before("get_protection", False, channel=channel)
-        mismatch = self._world.faults(self._id).ovp_readback_mismatch
+        faults = self._world.faults(self._id)
         with self._world.lock:
             state = self._world.psu_channel(self._id, channel)
-            ovp = None if state.ovp is None else round(state.ovp + mismatch, 4)
-            return Protection(ovp, state.ocp)
+            ovp = None if state.ovp is None else round(state.ovp + faults.ovp_readback_mismatch, 4)
+            on = not faults.protection_off
+            return Protection(ovp, state.ocp, ovp_enabled=on, ocp_enabled=on)
 
     def protection_tripped(self, channel: str, *, timeout: float) -> bool | None:
         self._before("protection_tripped", False, channel=channel)

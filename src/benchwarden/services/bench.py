@@ -315,14 +315,16 @@ def _probe_psu(
         except ExecutionError as exc:
             report.add("device", f"{device_id}.{channel} levels", "warn", exc.message)
             continue
+        off = " (switched off)"
         text = f"OVP {levels.ovp:g} V" if levels.ovp is not None else "OVP not reported"
+        text += off if levels.ovp_enabled is False else ""
         if levels.ocp is not None:
-            text += f", OCP {levels.ocp:g} A"
+            text += f", OCP {levels.ocp:g} A" + (off if levels.ocp_enabled is False else "")
         report.add(
             "device",
             f"{device_id}.{channel} levels",
             "ok",
-            f"{text} (programmed to the policy limits before the first actuation)",
+            f"{text} (programmed and switched on before the first actuation)",
         )
 
 

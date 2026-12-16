@@ -8,7 +8,8 @@ says why, so the caller can disable the device (DEVICE_DISABLED) and audit the r
   No pin configured -> ok (the identity is still reported, e.g. by `doctor`).
 - `protection_targets`: OVP = policy maximum voltage + `ovp_margin_v`; OCP = policy maximum
   current + `ocp_margin_a`, where the instrument can do OCP.
-- `program_protection`: program, read back and compare within the profile's tolerances.
+- `program_protection`: program and switch on, read back, compare the levels within the
+  profile's tolerances and require the protection to be on (ADR-0039).
 - `verify_protection`: read back and compare only (re-verification after errors and every
   `reverify_interval`).
 """
@@ -84,10 +85,10 @@ def _compare(
     targets: ProtectionTargets, readback: Protection, caps: NativeProtectionCaps
 ) -> str | None:
     pairs = (
-        ("OVP", "V", targets.ovp, readback.ovp, caps.readback_tolerance_v),
-        ("OCP", "A", targets.ocp, readback.ocp, caps.readback_tolerance_a),
+        ("OVP", "V", targets.ovp, readback.ovp, readback.ovp_enabled, caps.readback_tolerance_v),
+        ("OCP", "A", targets.ocp, readback.ocp, readback.ocp_enabled, caps.readback_tolerance_a),
     )
-    for name, unit, want, got, tolerance in pairs:
+    for name, unit, want, got, enabled, tolerance in pairs:
         if want is None:
             continue
         if got is None:
@@ -97,6 +98,11 @@ def _compare(
                 f"{name} read back as {got:g} {unit}, expected {want:g} {unit} "
                 f"(tolerance {tolerance:g} {unit})"
             )
+        # The right level protects nothing while the protection is off (ADR-0039).
+        if enabled is None:
+            return f"whether {name} is switched on was not reported"
+        if not enabled:
+            return f"{name} is set to {got:g} {unit} but switched off on the instrument"
     return None
 
 
@@ -108,7 +114,7 @@ def verify_protection(
     *,
     timeout: float,
 ) -> ProtectionCheck:
-    """Read the protection levels back and compare them with the targets. Read-only."""
+    """Read the protection back: the levels match the targets and it is switched on. Read-only."""
     try:
         readback = psu.get_protection(channel, timeout=timeout)
     except ExecutionError as exc:
@@ -125,7 +131,7 @@ def program_protection(
     *,
     timeout: float,
 ) -> ProtectionCheck:
-    """Program OVP/OCP, then verify by read-back. Side effect: writes protection levels."""
+    """Program OVP/OCP and switch them on, then verify by read-back. Side effect: writes both."""
     if targets.ovp is None and targets.ocp is None:
         return ProtectionCheck(False, targets, None, "there is no protection level to program")
     try:

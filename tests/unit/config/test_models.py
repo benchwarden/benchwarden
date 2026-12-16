@@ -314,6 +314,39 @@ def test_profile_needs_ovp_templates_when_ovp() -> None:
     assert "set_ovp" in _first_msg(DeviceProfile, data)
 
 
+@pytest.mark.parametrize("name", ["enable_ovp", "get_ovp_enabled"])
+def test_profile_with_ovp_must_cover_the_switch(name: str) -> None:
+    """ADR-0039: a level without its on/off switch is refused at load time."""
+    data = _yaml(EX / "profiles" / "generic_scpi_psu.yaml")
+    del data["scpi"][name]
+    msg = _first_msg(DeviceProfile, data)
+    assert name in msg and "ovp_always_on" in msg
+
+
+def test_profile_with_ocp_must_cover_the_switch() -> None:
+    data = _yaml(EX / "profiles" / "generic_scpi_psu.yaml")
+    data["scpi"] |= {"set_ocp": "CURR:PROT {value:.4f}", "get_ocp": "CURR:PROT?"}
+    data["native_protection"]["ocp"] = True
+    msg = _first_msg(DeviceProfile, data)
+    assert "enable_ocp" in msg and "ocp_always_on" in msg
+    data["native_protection"]["ocp_always_on"] = True
+    assert DeviceProfile.model_validate(data).native_protection.ocp_always_on
+
+
+def test_profile_always_on_and_a_switch_contradict() -> None:
+    data = _yaml(EX / "profiles" / "generic_scpi_psu.yaml")
+    data["native_protection"]["ovp_always_on"] = True
+    assert "not both" in _first_msg(DeviceProfile, data)
+    data["scpi"] |= {"enable_ovp": None, "get_ovp_enabled": None}
+    assert DeviceProfile.model_validate(data).native_protection.ovp_always_on
+
+
+def test_profile_enable_templates_take_no_value() -> None:
+    data = _yaml(EX / "profiles" / "generic_scpi_psu.yaml")
+    data["scpi"]["enable_ovp"] = "VOLT:PROT:STAT {value}"
+    assert "must not contain {value}" in _first_msg(DeviceProfile, data)
+
+
 def test_profile_set_templates_need_value() -> None:
     data = _yaml(EX / "profiles" / "generic_scpi_psu.yaml")
     data["scpi"]["set_current"] = "CURR MAX"

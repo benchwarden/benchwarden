@@ -242,7 +242,7 @@ jobs:
       - name: Smoke test the installed wheel
         run: |
           .venv-wheel/bin/benchwarden --version
-          .venv-wheel/bin/python -c "from importlib import resources; names = sorted(p.name for p in resources.files('benchwarden.profiles').iterdir() if p.name.endswith('.yaml')); print(names); assert names == ['generic_scpi_psu.yaml', 'sim_psu_30v5a.yaml']"
+          .venv-wheel/bin/python -c "from importlib import resources; names = sorted(p.name for p in resources.files('benchwarden.profiles').iterdir() if p.name.endswith('.yaml')); print(names); assert names == ['generic_scpi_psu.yaml', 'rigol_dp832.yaml', 'sim_psu_30v5a.yaml']"
       - name: Scaffold and validate a project with the installed wheel (CLI-2)
         run: |
           .venv-wheel/bin/benchwarden init "$RUNNER_TEMP/sim-bench" --template sim

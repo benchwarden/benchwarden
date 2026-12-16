@@ -11,6 +11,7 @@ import pytest
 from benchwarden.config.bench import NativeProtection
 from benchwarden.config.loader import load_profiles
 from benchwarden.config.profile import NativeProtectionCaps
+from benchwarden.drivers.base import Protection
 from benchwarden.drivers.checks import (
     ProtectionTargets,
     check_identity,
@@ -20,7 +21,14 @@ from benchwarden.drivers.checks import (
 )
 
 from .conftest import TO, Sim
-from .test_scpi_psu import NORMAL, OVP_MISMATCH, WRONG_IDN, open_psu
+from .test_scpi_psu import (
+    NO_OVP_SWITCH,
+    NORMAL,
+    OVP_MISMATCH,
+    OVP_STUCK_OFF,
+    WRONG_IDN,
+    open_psu,
+)
 
 SIM_CAPS = NativeProtectionCaps(
     ovp=True, ocp=True, readback_tolerance_v=0.01, readback_tolerance_a=0.01
@@ -123,8 +131,55 @@ def test_program_and_verify_on_pyvisa_sim(backend: str) -> None:
         driver, "ch1", ProtectionTargets(15.0, None), generic_caps(), timeout=TO
     )
     assert result.ok, result.reason
-    assert rec.log == ["VOLT:PROT 15.0000", "VOLT:PROT?"]
+    assert rec.log == [
+        "VOLT:PROT 15.0000",
+        "VOLT:PROT:STAT ON",
+        "VOLT:PROT?",
+        "VOLT:PROT:STAT?",
+    ]
     driver.close()
+
+
+def test_a_correct_level_with_the_switch_off_fails_on_pyvisa_sim(backend: str) -> None:
+    """T-INV9-ovp-off: the level reads back right, but the instrument's OVP is off."""
+    driver, _ = open_psu(backend, OVP_STUCK_OFF)
+    result = program_protection(
+        driver, "ch1", ProtectionTargets(15.0, None), generic_caps(), timeout=TO
+    )
+    assert result.readback is not None and result.readback.ovp == 15.0
+    assert not result.ok
+    assert result.reason == "OVP is set to 15 V but switched off on the instrument"
+    driver.close()
+
+
+def test_an_instrument_without_the_switch_command_fails(backend: str) -> None:
+    driver, _ = open_psu(backend, NO_OVP_SWITCH)
+    result = program_protection(
+        driver, "ch1", ProtectionTargets(15.0, None), generic_caps(), timeout=TO
+    )
+    assert not result.ok and "reading protection failed" in (result.reason or "")
+    driver.close()
+
+
+def test_the_switch_is_verified_on_the_sim(sim: Sim) -> None:
+    sim.world.set_fault("psu1", protection_off=True)
+    result = program_protection(sim.psu, "ch1", ProtectionTargets(15.0, 3.2), SIM_CAPS, timeout=TO)
+    assert not result.ok and "OVP is set to 15 V but switched off" in (result.reason or "")
+    sim.world.clear_faults()
+    assert program_protection(sim.psu, "ch1", ProtectionTargets(15.0, 3.2), SIM_CAPS, timeout=TO).ok
+
+
+def test_an_unreported_switch_is_not_taken_as_on(sim: Sim, monkeypatch: pytest.MonkeyPatch) -> None:
+    """Fail closed: a driver that does not report the state has not verified it."""
+    for readback, want in (
+        (Protection(15.0, 3.2), "OVP"),
+        (Protection(15.0, 3.2, ovp_enabled=True), "OCP"),
+    ):
+        monkeypatch.setattr(sim.psu, "get_protection", lambda ch, *, timeout, r=readback: r)
+        result = verify_protection(
+            sim.psu, "ch1", ProtectionTargets(15.0, 3.2), SIM_CAPS, timeout=TO
+        )
+        assert result.reason == f"whether {want} is switched on was not reported"
 
 
 def test_ovp_mismatch_on_pyvisa_sim(backend: str) -> None:

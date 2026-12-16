@@ -5,7 +5,7 @@ type: software
 authors:
   - name: The BenchWarden Authors
 license: Apache-2.0
-version: 0.1.0rc2
+version: 0.1.0rc3
 keywords:
   - model context protocol
   - test automation

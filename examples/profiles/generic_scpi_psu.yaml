@@ -24,6 +24,11 @@ scpi:
   measure_current: "MEAS:CURR?"
   set_ovp: "VOLT:PROT {value:.4f}"
   get_ovp: "VOLT:PROT?"
+  # A level does nothing while the protection is off, and some supplies start with it off. If yours
+  # has no such command because OVP cannot be switched off, copy this profile, set both to null and
+  # set native_protection.ovp_always_on: true.
+  enable_ovp: "VOLT:PROT:STAT ON"
+  get_ovp_enabled: "VOLT:PROT:STAT?"
   set_ocp: null                        # many models have no settable OCP level; leave null if unsure
   get_ocp: null
   get_protection_tripped: "VOLT:PROT:TRIP?"

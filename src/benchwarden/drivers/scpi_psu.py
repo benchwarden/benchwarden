@@ -211,15 +211,39 @@ class ScpiPsu:
             index = self._select(channel, timeout)
             if ovp is not None and self._t.set_ovp is not None:
                 self._write(self._t.set_ovp, index, timeout, ovp)
+                if self._t.enable_ovp is not None:  # level first, then the switch
+                    self._write(self._t.enable_ovp, index, timeout)
             if ocp is not None and self._t.set_ocp is not None:
                 self._write(self._t.set_ocp, index, timeout, ocp)
+                if self._t.enable_ocp is not None:
+                    self._write(self._t.enable_ocp, index, timeout)
 
     def get_protection(self, channel: str, *, timeout: float) -> Protection:
         with driver_errors(self._id, "get protection"):
             index = self._select(channel, timeout)
             ovp = self._float(self._t.get_ovp, index, timeout) if self._t.get_ovp else None
             ocp = self._float(self._t.get_ocp, index, timeout) if self._t.get_ocp else None
-            return Protection(ovp, ocp)
+            caps = self._profile.native_protection
+            return Protection(
+                ovp,
+                ocp,
+                ovp_enabled=self._switch(
+                    self._t.get_ovp_enabled, caps.ovp, caps.ovp_always_on, index, timeout
+                ),
+                ocp_enabled=self._switch(
+                    self._t.get_ocp_enabled, caps.ocp, caps.ocp_always_on, index, timeout
+                ),
+            )
+
+    def _switch(
+        self, template: str | None, declared: bool, always_on: bool, index: int, timeout: float
+    ) -> bool | None:
+        """Whether a protection is on: asked, declared always on, or unknown (None)."""
+        if not declared:
+            return None
+        if template is not None:
+            return parse_bool(self._query(template, index, timeout))
+        return True if always_on else None
 
     def protection_tripped(self, channel: str, *, timeout: float) -> bool | None:
         template = self._t.get_protection_tripped

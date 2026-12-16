@@ -6,7 +6,29 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html). Until 1.0, the configuration
 format and the MCP interface may change between minor versions, with an entry here.
 
-## [Unreleased]
+## [0.1.0rc3] - 2026-12-15
+
+A safety fix for real power supplies, and a fix for the demo.
+
+### Security
+- **OVP/OCP is now verified as switched on, not only as set to the right level (ADR-0039).** Some
+  supplies keep the level and the on/off state apart and start with the protection off (the RIGOL
+  DP800 series, according to its manual). 0.1.0rc2 reported such a supply's OVP as
+  verified while it was off. The policy limits were enforced all the same; the instrument's own
+  backstop was missing. Until you upgrade, switch OVP on at the front panel and check it.
+
+### Changed
+- **Breaking, device profiles:** a profile with SCPI templates and `native_protection.ovp: true`
+  needs `enable_ovp` and `get_ovp_enabled`, or `ovp_always_on: true` if the manual says that OVP
+  cannot be switched off. The same holds for OCP. Other profiles no longer load.
+- `generic_scpi_psu` sends `VOLT:PROT:STAT ON` and reads `VOLT:PROT:STAT?` (SCPI-99). A supply
+  without that command is disabled with `native_protection: required`; write a profile for it.
+- `benchwarden doctor` says when a supply's OVP or OCP is switched off.
+
+### Added
+- Device profile `rigol_dp832` (CH1 and CH2, with OVP and OCP), written from RIGOL's DP800
+  programming guide and **not yet tested on an instrument** (`verified: false`). See
+  `docs/hardware/rigol_dp832.md`.
 
 ### Fixed
 - `benchwarden demo --out DIR` works with a relative folder. In 0.1.0rc2 the demo's server did not

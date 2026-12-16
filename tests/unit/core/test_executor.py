@@ -425,6 +425,19 @@ def test_ovp_read_back_mismatch_disables_the_device(rig: ExecRig) -> None:
     assert rig.submit("psu.measure", "psu1", {"channel": "ch1"}).error_code == "DEVICE_DISABLED"
 
 
+def test_protection_that_is_switched_off_disables_the_device(rig: ExecRig) -> None:
+    """T-INV9-ovp-off: the right OVP level is not enough, the protection must be on (ADR-0039)."""
+    rig.world.set_fault("psu1", protection_off=True)
+    result = rig.submit("psu.set", "psu1", PSU_SET)
+    assert result.error_code == "DEVICE_DISABLED"
+    truth = rig.world.psu_truth("psu1", "ch1")
+    assert (truth.voltage_set, truth.output) == (0.0, False)
+    assert "switched off on the instrument" in rig.executor.disabled_devices()["psu1"]
+    assert rig.submit("psu.output", "psu1", {"channel": "ch1", "enabled": True}).error_code == (
+        "DEVICE_DISABLED"
+    )
+
+
 def test_wrong_identity_disables_the_device(rig: ExecRig) -> None:
     rig.world.set_fault("psu1", wrong_identity=True)
     assert rig.submit("psu.set", "psu1", PSU_SET).error_code == "DEVICE_DISABLED"

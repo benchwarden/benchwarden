@@ -231,7 +231,7 @@ def test_load_file_not_utf8(tmp_path: Path) -> None:
 
 def test_packaged_profiles() -> None:
     profiles = load_profiles()
-    assert sorted(profiles.profiles) == ["generic_scpi_psu", "sim_psu_30v5a"]
+    assert sorted(profiles.profiles) == ["generic_scpi_psu", "rigol_dp832", "sim_psu_30v5a"]
     assert profiles.issues == []
     sim = profiles.get("sim_psu_30v5a")
     assert sim is not None

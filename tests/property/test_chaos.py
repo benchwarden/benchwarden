@@ -356,6 +356,7 @@ class Chaos(RuleBasedStateMachine):
                 ("relays", "timeout", True),
                 ("psu1", "wrong_identity", True),
                 ("psu1", "ovp_readback_mismatch", 1.0),
+                ("psu1", "protection_off", True),
                 ("can0", "bus_error", True),
                 (None, None, None),
             ]

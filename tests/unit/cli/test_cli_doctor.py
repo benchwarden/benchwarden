@@ -218,7 +218,9 @@ def test_real_bench_reports_each_device(tmp_path: Path) -> None:
     assert s["device:psu1 identity"] == "ok"
     assert s["device:psu1 profile"] == "warn"  # generic_scpi_psu is verified: false
     assert message(report, "device:psu1 protection") == "native protection: OVP"
-    assert message(report, "device:psu1.ch1 levels").startswith("OVP 33 V")
+    levels = message(report, "device:psu1.ch1 levels")
+    assert levels.startswith("OVP 33 V (switched off)")  # OFF at power-on; doctor never writes
+    assert "programmed and switched on before the first actuation" in levels
     assert s["device:can0"] == "ok"
     assert s["device:dut_console"] == "ok"
     assert s["device:relays"] == "fail"  # nothing listens on 127.0.0.1:1

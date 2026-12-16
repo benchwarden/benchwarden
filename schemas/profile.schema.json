@@ -22,8 +22,18 @@
           "title": "Ocp",
           "type": "boolean"
         },
+        "ocp_always_on": {
+          "default": false,
+          "title": "Ocp Always On",
+          "type": "boolean"
+        },
         "ovp": {
           "title": "Ovp",
+          "type": "boolean"
+        },
+        "ovp_always_on": {
+          "default": false,
+          "title": "Ovp Always On",
           "type": "boolean"
         },
         "readback_tolerance_a": {
@@ -71,6 +81,30 @@
       "additionalProperties": false,
       "description": "SCPI command templates. Only `{value}` and `{index}` may be used (with format specs).",
       "properties": {
+        "enable_ocp": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Enable Ocp"
+        },
+        "enable_ovp": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Enable Ovp"
+        },
         "get_current_setpoint": {
           "title": "Get Current Setpoint",
           "type": "string"
@@ -87,6 +121,18 @@
           "default": null,
           "title": "Get Ocp"
         },
+        "get_ocp_enabled": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Get Ocp Enabled"
+        },
         "get_output": {
           "title": "Get Output",
           "type": "string"
@@ -102,6 +148,18 @@
           ],
           "default": null,
           "title": "Get Ovp"
+        },
+        "get_ovp_enabled": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Get Ovp Enabled"
         },
         "get_protection_tripped": {
           "anyOf": [

@@ -14,7 +14,7 @@ It is an open-source (Apache-2.0) Python MCP server and safety runtime for test 
 
 It is software-only and ships a full simulated bench, so you can try everything without hardware.
 
-> **Release candidate (`0.1.0rc2`).** Try it on the simulator first. Before you connect real equipment, read [Limitations and residual risks](https://github.com/benchwarden/benchwarden#limitations-and-residual-risks) and the [hardware guide](https://github.com/benchwarden/benchwarden/blob/main/docs/HARDWARE.md).
+> **Release candidate (`0.1.0rc3`).** Try it on the simulator first. Before you connect real equipment, read [Limitations and residual risks](https://github.com/benchwarden/benchwarden#limitations-and-residual-risks) and the [hardware guide](https://github.com/benchwarden/benchwarden/blob/main/docs/HARDWARE.md).
 
 ## Why
 

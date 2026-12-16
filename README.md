@@ -169,7 +169,7 @@ The details are in [docs/ARCHITECTURE.md](https://github.com/benchwarden/benchwa
 - [Bench, policy and plan format](https://github.com/benchwarden/benchwarden/blob/main/docs/POLICY_SPEC.md), [MCP interface](https://github.com/benchwarden/benchwarden/blob/main/docs/MCP_INTERFACE.md) and [admin API](https://github.com/benchwarden/benchwarden/blob/main/docs/ADMIN_API.md)
 - [Architecture](https://github.com/benchwarden/benchwarden/blob/main/docs/ARCHITECTURE.md), [decision records](https://github.com/benchwarden/benchwarden/tree/main/docs/adr/) and [threat model](https://github.com/benchwarden/benchwarden/blob/main/docs/THREAT_MODEL.md)
 - [Product requirements](https://github.com/benchwarden/benchwarden/blob/main/docs/PRD.md), [requirements and invariants](https://github.com/benchwarden/benchwarden/blob/main/docs/REQUIREMENTS.md), [test plan](https://github.com/benchwarden/benchwarden/blob/main/docs/TEST_PLAN.md)
-- [Build status](https://github.com/benchwarden/benchwarden/blob/main/docs/STATUS.md) and [changelog](https://github.com/benchwarden/benchwarden/blob/main/CHANGELOG.md)
+- [Changelog](https://github.com/benchwarden/benchwarden/blob/main/CHANGELOG.md)
 
 ## Roadmap
 

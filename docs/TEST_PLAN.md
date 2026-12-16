@@ -172,18 +172,18 @@ Hours count awake (monotonic) time. A host sleep no longer fails the soak, but i
 It runs the chaos machine in batches of 20 examples plus a real-time quick-smoke plan every 10
 minutes, checks every invariant on every step, and fails on any violation or on resident-memory
 growth of 50 MB or more after warm-up. Record `soak-12h.json` (hours run, batches, plan runs,
-RSS growth, host sleep) in STATUS.md. On a failure, `failure` lists the error and the errors
+RSS growth, host sleep) in the build log. On a failure, `failure` lists the error and the errors
 under it with where each was raised (Hypothesis reports an error it cannot replay as `Flaky...`;
 the original one is under it).
 
 **Quickstart check (DOC-1, NFR-USE-1).** `uv build && uv run python scripts/quickstart_check.py
 dist/*.whl` runs the README quickstart verbatim in a fresh venv (the Claude Code step is replaced
 by an MCP client asking for 24 V). The 5-minute target with a real Claude Code is a manual
-measurement recorded in STATUS.md.
+measurement recorded in the build log.
 
 ## 9. Traceability
 
-`docs/STATUS.md` keeps a table **Requirement → Test IDs → Status**. A MUST requirement without a test is not done.
+The maintainers' build log (`docs/STATUS.md`, internal) keeps a table **Requirement → Test IDs → Status**. A MUST requirement without a test is not done.
 
 ## 10. Release track tests (ENGINE_SPEC, RELEASE_DIFF_SPEC; ADR-0032)
 
